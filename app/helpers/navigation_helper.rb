@@ -8,6 +8,7 @@ module NavigationHelper
   def nav_items
     [
       NavItem.new("計画", "Plan", plan_weeks_path, :plan),
+      NavItem.new("課", "Lecciones", lessons_path, :lessons),
       NavItem.new("未完", "Pendientes", pending_kanjis_path, :pending),
       NavItem.new("漢字", "Kanji", kanjis_path, :kanji),
       NavItem.new("言葉", "Palabras", words_path, :words),

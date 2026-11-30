@@ -35,6 +35,9 @@ services:
     volumes:
       - .:/rails
       - bundle:/usr/local/bundle
+      # Guía de Minna (repo Material-Japones), solo lectura, para bin/rails minna:import.
+      # Otra ubicación: MINNA_GUIDE_DIR=/ruta/al/repo docker compose up
+      - "${MINNA_GUIDE_DIR:-../material japones repo/Material-Japones}:/material-japones:ro"
     depends_on:
       db:
         condition: service_healthy

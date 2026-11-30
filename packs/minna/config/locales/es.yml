@@ -1,0 +1,28 @@
+es:
+  minna:
+    vocabulary_groups:
+      verbs: Verbos a dominar
+      high_frequency: Alta frecuencia
+  activerecord:
+    models:
+      minna/lesson_section:
+        one: Sección
+        other: Secciones
+      minna/checklist_item:
+        one: Casilla
+        other: Casillas
+      minna/vocabulary_entry:
+        one: Entrada de vocabulario
+        other: Entradas de vocabulario
+    attributes:
+      minna/vocabulary_entry:
+        term: Término
+        reading: Lectura
+        meaning_es: Significado
+        note: Nota
+    errors:
+      models:
+        minna/vocabulary_entry:
+          attributes:
+            reading:
+              kana_only: debe escribirse solo en kana

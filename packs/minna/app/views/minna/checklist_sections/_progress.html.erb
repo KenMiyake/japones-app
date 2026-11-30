@@ -1,0 +1,8 @@
+<% total = checklist_section.items.size %>
+<% done = checklist_section.checked_count %>
+<div id="<%= dom_id(checklist_section, :progress) %>" class="mb-6 flex items-center gap-4">
+  <div class="h-2 flex-1 bg-sumi/10" aria-hidden="true">
+    <div class="h-full bg-matcha transition-[width] duration-300" style="width: <%= total.zero? ? 0 : (done * 100.0 / total).round %>%"></div>
+  </div>
+  <p class="shrink-0 text-sm"><%= done %> de <%= total %></p>
+</div>

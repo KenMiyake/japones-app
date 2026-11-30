@@ -1,0 +1,34 @@
+<%# Kanji curados de la lección: lo que dice la guía y, si existe en la app, enlace a su ficha. %>
+<% entries = kanji_section.entries.includes(kanji: :known_mark) %>
+<% if entries.empty? %>
+  <p class="text-sumi/40">La guía no trae kanji curados para esta lección.</p>
+<% else %>
+  <ol class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <% entries.each do |entry| %>
+      <li id="<%= dom_id(entry) %>" class="flex gap-4 border border-sumi/15 bg-white/60 p-4">
+        <% box = tag.span(entry.character, class: "kanji-guide grid size-16 shrink-0 place-items-center border border-sumi/25 font-kanji text-4xl") %>
+        <%= entry.kanji ? link_to(box, kanji_path(entry.kanji), title: "Ver #{entry.character}", class: "self-start hover:text-shu") : box %>
+        <div class="min-w-0 flex-1 text-sm">
+          <p class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+            <span class="text-base font-medium"><%= entry.meaning_es || "—" %></span>
+            <%= badge "sabido", tone: :success if entry.kanji&.known? %>
+            <%= badge "no está en la app", tone: :warning unless entry.kanji %>
+          </p>
+          <p class="mt-1">
+            <% if entry.on_text.present? && entry.on_text != "—" %><span class="mr-3"><%= entry.on_text %></span><% end %>
+            <% if entry.kun_text.present? && entry.kun_text != "—" %><span><%= entry.kun_text %></span><% end %>
+          </p>
+          <% if entry.compounds.present? %>
+            <p class="mt-2 font-kanji leading-loose text-nezumi"><%= furigana(entry.compounds) %></p>
+          <% end %>
+          <% if entry.why_now.present? %>
+            <p class="mt-2 text-xs leading-relaxed text-nezumi">
+              <% if entry.priority.present? %><span class="font-medium text-sumi">Prioridad <%= entry.priority.downcase %>.</span><% end %>
+              <%= furigana(entry.why_now) %>
+            </p>
+          <% end %>
+        </div>
+      </li>
+    <% end %>
+  </ol>
+<% end %>

@@ -136,6 +136,7 @@ docker compose restart web                       # reiniciar solo la app
 |---|---|
 | Inicio | おかえり animado y acceso directo a la semana actual. La primera vez arranca un **tutorial guiado** (se puede volver a ver desde el menú 私); sus textos están en archivos de traducción, listos para otros idiomas ([cómo](docs/tutorial-e-i18n.md)). |
 | 計画 Plan | Ver las 8 semanas (la actual y las provisionales marcadas). Cada semana muestra sus kanji, sus grupos para distinguir y sus lecciones. |
+| 課 Lecciones | Las lecciones de Minna importadas de la guía (Material-Japones): kanji curados enlazados con sus fichas, vocabulario útil (verbos y alta frecuencia, que pasa a Palabras) y un checklist que se guarda al marcarlo. Ver [cómo importar](packs/minna/README.md#importar-la-guía). |
 | 未完 Pendientes | Los kanji incompletos, filtrados por semana, lección y lo que falta, para completarlos en la misma fila (lecturas escritas como `ショク、ジキ` / `た.べる`). |
 | 漢字 Kanji | Listar por semana (filtro sin recargar), ver la ficha y editar: significado, lecturas on/kun con okurigana, piezas, mnemotecnia, semana y lección. Avisa qué falta completar y si la lección no calza con la semana. |
 | 言葉 Palabras | Palabras de ejemplo que se enlazan solas con sus kanji (電車 → 電, 車). Búsqueda mientras se escribe. |
@@ -145,7 +146,7 @@ docker compose restart web                       # reiniciar solo la app
 
 Detalle de modelos, reglas, rutas y Hotwire de cada pack:
 [`core`](packs/core/README.md) · [`kanji_study`](packs/kanji_study/README.md) ·
-[`srs`](packs/srs/README.md).
+[`srs`](packs/srs/README.md) · [`minna`](packs/minna/README.md).
 
 ### Repaso con repetición espaciada (en construcción)
 
@@ -184,6 +185,7 @@ packs/
   core/          lecciones de Minna y semanas del plan
   kanji_study/   kanji, lecturas, palabras, piezas, grupos para distinguir, kanji sabidos
   srs/           repetición espaciada: tarjetas, repasos y el algoritmo FSRS
+  minna/         lecciones de Minna por secciones, importadas de la guía
 app/             layout, estilos y lo transversal
 docs/decisions/  decisiones de arquitectura (ADR)
 docs/backlog.md  trabajo futuro, por prioridad (integración con la guía de Minna)
@@ -194,7 +196,7 @@ docs/tutorial-e-i18n.md         el tutorial guiado y cómo agregar otro idioma
 ```
 
 Cada pack tiene su propio README: [`core`](packs/core/README.md), [`srs`](packs/srs/README.md),
-[`kanji_study`](packs/kanji_study/README.md).
+[`kanji_study`](packs/kanji_study/README.md), [`minna`](packs/minna/README.md).
 
 Cada pack tiene su propio `app/`, `config/routes/`, `config/locales/` y `test/`. Rails
 carga sus carpetas como si fueran parte de `app/`, y `bin/rails test` corre también sus
@@ -214,6 +216,7 @@ agregaría la suya igual, sin tocar `core`.
 - [0002 · Estilos con Tailwind](docs/decisions/0002-estilos-con-tailwind.md)
 - [0003 · Modelo de datos de la v1](docs/decisions/0003-modelo-de-datos-v1.md)
 - [0004 · Repaso propio con FSRS](docs/decisions/0004-repaso-propio-con-fsrs.md)
+- [0005 · Lecciones de Minna por secciones](docs/decisions/0005-lecciones-minna-por-secciones.md)
 
 ## Cargar los datos iniciales
 
@@ -235,6 +238,17 @@ que ya editaste en la app. Se puede volver a correr sin problema.
 
 Para empezar de cero: `docker compose run --rm web bin/rails db:reset` (borra todo y
 vuelve a sembrar).
+
+### Lecciones de la guía de Minna
+
+```sh
+docker compose run --rm web bin/rails minna:import
+```
+
+Importa las lecciones escritas en el repositorio Material-Japones (por defecto en
+`../material japones repo/Material-Japones`; otra ruta con `MINNA_GUIDE_DIR`). Igual que el
+seed, se puede volver a correr cuando haya lecciones nuevas: no duplica ni pisa lo editado.
+Detalle en el [README del pack](packs/minna/README.md#importar-la-guía).
 
 ## Aprendizajes: Tailwind vs. Bootstrap 5 + SCSS
 

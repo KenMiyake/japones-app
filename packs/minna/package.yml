@@ -1,0 +1,7 @@
+# minna: lecciones de Minna no Nihongo, armadas por secciones (kanji, vocabulario,
+# checklist…) e importadas desde la guía de Material-Japones. Ver docs/decisions/0005.
+# Namespace: Minna.
+enforce_dependencies: false
+dependencies:
+  - packs/core          # Lesson
+  - packs/kanji_study   # el vocabulario son KanjiStudy::Word; los kanji, KanjiStudy::Kanji

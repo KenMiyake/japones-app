@@ -29,6 +29,12 @@ es:
         body: >-
           Las 8 semanas del plan. Cada semana muestra sus kanji, sus grupos para distinguir y
           las lecciones de Minna que cubre.
+      - key: lessons
+        target: lessons
+        title: 課 Lecciones
+        body: >-
+          Las lecciones de Minna importadas de tu guía: sus kanji curados, el vocabulario útil
+          (verbos y palabras de alta frecuencia) y un checklist que se guarda al marcarlo.
       - key: pending
         target: pending
         title: 未完 Pendientes

@@ -1,0 +1,31 @@
+<% content_for :title, "Lecciones · Japonés" %>
+<% content_for :breadcrumbs, breadcrumbs([ "Lecciones" ]) %>
+
+<%= render "shared/page_header", kanji: "課", reading: "か", title: "Lecciones",
+           subtitle: safe_join([ "Las lecciones de ", tag.em("Minna no Nihongo I"), ", con su kanji, vocabulario útil y checklist." ]) %>
+
+<% if @section_counts.empty? %>
+  <p class="mb-8 rounded-md border border-dashed border-sumi/20 p-8 text-nezumi">
+    Todavía no hay lecciones importadas. Ejecuta <code class="font-mono text-sumi">bin/rails minna:import</code>.
+  </p>
+<% end %>
+
+<ol class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+  <% @lessons.each do |lesson| %>
+    <% written = @section_counts[lesson.id].to_i.positive? %>
+    <li id="<%= dom_id(lesson) %>">
+      <% if written %>
+        <%= link_to lesson_path(lesson),
+              class: "flex h-full items-baseline gap-4 border border-sumi/20 bg-white/60 px-5 py-4 transition-colors hover:border-sumi hover:bg-white" do %>
+          <span class="w-10 shrink-0 font-kanji text-lg font-bold"><%= lesson.code %></span>
+          <span><%= lesson.title.presence || "Sin título" %></span>
+        <% end %>
+      <% else %>
+        <div class="flex h-full items-baseline gap-4 border border-dashed border-sumi/15 px-5 py-4 text-sumi/35">
+          <span class="w-10 shrink-0 font-kanji text-lg font-bold"><%= lesson.code %></span>
+          <span class="italic">Sin escribir</span>
+        </div>
+      <% end %>
+    </li>
+  <% end %>
+</ol>

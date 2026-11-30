@@ -1,0 +1,4 @@
+<%# Tras marcar o desmarcar: la casilla y el contador. %>
+<%= turbo_stream.replace dom_id(@item), partial: "minna/checklist_items/checklist_item", locals: { item: @item } %>
+<%= turbo_stream.replace dom_id(@section, :progress), partial: "minna/checklist_sections/progress",
+      locals: { checklist_section: @section } %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_24_025716) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -104,6 +104,82 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_025716) do
     t.check_constraint "number > 0", name: "lessons_number_positive"
   end
 
+  create_table "minna_checklist_items", force: :cascade do |t|
+    t.bigint "checklist_section_id", null: false
+    t.string "group"
+    t.text "text", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "checked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["checklist_section_id", "text"], name: "index_minna_checklist_items_on_checklist_section_id_and_text", unique: true
+    t.index ["checklist_section_id"], name: "index_minna_checklist_items_on_checklist_section_id"
+  end
+
+  create_table "minna_checklist_sections", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "minna_kanji_entries", force: :cascade do |t|
+    t.bigint "kanji_section_id", null: false
+    t.bigint "kanji_id"
+    t.string "character", null: false
+    t.string "meaning_es"
+    t.string "on_text"
+    t.string "kun_text"
+    t.text "compounds"
+    t.text "why_now"
+    t.string "priority"
+    t.string "jlpt"
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["kanji_id"], name: "index_minna_kanji_entries_on_kanji_id"
+    t.index ["kanji_section_id", "character"], name: "index_minna_kanji_entries_on_kanji_section_id_and_character", unique: true
+    t.index ["kanji_section_id"], name: "index_minna_kanji_entries_on_kanji_section_id"
+  end
+
+  create_table "minna_kanji_sections", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "minna_lesson_sections", force: :cascade do |t|
+    t.bigint "lesson_id", null: false
+    t.string "key", null: false
+    t.string "title", null: false
+    t.integer "position", default: 0, null: false
+    t.string "sectionable_type", null: false
+    t.bigint "sectionable_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["lesson_id", "key"], name: "index_minna_lesson_sections_on_lesson_id_and_key", unique: true
+    t.index ["lesson_id"], name: "index_minna_lesson_sections_on_lesson_id"
+    t.index ["sectionable_type", "sectionable_id"], name: "index_minna_lesson_sections_on_sectionable", unique: true
+  end
+
+  create_table "minna_vocabulary_entries", force: :cascade do |t|
+    t.bigint "vocabulary_section_id", null: false
+    t.bigint "word_id"
+    t.string "group", null: false
+    t.string "term", null: false
+    t.string "reading"
+    t.string "meaning_es"
+    t.text "note"
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["vocabulary_section_id", "group", "term"], name: "idx_on_vocabulary_section_id_group_term_079ac1e0d0", unique: true
+    t.index ["vocabulary_section_id"], name: "index_minna_vocabulary_entries_on_vocabulary_section_id"
+    t.index ["word_id"], name: "index_minna_vocabulary_entries_on_word_id"
+  end
+
+  create_table "minna_vocabulary_sections", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "plan_weeks", force: :cascade do |t|
     t.string "code", null: false
     t.integer "position", null: false
@@ -193,6 +269,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_025716) do
   add_foreign_key "kanjis", "lessons", on_delete: :nullify
   add_foreign_key "kanjis", "plan_weeks", on_delete: :nullify
   add_foreign_key "known_kanjis", "kanjis", on_delete: :cascade
+  add_foreign_key "minna_checklist_items", "minna_checklist_sections", column: "checklist_section_id", on_delete: :cascade
+  add_foreign_key "minna_kanji_entries", "kanjis", on_delete: :nullify
+  add_foreign_key "minna_kanji_entries", "minna_kanji_sections", column: "kanji_section_id", on_delete: :cascade
+  add_foreign_key "minna_lesson_sections", "lessons", on_delete: :cascade
+  add_foreign_key "minna_vocabulary_entries", "minna_vocabulary_sections", column: "vocabulary_section_id", on_delete: :cascade
+  add_foreign_key "minna_vocabulary_entries", "words", on_delete: :nullify
   add_foreign_key "srs_reviews", "srs_cards", column: "card_id", on_delete: :cascade
   add_foreign_key "word_kanjis", "kanjis", on_delete: :cascade
   add_foreign_key "word_kanjis", "words", on_delete: :cascade

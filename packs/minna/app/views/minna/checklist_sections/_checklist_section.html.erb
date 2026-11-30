@@ -1,0 +1,14 @@
+<%# Checklist de la lección: las casillas se marcan con un clic y quedan guardadas. %>
+<%= render "minna/checklist_sections/progress", checklist_section: checklist_section %>
+<div class="space-y-8">
+  <% checklist_section.items.group_by(&:group).each do |group, items| %>
+    <div>
+      <% if group %><h3 class="mb-2 text-lg font-medium"><%= group %></h3><% end %>
+      <ul class="space-y-1">
+        <% items.each do |item| %>
+          <%= render "minna/checklist_items/checklist_item", item: item %>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+</div>

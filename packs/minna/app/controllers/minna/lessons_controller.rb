@@ -1,0 +1,13 @@
+module Minna
+  class LessonsController < ApplicationController
+    def index
+      @lessons = ::Lesson.ordered
+      @section_counts = LessonSection.group(:lesson_id).count
+    end
+
+    def show
+      @lesson = ::Lesson.find_by_code!(params[:id])
+      @sections = LessonSection.of_lesson(@lesson).ordered.includes(:sectionable)
+    end
+  end
+end

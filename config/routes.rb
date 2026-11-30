@@ -5,6 +5,7 @@ Rails.application.routes.draw do
   # Rutas de cada pack: packs/<pack>/config/routes/<pack>.rb (ver docs/decisions/0001).
   draw(:core)
   draw(:kanji_study)
+  draw(:minna)
 
   root "home#show"
 end

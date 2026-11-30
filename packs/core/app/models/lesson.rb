@@ -12,6 +12,16 @@ class Lesson < ApplicationRecord
     format("L%02d", number)
   end
 
+  # URLs con el código: /lessons/L07
+  def to_param
+    code
+  end
+
+  # "L07" o "7" → la lección 7.
+  def self.find_by_code!(code)
+    find_by!(number: code.to_s.delete_prefix("L").to_i)
+  end
+
   # Semanas del plan cuyo rango incluye esta lección (L09 está en S4 y en S5).
   def plan_weeks
     PlanWeek.covering_lesson(number)

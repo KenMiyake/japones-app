@@ -20,6 +20,7 @@ Reglas:
 - La semana va de lunes a domingo (`ends_on = starts_on + 6`). `PlanWeek.current` es la
   semana que contiene hoy, con la zona horaria de la app (Santiago).
 - `PlanWeek#to_param` es el código, así que las URLs son `/plan_weeks/S3`.
+- `Lesson#to_param` también es el código (`/lessons/L07`, pack `minna`); `Lesson.find_by_code!("L07")` la busca.
 
 ## Rutas y pantallas
 

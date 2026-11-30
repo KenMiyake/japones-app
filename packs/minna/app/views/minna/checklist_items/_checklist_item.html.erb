@@ -1,0 +1,13 @@
+<li id="<%= dom_id(item) %>">
+  <%= button_to checklist_item_path(item), method: :patch, params: { checked: item.checked? ? "0" : "1" },
+        form_class: "contents", "aria-pressed": item.checked?,
+        class: "group flex w-full items-start gap-3 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-sumi/[0.04]" do %>
+    <span class="mt-0.5 grid size-5 shrink-0 place-items-center border-2 transition-colors
+                 <%= item.checked? ? "border-matcha bg-matcha text-washi" : "border-sumi/40 group-hover:border-sumi" %>" aria-hidden="true">
+      <% if item.checked? %>
+        <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 8.5 6.5 12 13 4.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      <% end %>
+    </span>
+    <span class="<%= item.checked? ? "text-sumi/45 line-through decoration-sumi/30" : "" %>"><%= furigana(item.text) %></span>
+  <% end %>
+</li>

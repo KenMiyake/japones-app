@@ -22,11 +22,12 @@ ancla, lectura, frase, frase con hueco, traducción, on, kun, lección, pares pa
 distinguir), y `metodo.md` §5 tiene la lista de pares que se confunden.
 
 Hoy el usuario estudia con una bitácora en ese repositorio y quiere pasarse a esta app en
-cuanto tenga pantalla de repaso. A largo plazo, la app tendrá un módulo "Minna no Nihongo"
-con las lecciones de la guía, enriquecidas e importadas desde ese repositorio.
+cuanto tenga pantalla de repaso.
 
-**Principio: el contenido vive en Markdown en Material-Japones y la app lo importa. Nada se
-escribe dos veces.**
+El pack `minna` ya importa las lecciones de la guía leyendo directamente el Markdown
+(`bin/rails minna:import`, [ADR 0005](decisions/0005-lecciones-minna-por-secciones.md)).
+La guía es el punto de partida, pero desde la importación la app es editable: se abandonó
+el principio de "nada se escribe dos veces" y, con él, la necesidad de un JSON intermedio.
 
 ## Antes de empezar cualquier punto
 
@@ -42,11 +43,11 @@ Con Docker encendido (`docker compose up -d`), comprobar lo que quedó sin verif
 | # | Qué | Prioridad | Estado |
 |---|---|---|---|
 | 1 | Pantalla de repaso (R3) | Alta: requisito para dejar la bitácora | Por hacer |
-| 2 | Importar el contenido de los kanji desde la guía | Alta | **Bloqueado**: falta el contrato del JSON |
-| 3 | Grupos para distinguir desde la guía | Media | Por hacer (la importación depende del punto 2) |
+| 2 | Completar los kanji con `kanji.txt` (clave y frase de ejemplo) | Alta | En parte: `minna:import` ya llena significado, lecturas y lección |
+| 3 | Grupos para distinguir desde la guía | Media | Por hacer |
 | 4 | Desplazar el plan | Media | Por hacer |
 | 5 | Vista de "sanguijuelas" | Media | Por hacer |
-| 6 | Módulo Minna no Nihongo (fases a–e) | Baja: largo plazo | Por hacer |
+| 6 | Pack Minna no Nihongo (fases a–f) | Media | En curso: 6a hecha (kanji, vocabulario y checklist) |
 
 ---
 
@@ -70,41 +71,40 @@ Criterios de aceptación:
 - [ ] Al valorar, se guarda el repaso y la tarjeta se reprograma con `Srs::Scheduler#review!`.
 - [ ] Funciona bien en el móvil (se puede repasar con el pulgar, sin scroll horizontal).
 
-## 2. Importar el contenido de los kanji desde la guía
+## 2. Completar los kanji con `kanji.txt`
 
-**Prioridad:** alta. **Bloqueado** hasta que el contrato del JSON esté definido en
-Material-Japones. Ese contrato se define primero allí.
+**Prioridad:** alta. Ya no hace falta un JSON: se lee `kanji/anki/kanji.txt` directamente.
 
-Qué incluye:
+Hecho por `minna:import` (pack `minna`): significado, lecturas on/kun y lección de los
+kanji que están en la tabla §4 de alguna lección, solo donde estaban vacíos.
 
-- Material-Japones generará un JSON (`scripts/exportar-app.py` → `export/minna.json`) con
-  el contrato que acuerden los dos repositorios.
-- Una tarea rake (p. ej. `minna:import[ruta]`) rellena `kanjis.meaning_es`,
-  `kanji_readings`, `words` / `word_kanjis` y `lesson_id`.
+Qué falta:
+
 - Campos nuevos para lo que hoy no existe: **clave** (*keyword*) y **frase de ejemplo**
-  (frase, frase con hueco y traducción).
+  (frase, frase con hueco y traducción), tomados de `kanji.txt`.
+- La palabra ancla y la historia (mnemotecnia) de `kanji.txt`, sin pisar lo escrito.
+- Los kanji de S1–S3 que no están en ninguna tabla §4 (la fase 0 de `kanji.txt`).
 
 Criterios de aceptación:
 
-- [ ] Existe el contrato del JSON, versionado y acordado entre los dos repositorios.
-- [ ] La tarea rake importa significado, lecturas, palabras, lección, clave y frase de ejemplo.
-- [ ] Es idempotente: reimportar actualiza sin duplicar.
+- [x] La importación es idempotente y no pisa lo editado.
+- [ ] Importa clave y frase de ejemplo (frase, frase con hueco, traducción).
 - [ ] No pisa `mnemonic` ni `notes` si el usuario ya los escribió.
 - [ ] Tras importar, `/pending?week=S1`, `S2` y `S3` salen vacíos en significado, lecturas y lección.
 
 ## 3. Grupos para distinguir desde la guía
 
-**Prioridad:** media. La importación depende del punto 2 (mismo JSON).
+**Prioridad:** media.
 
 Qué incluye:
 
-- Importar los pares de `metodo.md` §5 desde el mismo JSON, en vez de mantener
-  `db/seeds/confusable_groups.csv` a mano.
+- Importar los pares de `metodo.md` §5 (leyendo el Markdown, como `minna:import`), en vez
+  de mantener `db/seeds/confusable_groups.csv` a mano.
 - Pasar 貸/借 de *papel* a *tarjeta*, porque la L07 ya está escrita en la guía.
 
 Criterios de aceptación:
 
-- [ ] Los grupos se crean o actualizan desde el JSON, sin duplicar los que ya existen.
+- [ ] Los grupos se crean o actualizan desde la guía, sin duplicar los que ya existen.
 - [ ] `db/seeds/confusable_groups.csv` deja de ser la fuente de los grupos.
 - [ ] 貸/借 está en modo *tarjeta* y tiene su tarjeta Distinguir.
 
@@ -152,35 +152,50 @@ Criterios de aceptación:
 - [ ] Cada uno muestra su mnemotecnia y enlaza a editarla.
 - [ ] 場, 地 y 階 tienen cargada la nota de arriba.
 
-## 6. Módulo Minna no Nihongo
+## 6. Pack Minna no Nihongo
 
-**Prioridad:** baja (largo plazo). Va por fases, y cada una se entrega por separado. El
-contenido llega importado desde Material-Japones (ver el principio de arriba).
+**Prioridad:** media. Pack `minna` ([README](../packs/minna/README.md),
+[ADR 0005](decisions/0005-lecciones-minna-por-secciones.md)): cada lección se arma con
+secciones (`delegated_type`), así que cada fase agrega un tipo de sección sin tocar los
+demás. Lo que se hace en la lección queda en los packs que ya existen: el vocabulario son
+palabras de `kanji_study` y las tarjetas serán las mismas de `srs`.
 
-### 6a. Lector de lecciones
+### 6a. Lector de lecciones ✅ (primera parte)
 
-- [ ] Mapa de la lección con su estado 🟢 / 🟡 / 🔴.
-- [ ] Puntos de gramática de la lección.
-- [ ] Checklist de la sección 12, con casillas que se guardan.
+- [x] Página de cada lección (`/lessons/L07`) y lista de lecciones en el menú.
+- [x] Kanji curados (§4), enlazados con su ficha; completan lo vacío en `kanji_study`.
+- [x] Vocabulario útil: verbos (§5) y alta frecuencia (§6), como palabras de `kanji_study`.
+      Lo que no tiene lectura se completa desde la lección.
+- [x] Checklist (§12), con casillas que se guardan.
+- [ ] Mapa de la lección con su estado 🟢 / 🟡 / 🔴 (§1).
+- [ ] Puntos de gramática de la lección (§2), como texto con su furigana.
 
-### 6b. Tarjetas de gramática y vocabulario
+### 6b. Sección de tarjetas
 
-- [ ] Los ejemplos numerados de la sección 2 son tarjetas español → japonés en el mismo FSRS (`Srs::Card`).
-- [ ] El vocabulario 🔧 de la sección 6 son tarjetas de lectura.
+Estudiar la lección hace avanzar el repaso real, casi sin darse cuenta.
+
+- [ ] Una sección "Tarjetas" con las `Srs::Card` de los kanji y palabras de la lección,
+      que se valoran ahí mismo con el componente de repaso del punto 1 (no son tarjetas nuevas).
+- [ ] Tarjetas de lectura para el vocabulario de la lección (hoy solo los kanji tienen tarjetas).
+- [ ] Los ejemplos numerados de §2 como tarjetas español → japonés en el mismo FSRS.
 
 ### 6c. Ejercicios
 
-- [ ] Los ejercicios de la sección 8 muestran la solución solo después de responder.
+- [ ] Los ejercicios de §8 muestran la solución solo después de responder.
 - [ ] Los fallos alimentan la vista de sanguijuelas (punto 5).
 
 ### 6d. Repaso de la lección
 
-- [ ] La sección 13 genera recordatorios a +1 día, +1 semana y +1 mes.
+- [ ] §13 genera recordatorios a +1 día, +1 semana y +1 mes.
 
 ### 6e. Enlaces cruzados
 
 - [ ] Se navega kanji ↔ palabra ↔ frase ↔ punto de gramática. Por ejemplo, desde 場 se
       llega a 売り場 y a la frase de la lección donde aparece.
+
+### 6f. Ejercicios con audio
+
+- [ ] Una sección de audio (escuchar y repetir, dictado), con los archivos en Active Storage.
 
 ---
 
