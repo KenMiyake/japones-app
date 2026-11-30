@@ -1,0 +1,79 @@
+# CI en GitHub: corre en cada push a main y en cada pull request.
+# Lo mismo que bin/ci en local (ver config/ci.rb), repartido en trabajos paralelos.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    name: Seguridad (Brakeman, bundler-audit, importmap)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - name: Brakeman
+        run: bin/brakeman --no-pager --exit-on-warn --exit-on-error
+      - name: Gemas con vulnerabilidades
+        run: bin/bundler-audit
+      - name: Paquetes JS con vulnerabilidades
+        run: bin/importmap audit
+
+  lint:
+    name: Estilo (RuboCop)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - name: RuboCop
+        run: bin/rubocop -f github
+
+  types:
+    name: Tipos (Sorbet)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - name: Sorbet
+        run: bundle exec srb tc
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd="pg_isready -U postgres" --health-interval=2s --health-timeout=5s --health-retries=15
+    env:
+      RAILS_ENV: test
+      DB_HOST: localhost
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - name: Preparar la base de datos
+        run: bin/rails db:prepare
+      - name: Tests
+        run: bin/rails test
+      - name: Seeds
+        run: bin/rails db:seed:replant
+      - name: RBI de Rails al día (bin/tapioca dsl)
+        run: bin/tapioca dsl --verify

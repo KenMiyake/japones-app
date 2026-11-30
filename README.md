@@ -179,6 +179,33 @@ Docker, modelos, Hotwire y packs.
 - Minitest
 - Docker Compose para desarrollo
 
+## Calidad y CI
+
+`bin/ci` corre todo lo que revisa el proyecto, y GitHub Actions
+([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) lo mismo en cada push y pull request:
+
+```sh
+docker compose exec web bin/ci
+```
+
+| Paso | Herramienta |
+|---|---|
+| Estilo | RuboCop (`rubocop-rails-omakase`) |
+| Tipos | Sorbet (`bundle exec srb tc`) |
+| Seguridad | Brakeman, bundler-audit, `importmap audit` |
+| Tests | Minitest, más una pasada de los seeds |
+
+**Sorbet, en la práctica.** Cada archivo Ruby empieza con `# typed:`: `true` (se revisan
+llamadas y argumentos; la mayoría) o `false` (solo que existan las constantes; tests y
+helpers que Sorbet todavía no entiende). Un archivo nuevo puede empezar en `true`.
+
+- Al cambiar modelos, rutas o asociaciones: `docker compose exec web bin/tapioca dsl`
+  (regenera los RBI de Rails en `sorbet/rbi/dsl`; el CI avisa si quedaron desactualizados).
+- Al agregar o actualizar gemas: `docker compose exec web bin/tapioca gem`.
+- Para subir de nivel los archivos que ya lo admiten: `docker compose exec web bin/sorbet-bump`
+  (usa Spoom, de los mismos autores de Tapioca: prueba cada archivo en `true` y solo lo
+  deja así si Sorbet no da errores).
+
 ## Estructura
 
 ```
