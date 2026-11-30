@@ -1,3 +1,5 @@
+# typed: true
+
 module Minna
   # Saca el texto y la lectura de un término de la guía, escrito con furigana entre
   # corchetes: "お土産[みやげ]" → ["お土産", "おみやげ"].

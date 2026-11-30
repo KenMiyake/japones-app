@@ -1,3 +1,5 @@
+# typed: true
+
 module KanjiStudy
   # Palabra de ejemplo. Al guardarse se enlaza sola con los kanji registrados que contiene
   # (図書館 → 図, 書, 館). Los que no están registrados quedan en `unregistered_kanji`

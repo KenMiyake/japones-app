@@ -1,3 +1,5 @@
+# typed: true
+
 class CreateWordKanjis < ActiveRecord::Migration[8.1]
   def change
     create_table :word_kanjis do |t|

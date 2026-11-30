@@ -1,3 +1,5 @@
+# typed: false
+
 module NavigationHelper
   # key: identificador para el tutorial (data-tour="…"). Ver config/locales/tutorial.es.yml.
   NavItem = Data.define(:kanji, :label, :path, :key) do

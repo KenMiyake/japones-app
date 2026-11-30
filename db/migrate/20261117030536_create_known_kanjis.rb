@@ -1,3 +1,5 @@
+# typed: true
+
 class CreateKnownKanjis < ActiveRecord::Migration[8.1]
   def change
     # Kanji que ya se saben. Es progreso, no contenido: por eso va en su propia tabla

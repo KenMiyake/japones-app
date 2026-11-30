@@ -1,3 +1,5 @@
+# typed: true
+
 module Minna
   # Lo común a todo contenido de sección: su LessonSection (y a través de ella, la lección).
   module Sectionable

@@ -1,3 +1,5 @@
+# typed: true
+
 module Ui
   # Resumen de errores de validación de un registro. No muestra nada si no hay errores.
   #   render Ui::FormErrorsComponent.new(record: @kanji)

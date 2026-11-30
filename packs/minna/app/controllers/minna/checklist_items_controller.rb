@@ -1,3 +1,5 @@
+# typed: false
+
 module Minna
   # Marca o desmarca una casilla. Con Turbo reemplaza la casilla y el contador; sin JS,
   # vuelve a la lección.

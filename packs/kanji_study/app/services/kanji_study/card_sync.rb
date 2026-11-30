@@ -1,3 +1,5 @@
+# typed: true
+
 module KanjiStudy
   # Crea y mantiene las tarjetas de repaso (pack srs) de los kanji y los grupos.
   #

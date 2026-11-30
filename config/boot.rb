@@ -1,3 +1,5 @@
+# typed: true
+
 ENV["BUNDLE_GEMFILE"] ||= File.expand_path("../Gemfile", __dir__)
 
 # `bin/rails test` corre también los tests de cada pack (packs/*/test).

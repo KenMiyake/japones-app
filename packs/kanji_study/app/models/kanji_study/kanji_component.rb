@@ -1,3 +1,5 @@
+# typed: true
+
 module KanjiStudy
   class KanjiComponent < ApplicationRecord
     self.table_name = "kanji_components"

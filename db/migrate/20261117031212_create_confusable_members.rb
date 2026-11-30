@@ -1,3 +1,5 @@
+# typed: true
+
 class CreateConfusableMembers < ActiveRecord::Migration[8.1]
   def change
     create_table :confusable_members do |t|

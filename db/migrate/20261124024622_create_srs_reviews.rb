@@ -1,3 +1,5 @@
+# typed: true
+
 class CreateSrsReviews < ActiveRecord::Migration[8.1]
   def change
     # Un repaso: la respuesta y el estado de la tarjeta ANTES de responder (espejo de

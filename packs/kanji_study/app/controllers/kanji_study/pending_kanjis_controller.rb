@@ -1,3 +1,5 @@
+# typed: true
+
 module KanjiStudy
   # Pendientes: los kanji que faltan por completar, con edición en la misma fila.
   #

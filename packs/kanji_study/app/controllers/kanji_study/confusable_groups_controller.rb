@@ -1,3 +1,5 @@
+# typed: true
+
 module KanjiStudy
   class ConfusableGroupsController < ApplicationController
     before_action :set_group, only: %i[edit update destroy]

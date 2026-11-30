@@ -1,3 +1,5 @@
+# typed: true
+
 module Minna
   module LessonsHelper
     FURIGANA = /(\p{Han}+)\[([\p{Hiragana}\p{Katakana}ー]+)\]/

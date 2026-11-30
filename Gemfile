@@ -28,6 +28,8 @@ gem "csv"
 gem "fsrs_ruby", "1.0.0"
 # Componentes de UI reutilizables y testeables (app/components) [https://viewcomponent.org]
 gem "view_component"
+# Firmas de tipos de Sorbet en tiempo de ejecución (sig { ... }) [https://sorbet.org]
+gem "sorbet-runtime"
 # Use Redis adapter to run Action Cable in production
 # gem "redis", ">= 4.0.1"
 
@@ -55,6 +57,10 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+
+  # Chequeo de tipos estático (bin/srb tc) y RBI de gemas y DSL de Rails [https://sorbet.org]
+  gem "sorbet", require: false
+  gem "tapioca", ">= 0.17", require: false
 end
 
 group :development do

@@ -1,3 +1,5 @@
+# typed: true
+
 class CreateMinnaLessons < ActiveRecord::Migration[8.1]
   def change
     # Secciones de una lección de Minna (pack minna). Cada sección apunta a su contenido con

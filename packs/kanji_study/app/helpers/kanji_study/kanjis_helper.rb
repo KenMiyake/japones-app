@@ -1,3 +1,5 @@
+# typed: false
+
 module KanjiStudy
   module KanjisHelper
     # Lectura con el okurigana atenuado (た·べる). Las que enseña Minna van en tinta plena.

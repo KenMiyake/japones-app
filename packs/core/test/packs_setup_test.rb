@@ -1,3 +1,5 @@
+# typed: true
+
 require "test_helper"
 
 # Verifica la configuración de packs (docs/decisions/0001). Que este archivo corra con

@@ -1,3 +1,5 @@
+# typed: true
+
 # Clases de Tailwind para los elementos de formulario y botones, en un solo lugar.
 # (Con Bootstrap serían .form-control, .form-label y .btn-*; ver README, Aprendizajes.)
 module UiHelper

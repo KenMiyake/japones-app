@@ -1,3 +1,5 @@
+# typed: false
+
 module KanjiStudy
   module ConfusableGroupsHelper
     PRACTICE_MODE_TONES = { card: :accent, paper: :neutral, pending: :warning }.freeze

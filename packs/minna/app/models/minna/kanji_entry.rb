@@ -1,3 +1,5 @@
+# typed: true
+
 module Minna
   class KanjiEntry < ApplicationRecord
     belongs_to :kanji_section, class_name: "Minna::KanjiSection", inverse_of: :entries

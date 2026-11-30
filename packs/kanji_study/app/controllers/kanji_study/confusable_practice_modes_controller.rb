@@ -1,3 +1,5 @@
+# typed: true
+
 module KanjiStudy
   # Cambia el modo de práctica (tarjeta / papel / por confirmar) desde la tarjeta del grupo.
   class ConfusablePracticeModesController < ApplicationController

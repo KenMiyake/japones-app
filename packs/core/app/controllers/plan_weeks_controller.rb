@@ -1,3 +1,5 @@
+# typed: true
+
 class PlanWeeksController < ApplicationController
   def index
     @plan_weeks = PlanWeek.ordered

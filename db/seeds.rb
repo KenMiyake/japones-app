@@ -1,3 +1,5 @@
+# typed: true
+
 # Datos iniciales: bin/rails db:seed
 # Cada seeder es idempotente y no sobrescribe lo que ya existe (se puede volver a correr).
 

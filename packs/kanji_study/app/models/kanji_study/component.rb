@@ -1,3 +1,5 @@
+# typed: true
+
 module KanjiStudy
   # Pieza de un kanji: un carácter (亻, 宀), un nombre propio ("techo") o ambos.
   # Los nombres son los que usa el usuario en sus mnemotecnias (ver docs/decisions/0003).

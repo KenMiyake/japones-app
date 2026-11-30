@@ -1,3 +1,5 @@
+# typed: false
+
 module ApplicationHelper
   # Atajo para la insignia más usada: <%= badge "provisional", tone: :warning %>
   # Ver Ui::BadgeComponent (app/components).

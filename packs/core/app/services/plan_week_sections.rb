@@ -1,3 +1,5 @@
+# typed: true
+
 # Punto de extensión: secciones que otros packs agregan a la página de una semana.
 #
 # core no depende de ningún dominio (ver docs/decisions/0001). Cada pack registra su

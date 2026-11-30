@@ -1,3 +1,5 @@
+# typed: true
+
 Rails.application.routes.draw do
   # Salud de la app (load balancers, monitoreo).
   get "up" => "rails/health#show", as: :rails_health_check

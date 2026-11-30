@@ -1,3 +1,5 @@
+# typed: true
+
 module KanjiStudy
   class WordsController < ApplicationController
     before_action :set_word, only: %i[edit update destroy]

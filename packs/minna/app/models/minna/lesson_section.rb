@@ -1,3 +1,5 @@
+# typed: false
+
 module Minna
   # Una sección de una lección (Kanji, Vocabulario, Checklist…). El contenido vive en su
   # propio modelo (sectionable) con delegated_type: agregar un tipo de sección es agregar

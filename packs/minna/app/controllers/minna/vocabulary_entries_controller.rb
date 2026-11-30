@@ -1,3 +1,5 @@
+# typed: true
+
 module Minna
   # Completar una entrada de vocabulario (sobre todo su lectura, cuando el importador no
   # pudo deducirla). Con lectura, la entrada se enlaza con su palabra de kanji_study.

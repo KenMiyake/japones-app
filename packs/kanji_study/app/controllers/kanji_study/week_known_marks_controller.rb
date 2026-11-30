@@ -1,3 +1,5 @@
+# typed: true
+
 module KanjiStudy
   # Marca o desmarca de una vez todos los kanji de una semana (útil para la selección inicial).
   class WeekKnownMarksController < ApplicationController

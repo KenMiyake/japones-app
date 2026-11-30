@@ -1,3 +1,5 @@
+# typed: true
+
 module Srs
   # La cola de repaso de hoy: las tarjetas vencidas y las nuevas que caben en el cupo diario.
   #

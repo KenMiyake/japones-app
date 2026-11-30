@@ -1,3 +1,5 @@
+# typed: true
+
 module KanjiStudy
   # Cuadrícula para marcar qué kanji ya se saben.
   class KnownKanjisController < ApplicationController

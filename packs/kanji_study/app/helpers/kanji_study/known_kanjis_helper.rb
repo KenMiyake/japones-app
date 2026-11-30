@@ -1,3 +1,5 @@
+# typed: true
+
 module KanjiStudy
   module KnownKanjisHelper
     # Clave de la sección de una semana en la cuadrícula ("S1" o "none" para los sin semana).

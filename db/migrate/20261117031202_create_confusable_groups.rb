@@ -1,3 +1,5 @@
+# typed: true
+
 class CreateConfusableGroups < ActiveRecord::Migration[8.1]
   def change
     # Grupo de kanji que se confunden (人/入, o de 3: 待/持/特). Ver docs/decisions/0003.

@@ -1,3 +1,5 @@
+# typed: true
+
 module Ui
   # Insignia pequeña: render Ui::BadgeComponent.new("provisional", tone: :warning)
   # (o el atajo del helper: badge "provisional", tone: :warning).

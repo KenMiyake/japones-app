@@ -1,3 +1,5 @@
+# typed: false
+
 # Datos del tutorial para el controlador Stimulus "tour", tomados de I18n
 # (config/locales/tutorial.<idioma>.yml). El JavaScript no tiene textos propios.
 module TutorialHelper

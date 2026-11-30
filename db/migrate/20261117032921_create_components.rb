@@ -1,3 +1,5 @@
+# typed: true
+
 class CreateComponents < ActiveRecord::Migration[8.1]
   def change
     # Piezas de los kanji (亻, 宀, o un nombre propio como "techo"). Ver docs/decisions/0003.

@@ -1,3 +1,5 @@
+# typed: true
+
 module KanjiStudy
   class ConfusableMember < ApplicationRecord
     self.table_name = "confusable_members"

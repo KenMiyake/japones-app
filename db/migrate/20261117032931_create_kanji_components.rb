@@ -1,3 +1,5 @@
+# typed: true
+
 class CreateKanjiComponents < ActiveRecord::Migration[8.1]
   def change
     create_table :kanji_components do |t|

@@ -1,3 +1,5 @@
+# typed: true
+
 module Minna
   class LessonsController < ApplicationController
     def index

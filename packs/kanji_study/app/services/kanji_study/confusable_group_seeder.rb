@@ -1,3 +1,5 @@
+# typed: false
+
 require "csv"
 
 module KanjiStudy

@@ -1,3 +1,5 @@
+# typed: true
+
 # Lección de Minna no Nihongo. Es una referencia al libro: el camino de aprendizaje lo
 # marcan las semanas del plan (PlanWeek). Ver docs/decisions/0003.
 class Lesson < ApplicationRecord

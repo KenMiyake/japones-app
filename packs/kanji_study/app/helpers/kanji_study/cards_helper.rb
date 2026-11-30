@@ -1,3 +1,5 @@
+# typed: false
+
 module KanjiStudy
   module CardsHelper
     # "nueva", "pendiente", "hoy a las 14:30", "mañana", "en 4 días (28 nov)"

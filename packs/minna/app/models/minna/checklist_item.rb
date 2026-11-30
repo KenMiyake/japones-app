@@ -1,3 +1,5 @@
+# typed: true
+
 module Minna
   class ChecklistItem < ApplicationRecord
     belongs_to :checklist_section, class_name: "Minna::ChecklistSection", inverse_of: :items

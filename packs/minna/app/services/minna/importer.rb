@@ -1,3 +1,5 @@
+# typed: false
+
 module Minna
   # Importa las lecciones de la guía (Material-Japones/lecciones/L*.md) a la app.
   #

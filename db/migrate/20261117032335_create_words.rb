@@ -1,3 +1,5 @@
+# typed: true
+
 class CreateWords < ActiveRecord::Migration[8.1]
   def change
     # Palabras de ejemplo (電車, 食べる, 図書館). Muchos a muchos con kanji (ver docs/decisions/0003).

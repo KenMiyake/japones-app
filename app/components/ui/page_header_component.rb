@@ -1,3 +1,5 @@
+# typed: true
+
 module Ui
   # Encabezado de página: kanji y lectura arriba, título en serif y bajada opcional.
   #   render Ui::PageHeaderComponent.new(kanji: "計画", reading: "けいかく", title: "Plan de estudio")

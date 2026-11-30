@@ -1,3 +1,5 @@
+# typed: true
+
 module KanjiStudy
   # Marca de "ya lo sé" para un kanji (como mucho una por kanji).
   class KnownKanji < ApplicationRecord

@@ -1,3 +1,5 @@
+# typed: false
+
 module KanjiStudy
   # Kanji que se confunden y se practican juntos (人/入, 待/持/特).
   #

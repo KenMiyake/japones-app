@@ -1,3 +1,5 @@
+# typed: true
+
 class AddNewRankToSrsCards < ActiveRecord::Migration[8.1]
   def change
     # Orden en que entran las tarjetas nuevas al repaso (menor primero). Lo fija cada dominio

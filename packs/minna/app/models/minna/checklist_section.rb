@@ -1,3 +1,5 @@
+# typed: true
+
 module Minna
   # Checklist de la lección (§12): casillas que se marcan y quedan guardadas.
   class ChecklistSection < ApplicationRecord

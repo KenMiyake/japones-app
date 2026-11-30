@@ -1,3 +1,5 @@
+# typed: true
+
 module KanjiStudy
   class KanjisController < ApplicationController
     before_action :set_kanji, only: %i[show edit update destroy]

@@ -1,3 +1,5 @@
+# typed: true
+
 module Srs
   # Adaptador del algoritmo FSRS: el ÚNICO lugar de la app que conoce la gema fsrs_ruby.
   # Si algún día se cambia de gema (o se escribe el algoritmo a mano), solo cambia este

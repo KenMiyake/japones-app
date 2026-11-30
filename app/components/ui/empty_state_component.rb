@@ -1,3 +1,5 @@
+# typed: true
+
 module Ui
   # Caja punteada para cuando no hay nada que mostrar. El texto va en el bloque:
   #   <%= render Ui::EmptyStateComponent.new do %>Todavía no hay grupos.<% end %>

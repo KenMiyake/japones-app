@@ -1,3 +1,5 @@
+# typed: true
+
 class CreatePlanWeeks < ActiveRecord::Migration[8.1]
   def change
     create_table :plan_weeks do |t|

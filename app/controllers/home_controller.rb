@@ -1,3 +1,5 @@
+# typed: true
+
 # Inicio: un saludo (おかえり) y un acceso a la semana actual. Nada más.
 class HomeController < ApplicationController
   def show

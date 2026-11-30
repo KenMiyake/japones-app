@@ -1,0 +1,7 @@
+#!/usr/bin/env sh
+# Sube a "# typed: true" los archivos que ya lo admiten sin errores de Sorbet (ver README,
+# "Calidad y CI"). Se le pasa a Spoom la ruta del binario de Sorbet porque su
+# `bundle exec srb` interno no lo encuentra.
+set -e
+SORBET="$(bundle exec ruby -e 'print Gem::Specification.find_by_name("sorbet-static").gem_dir')/libexec/sorbet"
+exec bundle exec spoom srb bump --from false --to true --sorbet "$SORBET" "$@"

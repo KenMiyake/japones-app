@@ -1,3 +1,5 @@
+# typed: false
+
 module KanjiStudy
   # Una lectura de un kanji. On'yomi en katakana (ジン), kun'yomi en hiragana (た + べる).
   # Relación 1‑N: lo interesante (okurigana, si Minna la enseña) depende del par kanji–lectura.

@@ -1,3 +1,5 @@
+# typed: true
+
 require "csv"
 
 # Carga las lecciones de Minna I (L01–L25) y las semanas del plan desde db/seeds/plan.csv.

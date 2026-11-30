@@ -1,3 +1,5 @@
+# typed: true
+
 module KanjiStudy
   # Acciones sobre las tarjetas de repaso de un kanji.
   class KanjiCardsController < ApplicationController

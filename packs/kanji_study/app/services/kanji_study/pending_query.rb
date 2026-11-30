@@ -1,3 +1,5 @@
+# typed: true
+
 module KanjiStudy
   # Kanji por completar según los filtros de la pantalla de pendientes:
   #

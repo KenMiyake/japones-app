@@ -1,3 +1,5 @@
+# typed: true
+
 module Minna
   # Vocabulario útil de la lección: verbos a dominar (§5) y alta frecuencia (§6). No tiene
   # que ser el del libro: es el que conviene saber. Cada entrada con lectura se enlaza con

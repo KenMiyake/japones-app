@@ -1,3 +1,5 @@
+# typed: true
+
 module Ui
   # Enlace "← volver" para el móvil; en escritorio cumple esa función la ruta de la barra superior.
   #   render Ui::BackLinkComponent.new("Lecciones", lessons_path)

@@ -1,3 +1,5 @@
+# typed: true
+
 module KanjiStudy
   class WordKanji < ApplicationRecord
     self.table_name = "word_kanjis"

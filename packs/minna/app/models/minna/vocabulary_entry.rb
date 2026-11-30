@@ -1,3 +1,5 @@
+# typed: true
+
 module Minna
   class VocabularyEntry < ApplicationRecord
     belongs_to :vocabulary_section, class_name: "Minna::VocabularySection", inverse_of: :entries

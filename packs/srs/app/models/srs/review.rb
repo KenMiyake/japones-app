@@ -1,3 +1,5 @@
+# typed: true
+
 module Srs
   # Un repaso de una tarjeta: la respuesta y el estado de la tarjeta antes de responder.
   class Review < ApplicationRecord

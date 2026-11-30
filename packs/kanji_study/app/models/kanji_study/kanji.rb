@@ -1,3 +1,5 @@
+# typed: false
+
 module KanjiStudy
   # Un kanji y su contenido de estudio. La semana del plan marca cuándo se estudia;
   # la lección de Minna es solo una referencia (puede faltar o no calzar con la semana).

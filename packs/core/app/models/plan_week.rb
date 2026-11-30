@@ -1,3 +1,5 @@
+# typed: false
+
 # Semana del plan de estudio (S1–S8): el camino de aprendizaje. Cubre un rango de lecciones
 # de Minna, que puede solaparse con el de otra semana (L09 está en S4 y en S5).
 class PlanWeek < ApplicationRecord

@@ -1,3 +1,5 @@
+# typed: true
+
 class CreateSrsCards < ActiveRecord::Migration[8.1]
   def change
     # Tarjeta de repaso: algo repasable (un kanji, un grupo para distinguir…) + un tipo de

@@ -1,3 +1,5 @@
+# typed: false
+
 module Minna
   # Lee una lección de la guía (Material-Japones/lecciones/LNN.md) y devuelve sus partes
   # importables. No toca la base de datos: el Importer decide qué crear.

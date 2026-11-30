@@ -1,3 +1,5 @@
+# typed: true
+
 module KanjiStudy
   class ComponentsController < ApplicationController
     before_action :set_component, only: %i[edit update destroy]

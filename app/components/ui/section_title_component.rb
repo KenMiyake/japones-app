@@ -1,3 +1,5 @@
+# typed: true
+
 module Ui
   # Título de una sección dentro de una página (h2 pequeño):
   #   render Ui::SectionTitleComponent.new("Mnemotecnia", class: "mb-3")

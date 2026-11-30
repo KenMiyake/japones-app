@@ -1,3 +1,5 @@
+# typed: true
+
 module KanjiStudy
   # Marca o desmarca un kanji como sabido. Con Turbo responde con streams que reemplazan
   # solo la ficha y los contadores; sin JS, vuelve a la página anterior.

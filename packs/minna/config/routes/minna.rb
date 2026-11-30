@@ -1,3 +1,5 @@
+# typed: false
+
 # Rutas del pack minna.
 scope module: :minna do
   # Lecciones: /lessons y /lessons/L07

@@ -1,3 +1,5 @@
+# typed: true
+
 module Srs
   # Una tarjeta de repaso: algo repasable (reviewable) + un tipo de tarjeta, con su estado
   # FSRS. El cálculo de fechas lo hace Srs::Scheduler; este modelo solo guarda el estado.

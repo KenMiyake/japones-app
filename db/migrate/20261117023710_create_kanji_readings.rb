@@ -1,3 +1,5 @@
+# typed: true
+
 class CreateKanjiReadings < ActiveRecord::Migration[8.1]
   def change
     create_table :kanji_readings do |t|
