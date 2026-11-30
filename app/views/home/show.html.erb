@@ -1,33 +1,74 @@
 <% content_for :title, "おかえり · Japonés" %>
 
-<section class="flex min-h-[calc(100vh-12rem)] flex-col items-center justify-center text-center">
-  <%# おかえり que se dibuja: cada carácter traza su contorno y luego se rellena de tinta. %>
+<section class="flex min-h-[calc(100vh-12rem)] flex-col items-center justify-center">
+  <%# おかえり escrito en casillas de cuaderno de caligrafía (genkō yōshi), con su cruz de guía:
+      cada carácter traza su contorno dentro de su casilla y luego se rellena de tinta. %>
   <h1 class="sr-only">おかえり — Bienvenido</h1>
-  <svg class="okaeri h-28 w-auto overflow-visible text-sumi sm:h-36" viewBox="0 0 400 110" aria-hidden="true">
+  <svg class="okaeri w-full max-w-xl overflow-visible text-sumi" viewBox="0 0 440 110" aria-hidden="true">
     <% "おかえり".each_char.with_index do |char, index| %>
-      <text x="<%= 50 + index * 100 %>" y="88" text-anchor="middle" style="--i: <%= index %>"
-            class="okaeri-char font-kanji" font-size="96" font-weight="500"><%= char %></text>
+      <% x = 4 + index * 108 %>
+      <g class="okaeri-cell">
+        <rect x="<%= x %>" y="4" width="100" height="100" fill="none" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.25" />
+        <line x1="<%= x + 50 %>" y1="4" x2="<%= x + 50 %>" y2="104" class="okaeri-guide" />
+        <line x1="<%= x %>" y1="54" x2="<%= x + 100 %>" y2="54" class="okaeri-guide" />
+      </g>
+      <text x="<%= x + 50 %>" y="86" text-anchor="middle" style="--i: <%= index %>"
+            class="okaeri-char font-kanji" font-size="78" font-weight="700"><%= char %></text>
     <% end %>
   </svg>
 
-  <p class="okaeri-fade mt-6 font-kanji text-2xl tracking-[0.3em] text-nezumi" style="--delay: 2.6s">Bienvenido</p>
+  <p class="okaeri-fade mt-5 w-full max-w-xl text-right text-lg font-medium text-sumi" style="--delay: 2.4s">Bienvenido</p>
 
-  <div class="okaeri-fade mt-12 flex flex-col items-center gap-4" style="--delay: 3.2s">
-    <div class="h-px w-12 bg-shu/60"></div>
+  <div class="okaeri-fade mt-16 w-full max-w-xl" style="--delay: 2.9s">
     <% if @current_week %>
-      <p class="text-sm text-nezumi">
-        Semana <span class="font-medium text-sumi"><%= @current_week.code %></span>
-        · día <%= (Date.current - @current_week.starts_on).to_i + 1 %> de 7
-        · <%= @current_week.lessons_label %>
-      </p>
-      <%= link_to "Continuar con #{@current_week.code}", plan_week_path(@current_week), class: ui_button_class(:primary) %>
+      <% today_index = (Date.current - @current_week.starts_on).to_i %>
+      <div class="flex items-end justify-between gap-6 border-t-2 border-sumi pt-5">
+        <div>
+          <p class="font-kanji text-3xl font-bold leading-none">
+            <span class="sr-only">Semana </span><%= @current_week.code %>
+          </p>
+          <p class="mt-2 text-sm text-sumi">día <%= today_index + 1 %> de 7 · <%= @current_week.lessons_label %></p>
+        </div>
+        <%= link_to "Continuar con #{@current_week.code}", plan_week_path(@current_week), class: ui_button_class(:primary, "shrink-0") %>
+      </div>
+
+      <%# Los siete días de la semana; hoy lleva el sello (判子) bermellón. %>
+      <ol class="mt-6 grid grid-cols-7 gap-2" aria-label="Días de la semana">
+        <% 7.times do |offset| %>
+          <% day = @current_week.starts_on + offset %>
+          <% kanji = %w[日 月 火 水 木 金 土][day.wday] %>
+          <li class="relative grid aspect-square place-items-center border border-sumi/25
+                     <%= offset < today_index ? 'bg-sumi text-washi' : 'text-sumi/35' %>"
+              <%= 'aria-current="date"'.html_safe if offset == today_index %>>
+            <span class="font-kanji text-xl"><%= kanji %></span>
+            <% if offset == today_index %>
+              <span class="hanko absolute inset-[8%] grid place-items-center rounded-full font-kanji text-[0.7rem] font-bold
+                           leading-none text-washi [writing-mode:vertical-rl] sm:text-base"
+                    style="--delay: 3.4s">今日</span>
+            <% end %>
+          </li>
+        <% end %>
+      </ol>
     <% elsif @next_week %>
-      <p class="text-sm text-nezumi">
-        El plan empieza el <%= l(@next_week.starts_on, format: :long) %>.
-      </p>
-      <%= link_to "Ver el plan", plan_weeks_path, class: ui_button_class(:secondary) %>
+      <div class="flex items-end justify-between gap-6 border-t-2 border-sumi pt-5">
+        <p class="text-sm text-sumi">
+          El plan empieza el <%= l(@next_week.starts_on, format: :long) %>.
+        </p>
+        <%= link_to "Ver el plan", plan_weeks_path, class: ui_button_class(:primary, "shrink-0") %>
+      </div>
     <% else %>
-      <%= link_to "Ver el plan", plan_weeks_path, class: ui_button_class(:secondary) %>
+      <div class="flex justify-end border-t-2 border-sumi pt-5">
+        <%= link_to "Ver el plan", plan_weeks_path, class: ui_button_class(:primary) %>
+      </div>
     <% end %>
   </div>
+
+  <%# Filtro de tinta irregular para el sello: un hanko real nunca queda perfecto. %>
+  <svg width="0" height="0" class="absolute" aria-hidden="true">
+    <filter id="hanko-ink">
+      <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="7" />
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2 2" />
+      <feComposite in="SourceGraphic" operator="in" />
+    </filter>
+  </svg>
 </section>

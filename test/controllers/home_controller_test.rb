@@ -15,8 +15,11 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
       get root_path
     end
 
-    assert_select "p", /Semana\s+S4\s+· día 3 de 7/
+    assert_select "p", /Semana\s+S4/
+    assert_select "p", /día 3 de 7 · L/
     assert_select "a[href=?]", plan_week_path(plan_weeks(:s4)), "Continuar con S4"
+    assert_select "ol li", 7
+    assert_select "ol li:nth-child(3)[aria-current=date] .hanko", "今日"
   end
 
   test "antes del plan indica cuándo empieza" do

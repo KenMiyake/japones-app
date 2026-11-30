@@ -51,15 +51,39 @@
     animation-delay: var(--delay, 0s);
   }
 
+  /* Cruz de guía punteada dentro de cada casilla, como en el cuaderno. */
+  .okaeri-guide {
+    stroke: var(--color-shu);
+    stroke-opacity: 0.35;
+    stroke-width: 1;
+    stroke-dasharray: 3 4;
+  }
+
+  /* Sello (判子) en tinta bermellón: algo girado y con la tinta irregular. */
+  .hanko {
+    background-color: var(--color-shu);
+    box-shadow: inset 0 0 0 2px var(--color-shu), inset 0 0 0 3.5px var(--color-washi);
+    filter: url(#hanko-ink);
+    rotate: -8deg;
+    opacity: 0;
+    animation: hanko-stamp 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) forwards;
+    animation-delay: var(--delay, 0s);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .okaeri-char { animation: none; fill: currentColor; stroke: none; }
     .okaeri-fade { animation: none; opacity: 1; transform: none; }
+    .hanko { animation: none; opacity: 0.92; }
   }
 }
 
 @keyframes okaeri-draw { to { stroke-dashoffset: 0; } }
 @keyframes okaeri-ink { to { fill: currentColor; stroke-width: 0; } }
 @keyframes okaeri-fade { to { opacity: 1; transform: none; } }
+@keyframes hanko-stamp {
+  from { opacity: 0; scale: 1.6; }
+  to { opacity: 0.92; scale: 1; }
+}
 
 @layer base {
   ::selection {
