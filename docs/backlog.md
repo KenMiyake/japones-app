@@ -63,6 +63,8 @@ Qué incluye:
 - Por cada tarjeta: mostrar el anverso, revelar la respuesta, valorar con
   *again / hard / good / easy* y deshacer el último repaso (`srs_reviews` ya guarda el
   estado previo; ver `Srs::Scheduler#undo!`).
+- La tarjeta de repaso como componente (ViewComponent, [ADR 0006](decisions/0006-componentes-con-viewcomponent.md)),
+  para reutilizarla en la sección de tarjetas de cada lección (punto 6b).
 
 Criterios de aceptación:
 

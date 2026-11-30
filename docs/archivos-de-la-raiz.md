@@ -10,7 +10,7 @@ de `bin/` y de los archivos de `config/`.
 - [Docker](#docker): `Dockerfile`, `Dockerfile.dev`, `docker-compose.yml`, `.dockerignore`
 - [Desarrollo](#desarrollo): `Procfile.dev`
 - [Git](#git): `.gitignore`, `.gitattributes`
-- [Calidad](#calidad): `.rubocop.yml`
+- [Calidad](#calidad): `.rubocop.yml`, `sorbet/`, `.github/workflows/ci.yml`
 - [Documentación](#documentación): `README.md`
 - [Carpetas de la raíz](#carpetas-de-la-raíz)
 - [Anexo: `bin/`](#anexo-bin)
@@ -191,6 +191,24 @@ estilo oficial de Rails) sin cambios.
 - **Quién lo usa:** `bin/rubocop` (y `bin/rubocop -a` para corregir lo automático).
 - **Cuándo lo tocas:** si se quiere relajar o agregar una regla para todo el proyecto.
 
+### `sorbet/`
+
+**El chequeo de tipos con Sorbet** ([ADR 0007](decisions/0007-sorbet-y-ci-en-github.md)).
+`config` dice qué revisa; `rbi/gems` y `rbi/dsl` son firmas generadas por Tapioca (de las
+gemas y de lo que Rails define al arrancar: columnas, asociaciones, rutas); `tapioca/`
+configura qué se carga para generarlas.
+
+- **Quién lo usa:** `bundle exec srb tc`, `bin/ci` y GitHub Actions.
+- **Cuándo lo tocas:** nunca a mano. Al cambiar modelos o rutas, `bin/tapioca dsl`; al
+  cambiar gemas, `bin/tapioca gem`.
+
+### `.github/workflows/ci.yml`
+
+**El CI en GitHub Actions.** En cada push a `main` y en cada pull request corre lo mismo que
+`bin/ci`, en trabajos paralelos: seguridad, estilo, tipos y tests con PostgreSQL.
+
+- **Cuándo lo tocas:** al agregar un paso a `config/ci.rb`, para que GitHub lo corra también.
+
 ---
 
 ## Documentación
@@ -198,8 +216,8 @@ estilo oficial de Rails) sin cambios.
 ### `README.md`
 
 **La portada del repositorio**: de qué va la app, cómo levantarla con Docker, qué
-funcionalidades tiene, el stack, la estructura, las decisiones, la carga de datos y los
-aprendizajes de Tailwind vs. Bootstrap. Desde ahí se enlaza el resto de la documentación.
+funcionalidades tiene, el stack, la calidad y el CI, la estructura, las decisiones, la carga
+de datos y los aprendizajes de Tailwind vs. Bootstrap. Desde ahí se enlaza el resto de la documentación.
 
 ---
 
@@ -207,14 +225,16 @@ aprendizajes de Tailwind vs. Bootstrap. Desde ahí se enlaza el resto de la docu
 
 | Carpeta | Qué contiene |
 |---|---|
-| `app/` | Lo transversal: layout, sidebar y barra superior, la página de inicio, helpers de interfaz, los controladores de Stimulus (`app/javascript/controllers`) y la entrada de Tailwind (`app/assets/tailwind/application.css`). |
-| `packs/` | Los dominios: `core` (lecciones y semanas) y `kanji_study` (kanji y todo lo relacionado). Cada uno con su `app/`, `config/`, `test/` y `README.md`. |
+| `app/` | Lo transversal: layout, sidebar y barra superior, la página de inicio, componentes de UI (`app/components`, ViewComponent), helpers de interfaz, los controladores de Stimulus (`app/javascript/controllers`) y la entrada de Tailwind (`app/assets/tailwind/application.css`). |
+| `packs/` | Los dominios: `core` (lecciones y semanas), `kanji_study` (kanji y todo lo relacionado), `srs` (repetición espaciada) y `minna` (lecciones de la guía de Minna). Cada uno con su `app/`, `config/`, `test/` y `README.md`. |
 | `bin/` | Scripts ejecutables del proyecto (ver [anexo](#anexo-bin)). |
 | `config/` | Configuración de Rails (ver [anexo](#anexo-config)). |
 | `db/` | `migrate/` (migraciones), `schema.rb` (el esquema resultante, generado), `seeds.rb` y `seeds/*.csv` (datos iniciales). |
 | `docs/` | Decisiones de arquitectura (`decisions/`), la guía desde cero, el flujo de la aplicación y este documento. |
-| `test/` | Tests transversales (layout, sidebar, barra superior, inicio, helpers) y `test_helper.rb`. Los tests de cada dominio están en `packs/*/test/`. |
-| `lib/` | Código que no es de la app en sí; `lib/tasks/` para tareas de Rake propias. Vacía por ahora. |
+| `test/` | Tests transversales (layout, sidebar, barra superior, inicio, helpers, componentes) y `test_helper.rb`. Los tests de cada dominio están en `packs/*/test/`. |
+| `lib/` | Código que no es de la app en sí; `lib/tasks/` para tareas de Rake propias (las de cada pack van en `packs/*/lib/tasks/`, como `minna:import`). Vacía por ahora. |
+| `sorbet/` | Configuración de Sorbet y RBI generados (ver [arriba](#sorbet)). |
+| `.github/` | El workflow de CI (ver [arriba](#githubworkflowsciyml)). |
 | `public/` | Archivos servidos tal cual: páginas de error (404, 422, 500), íconos y `robots.txt`. |
 | `vendor/` | Código de terceros copiado al repo (`vendor/javascript` para módulos JS de importmap). Vacía por ahora. |
 | `script/` | Scripts sueltos de mantenimiento. Vacía por ahora. |
@@ -237,7 +257,9 @@ Siempre se ejecutan desde la raíz (dentro de Docker: `docker compose run --rm w
 | `bin/brakeman` | Análisis estático de seguridad. |
 | `bin/bundler-audit` | Revisa si alguna gema tiene vulnerabilidades conocidas (lee `config/bundler-audit.yml`). |
 | `bin/importmap` | Administra los módulos JS del importmap (`pin`, `audit`). |
-| `bin/ci` | CI local de Rails 8.1: corre en orden los pasos de `config/ci.rb` (estilo, auditorías, tests, seeds). |
+| `bin/ci` | CI local de Rails 8.1: corre en orden los pasos de `config/ci.rb` (estilo, tipos, auditorías, tests, seeds, RBI al día). |
+| `bin/tapioca` | Genera los RBI de Sorbet: `bin/tapioca dsl` (lo de Rails) y `bin/tapioca gem` (las gemas). |
+| `bin/sorbet-bump` | Sube a `# typed: true` los archivos que ya lo admiten sin errores (usa Spoom). Propio del proyecto. |
 | `bin/docker-entrypoint` | Lo usa la imagen de producción: antes de arrancar el servidor corre `db:prepare`. |
 | `bin/thrust` | Thruster, un proxy liviano delante de Puma en producción (compresión, caché de assets). |
 
@@ -250,7 +272,7 @@ Siempre se ejecutan desde la raíz (dentro de Docker: `docker compose run --rm w
 | `environment.rb` | Inicializa la app (lo cargan `config.ru` y los tests). |
 | `environments/*.rb` | Ajustes por entorno: `development`, `test` y `production`. |
 | `database.yml` | Conexión a PostgreSQL; toma host, usuario y clave de `DB_HOST`, `DB_USERNAME` y `DB_PASSWORD`. |
-| `routes.rb` | Rutas generales; carga las de cada pack con `draw(:core)` y `draw(:kanji_study)` y define la raíz. |
+| `routes.rb` | Rutas generales; carga las de cada pack con `draw(:core)`, `draw(:kanji_study)` y `draw(:minna)` y define la raíz. |
 | `importmap.rb` | Qué módulos JS se cargan y desde dónde (Turbo, Stimulus, los controladores). |
 | `puma.rb` | Hilos y puerto del servidor web. |
 | `initializers/` | Código que corre al arrancar (política de contenido, filtros de parámetros en logs, inflecciones). |

@@ -684,6 +684,8 @@ bundle exec packwerk check
 | Consola | `bin/rails console` | `docker compose run --rm web bin/rails console` |
 | Tests | `bin/rails test` | `docker compose run --rm web bin/rails test` |
 | Estilo / seguridad | `bin/rubocop` / `bin/brakeman` | `docker compose run --rm web bin/rubocop` |
+| Tipos (Sorbet) | `bundle exec srb tc` | `docker compose run --rm web bundle exec srb tc` |
+| Todo el CI | `bin/ci` | `docker compose run --rm web bin/ci` |
 | Ver rutas | `bin/rails routes` | `docker compose run --rm web bin/rails routes` |
 | Nueva migración | `bin/rails g migration CreateX` | `docker compose run --rm web bin/rails g migration CreateX` |
 | Nuevo controlador de Stimulus | `bin/rails g stimulus nombre` | `docker compose run --rm web bin/rails g stimulus nombre` |
@@ -705,3 +707,7 @@ bundle exec packwerk check
 | Un select muestra "true" en vez de "On" | YAML lee `On` como booleano | Comillas: `"On"` |
 | `uninitialized constant …::Kanji` en una vista | Las vistas no están dentro del módulo del pack | `KanjiStudy::Kanji` o mover la consulta a un helper |
 | Una clase de Tailwind no gana (`text-sm` vs `text-7xl`) | Dos clases del mismo tipo: gana la que Tailwind genera después | Evitar el choque o usar `!` (`text-7xl!`) |
+| `bin/brakeman` falla sin mostrar ningún aviso | Rails lo llama con `--ensure-latest`: sale con error si hay una versión nueva de Brakeman | `bundle update brakeman` |
+| `bundle add tapioca` instala una versión antiquísima (0.7) que no arranca en Ruby 4 | Bundler elige la última versión compatible con el resto del lockfile | Pedir una mínima: `gem "tapioca", ">= 0.17"` y `bundle update tapioca` |
+| Sorbet marca `ViewComponent::TestCase` como módulo en `todo.rbi` | Tapioca no carga los helpers de test de la gema al generar sus RBI | `require` de `view_component/test_helpers` y `view_component/test_case` en `sorbet/tapioca/require.rb` |
+| `spoom srb bump` dice `command not found: srb` | Su `bundle exec srb` interno no encuentra el ejecutable | Pasarle el binario con `--sorbet` (lo hace `bin/sorbet-bump`) |

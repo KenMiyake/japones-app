@@ -146,8 +146,12 @@ flowchart TB
   `content_for :title` y `content_for :breadcrumbs` permiten que la vista rellene partes del layout.
 - **Partials:** trozos reutilizables (`_sidebar`, `_kanji`, `_reading_fields`). Se renderizan con
   `render` y reciben datos como *locals*.
+- **Componentes:** piezas de interfaz con su propia clase Ruby (ViewComponent), en
+  `app/components`: `render Ui::PageHeaderComponent.new(title: "Plan", …)`. A diferencia de un
+  partial, declaran sus argumentos, pueden decidir no mostrarse (`render?`) y se prueban solos
+  ([ADR 0006](decisions/0006-componentes-con-viewcomponent.md)).
 - **Helpers:** métodos de Ruby para la vista (`badge`, `date_range`, `reading_tag`), en `app/helpers`
-  o en el `app/helpers` de cada pack.
+  o en el `app/helpers` de cada pack. `badge` es un atajo que renderiza `Ui::BadgeComponent`.
 
 Ejemplo de entrada y salida:
 
@@ -411,7 +415,7 @@ Los packs cambian **dónde vive el código**, no cómo fluye la request. Al arra
 
 ```mermaid
 flowchart LR
-    R["Router<br/>config/routes.rb"] -- "draw(:core)<br/>draw(:kanji_study)" --> PR["packs/*/config/routes/*.rb"]
+    R["Router<br/>config/routes.rb"] -- "draw(:core)<br/>draw(:kanji_study)<br/>draw(:minna)" --> PR["packs/*/config/routes/*.rb"]
     PR --> CT["Controlador<br/>packs/kanji_study/app/controllers/kanji_study/"]
     CT --> MD["Modelos<br/>packs/*/app/models/"]
     CT --> VW["Vistas<br/>packs/kanji_study/app/views/"]

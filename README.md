@@ -96,6 +96,8 @@ No hace falta repetir los pasos 2 y 3, salvo en estos casos:
 |---|---|
 | Alguien agregó una migración (después de un `git pull`) | `docker compose run --rm web bin/rails db:migrate` |
 | Cambió el `Gemfile` | `docker compose run --rm web bundle install` y `docker compose build` |
+| Cambió `.ruby-version` (otra versión de Ruby) | `docker compose build` y `docker compose up -d` |
+| Cambiaste modelos, asociaciones o rutas | `docker compose run --rm web bin/tapioca dsl` (si no, el CI avisa) |
 | Quieres empezar de cero (borra **todos** tus datos) | `docker compose run --rm web bin/rails db:reset` |
 
 ### Comandos útiles
@@ -103,7 +105,10 @@ No hace falta repetir los pasos 2 y 3, salvo en estos casos:
 ```sh
 docker compose run --rm web bin/rails test       # tests (app + packs)
 docker compose run --rm web bin/rubocop          # estilo
+docker compose run --rm web bundle exec srb tc   # tipos (Sorbet)
 docker compose run --rm web bin/brakeman         # seguridad
+docker compose run --rm web bin/ci               # todo lo anterior, como el CI de GitHub
+docker compose run --rm web bin/rails minna:import  # importar lecciones de la guía de Minna
 docker compose run --rm web bin/rails console    # consola de Rails
 docker compose run --rm web bin/rails routes     # rutas
 docker compose restart web                       # reiniciar solo la app
@@ -134,7 +139,7 @@ docker compose restart web                       # reiniciar solo la app
 
 | Sección | Qué permite |
 |---|---|
-| Inicio | おかえり animado y acceso directo a la semana actual. La primera vez arranca un **tutorial guiado** (se puede volver a ver desde el menú 私); sus textos están en archivos de traducción, listos para otros idiomas ([cómo](docs/tutorial-e-i18n.md)). |
+| Inicio | おかえり escrito en casillas de cuaderno de caligrafía, la semana actual con sus siete días (hoy marcado con un sello 今日) y acceso directo a ella. La primera vez arranca un **tutorial guiado** (se puede volver a ver desde el menú 私); sus textos están en archivos de traducción, listos para otros idiomas ([cómo](docs/tutorial-e-i18n.md)). |
 | 計画 Plan | Ver las 8 semanas (la actual y las provisionales marcadas). Cada semana muestra sus kanji, sus grupos para distinguir y sus lecciones. |
 | 課 Lecciones | Las lecciones de Minna importadas de la guía (Material-Japones): kanji curados enlazados con sus fichas, vocabulario útil (verbos y alta frecuencia, que pasa a Palabras) y un checklist que se guarda al marcarlo. Ver [cómo importar](packs/minna/README.md#importar-la-guía). |
 | 未完 Pendientes | Los kanji incompletos, filtrados por semana, lección y lo que falta, para completarlos en la misma fila (lecturas escritas como `ショク、ジキ` / `た.べる`). |
@@ -215,6 +220,9 @@ packs/
   srs/           repetición espaciada: tarjetas, repasos y el algoritmo FSRS
   minna/         lecciones de Minna por secciones, importadas de la guía
 app/             layout, estilos y lo transversal
+app/components/  componentes de UI reutilizables (ViewComponent)
+sorbet/          configuración de Sorbet y RBI generados por Tapioca
+.github/         CI en GitHub Actions
 docs/decisions/  decisiones de arquitectura (ADR)
 docs/backlog.md  trabajo futuro, por prioridad (integración con la guía de Minna)
 docs/guia-rails-desde-cero.md   cómo construir una app así, paso a paso
@@ -245,6 +253,8 @@ agregaría la suya igual, sin tocar `core`.
 - [0003 · Modelo de datos de la v1](docs/decisions/0003-modelo-de-datos-v1.md)
 - [0004 · Repaso propio con FSRS](docs/decisions/0004-repaso-propio-con-fsrs.md)
 - [0005 · Lecciones de Minna por secciones](docs/decisions/0005-lecciones-minna-por-secciones.md)
+- [0006 · Componentes con ViewComponent](docs/decisions/0006-componentes-con-viewcomponent.md)
+- [0007 · Sorbet y CI en GitHub](docs/decisions/0007-sorbet-y-ci-en-github.md)
 
 ## Cargar los datos iniciales
 
@@ -333,8 +343,9 @@ Diferencias:
 
 ### Insignia (badge) con variantes de color
 
-**Tailwind** (`app/helpers/application_helper.rb`): como las listas de clases son largas,
-se extraen a un helper y cada variante es un conjunto de clases.
+**Tailwind** (hoy en [`Ui::BadgeComponent`](app/components/ui/badge_component.rb), antes en
+un helper): como las listas de clases son largas, se extraen a un solo lugar y cada variante
+es un conjunto de clases. El ejemplo muestra la versión con helper, la más corta.
 
 ```ruby
 BADGE_TONES = {
@@ -376,7 +387,7 @@ Diferencias:
 
 - **Dónde vive la variante:** en Tailwind es un hash de Ruby que elige clases; en
   Bootstrap es CSS generado con `@each` sobre un mapa de SCSS.
-- **Reutilización:** en Tailwind se reutiliza con helpers o partials (Ruby); en Bootstrap,
+- **Reutilización:** en Tailwind se reutiliza con componentes, helpers o partials (Ruby); en Bootstrap,
   con clases semánticas (`.badge-soft-warning`) y mixins (SCSS).
 - **CSS resultante:** Tailwind solo incluye las clases que aparecen en el código; el `@each`
   de SCSS genera todas las variantes, se usen o no.
