@@ -1,6 +1,6 @@
 <%# locals: (component:) -%>
 <%= form_with model: component, url: (component.new_record? ? components_path : component_path(component)), class: "max-w-2xl" do |f| %>
-  <%= render "shared/form_errors", record: component %>
+  <%= render Ui::FormErrorsComponent.new(record: component) %>
 
   <div class="grid gap-6 sm:grid-cols-[8rem_1fr]">
     <div>

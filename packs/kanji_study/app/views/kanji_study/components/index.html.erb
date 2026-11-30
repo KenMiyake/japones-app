@@ -2,16 +2,16 @@
 <% content_for :breadcrumbs, breadcrumbs([ "Piezas" ]) %>
 
 <div class="flex flex-wrap items-start justify-between gap-4">
-  <%= render "shared/page_header", kanji: "部品", reading: "ぶひん", title: "Piezas",
-             subtitle: "Los componentes de los kanji, con los nombres de tus mnemotecnias." %>
+  <%= render Ui::PageHeaderComponent.new(kanji: "部品", reading: "ぶひん", title: "Piezas",
+             subtitle: "Los componentes de los kanji, con los nombres de tus mnemotecnias.") %>
   <%= link_to "Nueva pieza", new_component_path, class: ui_button_class(:primary, "mt-8") %>
 </div>
 
 <% if @components.empty? %>
-  <p class="max-w-xl rounded-md border border-dashed border-sumi/20 p-8 text-nezumi">
+  <%= render Ui::EmptyStateComponent.new(class: "max-w-xl") do %>
     Todavía no hay piezas. Puedes crearlas aquí o directamente desde el formulario de un kanji,
     en el campo <em>Piezas</em>.
-  </p>
+  <% end %>
 <% else %>
   <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
     <% @components.each do |component| %>

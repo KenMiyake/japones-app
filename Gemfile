@@ -26,6 +26,8 @@ gem "csv"
 # Versión exacta a propósito: gema poco usada, auditada en esta versión (sin dependencias,
 # sin acceso a red/archivos). Solo se usa a través de Srs::Scheduler. Ver docs/decisions/0004.
 gem "fsrs_ruby", "1.0.0"
+# Componentes de UI reutilizables y testeables (app/components) [https://viewcomponent.org]
+gem "view_component"
 # Use Redis adapter to run Action Cable in production
 # gem "redis", ">= 4.0.1"
 

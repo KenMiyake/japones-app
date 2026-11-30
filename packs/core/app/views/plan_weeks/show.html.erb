@@ -2,11 +2,7 @@
 <% content_for :breadcrumbs, breadcrumbs([ "Plan de estudio", plan_weeks_path ], [ @plan_week.code ]) %>
 
 <%# En escritorio la ruta de la barra superior cumple esta función %>
-<nav class="mb-8 text-sm lg:hidden print:hidden">
-  <%= link_to plan_weeks_path, class: "inline-flex items-center gap-2 text-nezumi transition-colors hover:text-sumi" do %>
-    <span aria-hidden="true">←</span> Plan de estudio
-  <% end %>
-</nav>
+<%= render Ui::BackLinkComponent.new("Plan de estudio", plan_weeks_path) %>
 
 <header class="mb-10">
   <p class="flex items-baseline gap-3 text-nezumi">
@@ -34,7 +30,7 @@
 <% end %>
 
 <section>
-  <h2 class="mb-4 text-xs font-medium uppercase tracking-[0.2em] text-nezumi">Lecciones</h2>
+  <%= render Ui::SectionTitleComponent.new("Lecciones", class: "mb-4") %>
   <ul class="divide-y divide-sumi/10 border-y border-sumi/10">
     <% @lessons.each do |lesson| %>
       <li id="<%= dom_id(lesson) %>" class="flex items-baseline gap-6 py-4">

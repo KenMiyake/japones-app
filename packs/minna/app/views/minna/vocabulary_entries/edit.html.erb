@@ -2,11 +2,11 @@
 <% content_for :title, "#{@entry.term} · #{lesson.code}" %>
 <% content_for :breadcrumbs, breadcrumbs([ "Lecciones", lessons_path ], [ lesson.code, lesson_path(lesson) ], [ @entry.term ]) %>
 
-<%= render "shared/page_header", kanji: "編集", reading: "へんしゅう", title: @entry.term,
-           subtitle: "#{t("minna.vocabulary_groups.#{@entry.group}")} · #{lesson.code}" %>
+<%= render Ui::PageHeaderComponent.new(kanji: "編集", reading: "へんしゅう", title: @entry.term,
+           subtitle: "#{t("minna.vocabulary_groups.#{@entry.group}")} · #{lesson.code}") %>
 
 <%= form_with model: @entry, url: vocabulary_entry_path(@entry), class: "max-w-2xl" do |f| %>
-  <%= render "shared/form_errors", record: @entry %>
+  <%= render Ui::FormErrorsComponent.new(record: @entry) %>
 
   <div class="grid gap-6 sm:grid-cols-2">
     <div>

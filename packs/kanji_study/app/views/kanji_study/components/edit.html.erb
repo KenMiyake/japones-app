@@ -1,7 +1,7 @@
 <% content_for :title, "Editar pieza" %>
 <% content_for :breadcrumbs, breadcrumbs([ "Piezas", components_path ], [ "Editar" ]) %>
 
-<%= render "shared/page_header", kanji: "編集", reading: "へんしゅう", title: "Editar pieza" %>
+<%= render Ui::PageHeaderComponent.new(kanji: "編集", reading: "へんしゅう", title: "Editar pieza") %>
 <%= render "form", component: @component %>
 
 <div class="mt-12 max-w-2xl border-t border-sumi/10 pt-6">

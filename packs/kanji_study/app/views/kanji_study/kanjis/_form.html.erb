@@ -1,6 +1,6 @@
 <%# locals: (kanji:) %>
 <%= form_with model: kanji, url: (kanji.new_record? ? kanjis_path : kanji_path(kanji)), class: "max-w-3xl" do |f| %>
-  <%= render "shared/form_errors", record: kanji %>
+  <%= render Ui::FormErrorsComponent.new(record: kanji) %>
 
   <div class="grid gap-8 sm:grid-cols-[10rem_1fr]">
     <div>

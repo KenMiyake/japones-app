@@ -1,6 +1,6 @@
 <%# locals: (group:) -%>
 <%= form_with model: group, url: (group.new_record? ? confusable_groups_path : confusable_group_path(group)), class: "max-w-2xl" do |f| %>
-  <%= render "shared/form_errors", record: group %>
+  <%= render Ui::FormErrorsComponent.new(record: group) %>
 
   <div class="space-y-6">
     <div>

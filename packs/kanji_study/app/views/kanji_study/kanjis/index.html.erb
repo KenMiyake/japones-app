@@ -1,8 +1,8 @@
 <% content_for :title, "Kanji · Japonés" %>
 <% content_for :breadcrumbs, breadcrumbs([ "Kanji" ]) %>
 
-<%= render "shared/page_header", kanji: "漢字", reading: "かんじ", title: "Kanji",
-           subtitle: "Todos los kanji del plan y los de referencia." %>
+<%= render Ui::PageHeaderComponent.new(kanji: "漢字", reading: "かんじ", title: "Kanji",
+           subtitle: "Todos los kanji del plan y los de referencia.") %>
 
 <%# El filtro y la lista viven en un Turbo Frame: cambiar de semana solo reemplaza esta parte. %>
 <%= turbo_frame_tag "kanji_list" do %>
@@ -22,7 +22,7 @@
   </div>
 
   <% if @kanjis.empty? %>
-    <p class="rounded-md border border-dashed border-sumi/20 p-8 text-nezumi">No hay kanji en esta vista.</p>
+    <%= render Ui::EmptyStateComponent.new do %>No hay kanji en esta vista.<% end %>
   <% else %>
     <% @kanjis.group_by(&:plan_week).each do |week, kanjis| %>
       <section class="mb-10">

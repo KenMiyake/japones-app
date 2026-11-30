@@ -175,6 +175,7 @@ Docker, modelos, Hotwire y packs.
 - Hotwire (Turbo + Stimulus) con importmap, sin build de JavaScript
 - Tailwind CSS 4 (`tailwindcss-rails`)
 - Código organizado en packs por dominio (`packs-rails`)
+- Componentes de UI con ViewComponent ([`app/components`](app/components/README.md))
 - Minitest
 - Docker Compose para desarrollo
 

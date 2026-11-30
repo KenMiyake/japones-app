@@ -1,8 +1,8 @@
 <% content_for :title, "Pendientes · Japonés" %>
 <% content_for :breadcrumbs, breadcrumbs([ "Pendientes" ]) %>
 
-<%= render "shared/page_header", kanji: "未完", reading: "みかん", title: "Pendientes",
-           subtitle: "Lo que falta completar de cada kanji. Complétalo aquí mismo, fila por fila." %>
+<%= render Ui::PageHeaderComponent.new(kanji: "未完", reading: "みかん", title: "Pendientes",
+           subtitle: "Lo que falta completar de cada kanji. Complétalo aquí mismo, fila por fila.") %>
 
 <%# Filtros, resumen y lista viven en un Turbo Frame: cambiar un filtro reemplaza solo esto. %>
 <%= turbo_frame_tag "pending_list", data: { turbo_action: "advance" } do %>

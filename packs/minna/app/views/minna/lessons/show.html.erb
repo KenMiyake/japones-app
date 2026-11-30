@@ -1,11 +1,7 @@
 <% content_for :title, "#{@lesson.code} · Lecciones" %>
 <% content_for :breadcrumbs, breadcrumbs([ "Lecciones", lessons_path ], [ @lesson.code ]) %>
 
-<nav class="mb-8 text-sm lg:hidden print:hidden">
-  <%= link_to lessons_path, class: "inline-flex items-center gap-2 text-nezumi transition-colors hover:text-sumi" do %>
-    <span aria-hidden="true">←</span> Lecciones
-  <% end %>
-</nav>
+<%= render Ui::BackLinkComponent.new("Lecciones", lessons_path) %>
 
 <header class="mb-12 border-b-2 border-sumi pb-6">
   <p class="font-kanji text-5xl font-bold"><%= @lesson.code %></p>
@@ -28,10 +24,10 @@
 </header>
 
 <% if @sections.empty? %>
-  <p class="rounded-md border border-dashed border-sumi/20 p-8 text-nezumi">
+  <%= render Ui::EmptyStateComponent.new do %>
     Esta lección todavía no tiene contenido. Cuando esté escrita en la guía, ejecuta
     <code class="font-mono text-sumi">bin/rails minna:import</code>.
-  </p>
+  <% end %>
 <% end %>
 
 <div class="space-y-16">

@@ -75,7 +75,7 @@
 
     <% if @kanji.srs_cards.any? %>
       <section id="kanji_cards" class="mt-10">
-        <h2 class="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-nezumi">Repaso</h2>
+        <%= render Ui::SectionTitleComponent.new("Repaso", class: "mb-3") %>
         <ul class="divide-y divide-sumi/10 border-y border-sumi/10 text-sm">
           <% @kanji.srs_cards.sort_by(&:new_rank).each do |card| %>
             <li id="<%= dom_id(card) %>" class="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5">
@@ -98,7 +98,7 @@
     <% end %>
 
     <section class="mt-10">
-      <h2 class="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-nezumi">Mnemotecnia</h2>
+      <%= render Ui::SectionTitleComponent.new("Mnemotecnia", class: "mb-3") %>
       <% if @kanji.mnemonic %>
         <p class="whitespace-pre-line border-l-2 border-shu/40 pl-4 leading-relaxed"><%= @kanji.mnemonic %></p>
       <% else %>
@@ -108,7 +108,7 @@
 
     <% if @kanji.components.any? %>
       <section class="mt-8">
-        <h2 class="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-nezumi">Piezas</h2>
+        <%= render Ui::SectionTitleComponent.new("Piezas", class: "mb-3") %>
         <ul class="flex flex-wrap gap-2">
           <% @kanji.components.each do |component| %>
             <li>
@@ -125,7 +125,7 @@
 
     <section class="mt-8">
       <div class="mb-3 flex items-baseline gap-3">
-        <h2 class="text-xs font-medium uppercase tracking-[0.2em] text-nezumi">Palabras</h2>
+        <%= render Ui::SectionTitleComponent.new("Palabras") %>
         <%= link_to "＋ Agregar", new_word_path(text: @kanji.character, return_to_kanji: @kanji.character),
               class: "ml-auto text-sm text-nezumi transition-colors hover:text-shu print:hidden" %>
       </div>
@@ -147,7 +147,7 @@
 
     <% if @kanji.confusable_groups.any? %>
       <section class="mt-8">
-        <h2 class="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-nezumi">Se confunde con</h2>
+        <%= render Ui::SectionTitleComponent.new("Se confunde con", class: "mb-3") %>
         <ul class="flex flex-wrap gap-3">
           <% @kanji.confusable_groups.each do |group| %>
             <li class="flex items-center gap-3 rounded-md border border-sumi/10 bg-white/60 px-3 py-2">
@@ -170,7 +170,7 @@
 
     <% if @kanji.notes %>
       <section class="mt-8">
-        <h2 class="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-nezumi">Notas</h2>
+        <%= render Ui::SectionTitleComponent.new("Notas", class: "mb-3") %>
         <p class="whitespace-pre-line leading-relaxed text-sumi/80"><%= @kanji.notes %></p>
       </section>
     <% end %>

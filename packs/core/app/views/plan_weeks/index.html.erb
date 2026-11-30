@@ -1,13 +1,13 @@
 <% content_for :title, "Plan de estudio · Japonés" %>
 <% content_for :breadcrumbs, breadcrumbs([ "Plan de estudio" ]) %>
 
-<%= render "shared/page_header", kanji: "計画", reading: "けいかく", title: "Plan de estudio",
-           subtitle: safe_join([ "Ocho semanas de kanji siguiendo ", tag.em("Minna no Nihongo I"), "." ]) %>
+<%= render Ui::PageHeaderComponent.new(kanji: "計画", reading: "けいかく", title: "Plan de estudio",
+           subtitle: safe_join([ "Ocho semanas de kanji siguiendo ", tag.em("Minna no Nihongo I"), "." ])) %>
 
 <% if @plan_weeks.empty? %>
-  <p class="rounded-md border border-dashed border-sumi/20 p-8 text-nezumi">
+  <%= render Ui::EmptyStateComponent.new do %>
     Todavía no hay semanas cargadas. Ejecuta <code class="font-mono text-sumi">bin/rails db:seed</code>.
-  </p>
+  <% end %>
 <% else %>
   <ol class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
     <% @plan_weeks.each do |week| %>

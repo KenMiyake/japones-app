@@ -1,7 +1,7 @@
 <% content_for :title, "Editar #{@word.text_was}" %>
 <% content_for :breadcrumbs, breadcrumbs([ "Palabras", words_path ], [ @word.text_was ]) %>
 
-<%= render "shared/page_header", kanji: "編集", reading: "へんしゅう", title: "Editar #{@word.text_was}" %>
+<%= render Ui::PageHeaderComponent.new(kanji: "編集", reading: "へんしゅう", title: "Editar #{@word.text_was}") %>
 <%= render "form", word: @word %>
 
 <div class="mt-12 max-w-2xl border-t border-sumi/10 pt-6">

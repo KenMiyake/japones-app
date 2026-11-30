@@ -1,6 +1,6 @@
 <%# locals: (word:) -%>
 <%= form_with model: word, url: (word.new_record? ? words_path : word_path(word)), class: "max-w-2xl" do |f| %>
-  <%= render "shared/form_errors", record: word %>
+  <%= render Ui::FormErrorsComponent.new(record: word) %>
   <%= hidden_field_tag :return_to_kanji, params[:return_to_kanji] if params[:return_to_kanji].present? %>
 
   <div class="grid gap-6 sm:grid-cols-2">

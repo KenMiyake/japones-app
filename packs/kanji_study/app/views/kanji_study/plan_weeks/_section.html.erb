@@ -3,7 +3,7 @@
 <% kanjis = KanjiStudy::Kanji.in_plan_week(plan_week).includes(:readings, :lesson).ordered %>
 <section id="kanji_section" class="mb-12">
   <div class="mb-4 flex items-baseline gap-3">
-    <h2 class="text-xs font-medium uppercase tracking-[0.2em] text-nezumi">Kanji</h2>
+    <%= render Ui::SectionTitleComponent.new("Kanji") %>
     <span class="text-xs text-nezumi">
       <%= kanjis.size %> · <%= kanjis.count(&:complete?) %> completos
     </span>
