@@ -8,7 +8,7 @@ Cada paso dice **qué correr**, **qué hace** y **cómo comprobar** que salió b
 ejemplos salen de este repositorio; donde conviene, se enlaza el archivo real en vez de
 repetirlo.
 
-> Versiones usadas: Ruby 4.0.9, Rails 8.1.4.1, PostgreSQL 18, Tailwind 4,
+> Versiones usadas: Ruby 4.0.10, Rails 8.1.4.1, PostgreSQL 18, Tailwind 4,
 > packs-rails 0.1.1 (noviembre de 2026). Si usas otras, ajusta los números.
 
 ## Índice

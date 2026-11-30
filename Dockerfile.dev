@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Imagen para DESARROLLO (docker compose). La de producción es ./Dockerfile.
 
-ARG RUBY_VERSION=4.0.9
+ARG RUBY_VERSION=4.0.10
 FROM docker.io/library/ruby:$RUBY_VERSION-slim
 
 WORKDIR /rails

@@ -44,7 +44,7 @@ Garantiza que todos (tu máquina, Docker, producción) usen exactamente lo mismo
 
 ### `.ruby-version`
 
-**La versión de Ruby del proyecto** (`ruby-4.0.9`).
+**La versión de Ruby del proyecto** (`ruby-4.0.10`).
 
 - **Quién lo usa:** los gestores de versiones (mise, rbenv) para elegir el Ruby correcto al
   entrar a la carpeta, y como referencia para el `ARG RUBY_VERSION` de los Dockerfiles.
