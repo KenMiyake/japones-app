@@ -93,7 +93,7 @@ responde (controlador de Stimulus `reveal`).
 - Sin `standalone` (dentro de otra página, como una lección): barra en línea y la tarjeta es
   enfocable (tabindex); el teclado solo actúa con el foco dentro, así la barra espaciadora
   sigue desplazando la página. Las respuestas vuelven como un refresco de Turbo (visita
-  `replace`): con `<%= turbo_refreshes_with scroll: :preserve %>` en la página no se pierde
+  `replace`): con `<% turbo_refreshes_with scroll: :preserve %>` en la página no se pierde
   la posición.
 
 ### Las caras de cada tarjeta: `Srs::CardFaces`

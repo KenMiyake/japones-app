@@ -181,6 +181,9 @@ Estudiar la lección hace avanzar el repaso real, casi sin darse cuenta.
 - [x] Tarjetas de lectura para el vocabulario de la lección (hoy solo los kanji tienen tarjetas).
 - [ ] Los ejemplos numerados de §2 como tarjetas español → japonés en el mismo FSRS.
 
+Deuda: «Deshacer» de /review deshace el último repaso global, también uno hecho en una
+lección (la lección no tiene su propio «Deshacer»).
+
 ### 6c. Ejercicios
 
 - [ ] Los ejercicios de §8 muestran la solución solo después de responder.

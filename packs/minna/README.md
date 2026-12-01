@@ -3,7 +3,8 @@
 Las **lecciones de *Minna no Nihongo I***, armadas por secciones (Kanji, Vocabulario,
 Checklist) e importadas desde la guía del repositorio Material-Japones. Depende de
 [`core`](../core/README.md) (Lesson) y de [`kanji_study`](../kanji_study/README.md)
-(el vocabulario son sus palabras; los kanji, sus kanji). Decisión en el
+(el vocabulario son sus palabras; los kanji, sus kanji), y de [`srs`](../srs/README.md)
+(la sección Tarjetas usa sus tarjetas y su componente de repaso). Decisión en el
 [ADR 0005](../../docs/decisions/0005-lecciones-minna-por-secciones.md).
 
 Namespace: `Minna`, con tablas `minna_*` y nombres relativos (`dom_id` → `checklist_item_1`).
