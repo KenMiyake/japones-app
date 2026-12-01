@@ -3,9 +3,10 @@
 module KanjiStudy
   # Caras de las tarjetas de un kanji (registrado en Srs::CardFaces).
   #
-  # - Leer (read): el kanji → lecturas, significado, palabras y mnemotecnia.
-  # - Escribir (write): significado, lecturas y una palabra con hueco → el kanji, sus
-  #   piezas, la mnemotecnia y el orden de trazos. Se escribe en papel antes de girar.
+  # - Leer (read): el kanji → significado, lecturas, frase de ejemplo, palabras y mnemotecnia.
+  # - Escribir (write): clave (o significado), lecturas y la frase con hueco (o, si no hay,
+  #   una palabra con hueco) → el kanji, su palabra ancla, sus piezas, la mnemotecnia y el
+  #   orden de trazos. Se escribe en papel antes de girar.
   class KanjiCardFacesComponent < Srs::CardFacesComponent
     WORDS_SHOWN = 4
 

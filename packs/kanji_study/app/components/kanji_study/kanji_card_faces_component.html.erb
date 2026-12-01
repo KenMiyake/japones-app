@@ -5,6 +5,10 @@
   <% else %>
     <p class="text-2xl font-medium"><%= kanji.meaning_es || "Sin significado" %></p>
     <p class="mt-2 font-kanji text-xl"><%= readings_line.presence || "Sin lecturas" %></p>
+    <% if kanji.example_sentence %>
+      <p class="mx-auto mt-5 max-w-sm font-kanji text-lg" lang="ja"><%= kanji.example_sentence %></p>
+      <% if kanji.example_translation %><p class="mx-auto mt-1 max-w-sm text-sm text-nezumi"><%= kanji.example_translation %></p><% end %>
+    <% end %>
     <% if words.any? %>
       <ul class="mx-auto mt-6 max-w-sm space-y-1 text-left">
         <% words.each do |word| %>
@@ -24,9 +28,12 @@
   <% end %>
 <% else %>
   <% if front? %>
-    <p class="text-3xl font-medium"><%= kanji.meaning_es || "Sin significado" %></p>
+    <p class="text-3xl font-medium"><%= kanji.keyword || kanji.meaning_es || "Sin significado" %></p>
     <p class="mt-3 font-kanji text-xl text-nezumi"><%= readings_line %></p>
-    <% if (gap = word_with_gap) %>
+    <% if kanji.example_cloze %>
+      <p class="mx-auto mt-4 max-w-sm font-kanji text-2xl" lang="ja"><%= kanji.example_cloze %></p>
+      <% if kanji.anchor_reading %><p class="mt-1 font-kanji text-base text-nezumi" lang="ja"><%= kanji.anchor_reading %></p><% end %>
+    <% elsif (gap = word_with_gap) %>
       <p class="mt-4 font-kanji text-2xl"><%= gap.first %> <span class="text-base text-nezumi">（<%= gap.last %>）</span></p>
     <% end %>
     <p class="mt-6 text-sm text-nezumi">Escríbelo en papel antes de girar.</p>
@@ -34,6 +41,9 @@
     <div class="kanji-guide mx-auto grid size-36 place-items-center border border-sumi/25 bg-white font-kanji text-8xl">
       <%= kanji.character %>
     </div>
+    <% if kanji.anchor_word %>
+      <p class="mt-3 font-kanji text-xl" lang="ja"><%= kanji.anchor_word %><% if kanji.anchor_reading %> <span class="text-base text-nezumi">（<%= kanji.anchor_reading %>）</span><% end %></p>
+    <% end %>
     <% if kanji.components.any? %>
       <p class="mt-4 text-sm"><%= kanji.components.map { |c| [ c.character, c.name ].compact.join(" ") }.join(" · ") %></p>
     <% end %>
