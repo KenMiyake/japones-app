@@ -3,7 +3,8 @@
 module KanjiStudy
   # Kanji sanguijuela: los que tienen alguna tarjeta (Leer o Escribir) que se falla una y
   # otra vez (ver Srs::Card.leeches). Una fila por kanji, con sus tarjetas falladas, primero
-  # los que más se resisten.
+  # los más olvidados y, a igualdad, los más fallados en los últimos 7 días. No se suman: un
+  # "again" en repaso cuenta como olvido y como fallo reciente a la vez.
   #
   #   LeechKanjis.new.rows  # => [Row(kanji: 階, cards: [Leer, Escribir], agains: {id => 2}), …]
   #   LeechKanjis.new.count # => 3
@@ -12,7 +13,6 @@ module KanjiStudy
     Row = Data.define(:kanji, :cards, :agains) do
       def recent_agains(card = nil) = card ? agains.fetch(card.id, 0) : agains.values.sum
       def lapses = cards.sum(&:lapses)
-      def failures = lapses + recent_agains
     end
 
     def initialize(now: Time.current)
@@ -30,7 +30,7 @@ module KanjiStudy
         Row.new(kanji: kanjis.fetch(kanji_id),
                 cards: kanji_cards.sort_by { |card| card.new_rank || 0 },
                 agains: agains.slice(*kanji_cards.map(&:id)))
-      end.sort_by { |row| [ -row.failures, row.kanji.character ] }
+      end.sort_by { |row| [ -row.lapses, -row.recent_agains, row.kanji.character ] }
     end
 
     def count

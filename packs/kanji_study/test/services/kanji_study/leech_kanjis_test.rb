@@ -27,11 +27,12 @@ module KanjiStudy
       assert_equal [ read, write ], row.cards
       assert_equal 0, row.recent_agains(read)
       assert_equal 2, row.recent_agains(write)
-      assert_equal 4, row.failures # 2 olvidos + 2 fallos esta semana
+      assert_equal 2, row.lapses
+      assert_equal 2, row.recent_agains
       assert_equal 1, LeechKanjis.new(now: @now).count
     end
 
-    test "solo trae las tarjetas sanguijuela del kanji y ordena por fallos" do
+    test "solo trae las tarjetas sanguijuela del kanji y ordena por olvidos" do
       card(:taberu, :read, state: "review", lapses: 2)
       card(:taberu, :write) # sin fallos: no aparece
       card(:aida, :read, state: "review", lapses: 3)
@@ -40,6 +41,15 @@ module KanjiStudy
 
       assert_equal %w[間 食], rows.map { |row| row.kanji.character }
       assert_equal [ "read" ], rows.last.cards.map(&:card_type)
+    end
+
+    test "a igualdad de olvidos, primero el más fallado en los últimos 7 días" do
+      @scheduler.review!(card(:taberu, :read), :again, now: @now - 1.day)
+      aida = card(:aida, :read)
+      @scheduler.review!(aida, :again, now: @now - 2.days)
+      @scheduler.review!(aida, :again, now: @now - 1.day)
+
+      assert_equal %w[間 食], LeechKanjis.new(now: @now).rows.map { |row| row.kanji.character }
     end
 
     test "un again de hace más de 7 días ya no cuenta" do

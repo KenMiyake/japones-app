@@ -17,7 +17,7 @@ module KanjiStudy
       assert_select "li##{dom_id(kanjis(:taberu), :leech)}" do
         assert_select "a[href=?]", kanji_path(kanjis(:taberu)), "食"
         assert_select "li", /Leer.*olvidada 2 veces/m
-        assert_select "li", /Escribir.*1 fallo esta semana/m
+        assert_select "li", /Escribir.*1 fallo en los últimos 7 días/m
         assert_select ".mnemonic", "Un techo sobre algo bueno para comer."
         assert_select "a[href=?]", edit_kanji_path(kanjis(:taberu), anchor: "kanji_mnemonic"), "Reescribir la mnemotecnia"
       end

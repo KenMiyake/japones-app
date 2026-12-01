@@ -51,7 +51,7 @@ es:
         target: leeches
         title: 苦手 Sanguijuelas
         body: >-
-          Los kanji que se te resisten: olvidados dos veces o más, o fallados esta semana.
+          Los kanji que se te resisten: olvidados dos veces o más, o fallados en los últimos 7 días.
           Cada uno muestra su mnemotecnia y un acceso directo para reescribirla.
       - key: kanji
         target: kanji

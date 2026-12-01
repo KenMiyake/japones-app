@@ -2,7 +2,7 @@
 <% content_for :breadcrumbs, breadcrumbs([ "Sanguijuelas" ]) %>
 
 <%= render Ui::PageHeaderComponent.new(kanji: "苦手", reading: "にがて", title: "Sanguijuelas",
-           subtitle: "Los kanji que se te resisten: olvidados dos veces o más, o fallados esta semana. " \
+           subtitle: "Los kanji que se te resisten: olvidados dos veces o más, o fallados en los últimos 7 días. " \
                      "Suele ayudar reescribir la mnemotecnia.") %>
 
 <% if @rows.empty? %>
@@ -29,7 +29,7 @@
                 <span class="font-medium text-sumi"><%= card_type_label(card) %></span>
                 <% if card.lapses.positive? %>· olvidada <%= pluralize(card.lapses, "vez", plural: "veces") %><% end %>
                 <% if (agains = row.recent_agains(card)).positive? %>
-                  · <span class="text-kincha"><%= pluralize(agains, "fallo", plural: "fallos") %> esta semana</span>
+                  · <span class="text-kincha"><%= pluralize(agains, "fallo", plural: "fallos") %> en los últimos 7 días</span>
                 <% end %>
               </li>
             <% end %>
