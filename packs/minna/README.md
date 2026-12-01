@@ -29,7 +29,7 @@ Lesson (core) ──< LessonSection ──▶ sectionable (delegated_type)
 | Ruta | Pantalla |
 |---|---|
 | `GET /lessons` | Las 25 lecciones; las importadas enlazan a su página. |
-| `GET /lessons/L07` | La lección con sus secciones. |
+| `GET /lessons/L07` | La lección con sus secciones y, después del vocabulario, sus tarjetas (`#tarjetas`). |
 | `PATCH /checklist_items/:id` | Marcar o desmarcar una casilla (Turbo Stream: casilla y contador). |
 | `GET/PATCH /vocabulary_entries/:id/edit` | Completar la lectura de un término; al guardarla se crea su palabra. |
 
@@ -51,9 +51,28 @@ Lee `lecciones/L*.md` de la guía, montada en el contenedor en `/material-japone
   kanji (`貸す` → `か(す)`).
 - [`Importer`](app/services/minna/importer.rb) crea lo que falta y **nunca pisa** lo
   editado ni lo marcado. En `kanji_study` completa solo lo vacío: lección, significado y
-  lecturas de los kanji existentes, y crea las palabras con lectura. No crea kanji.
+  lecturas de los kanji existentes, y crea las palabras con lectura. No crea kanji. Completa
+  también las tarjetas Leer de las palabras enlazadas que no la tengan.
 
 Al terminar lista los avisos: los términos sin lectura, para completarlos en la lección.
+
+## Tarjetas de la lección
+
+La sección **Tarjetas** reúne las `Srs::Card` de la lección: Leer y Escribir de sus kanji
+(enlazados en la sección Kanji; las crea `KanjiStudy::CardSync`) y Leer de su vocabulario.
+No es una `LessonSection` (no se guarda): la dibuja `Minna::LessonCardsComponent`.
+
+- **Tarjetas de vocabulario:** al enlazar una palabra (`VocabularyEntry#link_word!`, que
+  también usa el importador) se crea su tarjeta Leer, **sin `new_rank`**: no entra en la
+  cola de nuevas de /review ni gasta su cupo. Se introduce al estudiarla en la lección y
+  después vuelve sola en /review cuando vence. `minna:import` completa las que falten.
+- **Una tarjeta a la vez** ([`LessonCards`](app/services/minna/lesson_cards.rb)): primero
+  las vencidas; luego las nuevas (kanji por `new_rank`, después las palabras en el orden
+  del vocabulario); y al final las que se están aprendiendo y vencen pronto. Encima, un
+  resumen (vencidas, nuevas, aprendiendo, al día); sin pendientes, "Todo al día".
+- Se valora con `Srs::ReviewCardComponent` (sin `standalone`): el teclado solo actúa con la
+  tarjeta enfocada y la respuesta vuelve a `/lessons/L07#tarjetas` como un refresco de
+  Turbo que conserva la posición (`turbo_refreshes_with scroll: :preserve`).
 
 ## Agregar un tipo de sección
 

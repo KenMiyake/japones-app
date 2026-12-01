@@ -29,6 +29,25 @@ module Minna
       assert_select "section#checklist", /1 de 3/
     end
 
+    test "la sección Tarjetas muestra la siguiente tarjeta y, al valorarla, vuelve a la sección con la otra" do
+      KanjiStudy::CardSync.sync_all
+      first = KanjiStudy::Kanji.find_by!(character: "食").srs_cards.find_by!(card_type: "read")
+
+      get lesson_path(lessons(:l08))
+
+      assert_select "header a[href='#tarjetas']", "Tarjetas"
+      assert_select "section#vocabulary + section#tarjetas"
+      assert_select "section#tarjetas #card_#{first.id}"
+      assert_select "meta[name=turbo-refresh-scroll][content=preserve]"
+
+      post review_answers_path, params: { card_id: first.id, rating: "good", return_to: lesson_path(lessons(:l08), anchor: "tarjetas") }
+      assert_redirected_to lesson_path(lessons(:l08), anchor: "tarjetas")
+
+      follow_redirect!
+      write = KanjiStudy::Kanji.find_by!(character: "食").srs_cards.find_by!(card_type: "write")
+      assert_select "section#tarjetas #card_#{write.id}"
+    end
+
     test "una lección sin contenido lo dice" do
       get lesson_path(lessons(:l09))
 
