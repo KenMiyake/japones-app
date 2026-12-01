@@ -101,6 +101,27 @@ module Minna
       assert item.reload.checked?
     end
 
+    test "cada palabra del vocabulario tiene su tarjeta Leer, fuera de la cola de nuevas" do
+      import
+      words = section("vocabulary").entries.filter_map(&:word)
+
+      assert words.any?
+      words.each do |word|
+        assert_equal [ [ "read", nil ] ], word.srs_cards.pluck(:card_type, :new_rank), word.text
+      end
+    end
+
+    test "las tarjetas de vocabulario se crean una vez y se completan las que falten" do
+      import
+      missing = section("vocabulary").entries.find_by!(term: "お土産").word
+      missing.srs_cards.delete_all # enlazada antes de que existieran estas tarjetas
+
+      assert_difference -> { Srs::Card.count }, 1 do
+        assert_equal 1, import.word_cards_created
+      end
+      assert_no_difference(-> { Srs::Card.count }) { import }
+    end
+
     test "sin lecciones en la carpeta avisa" do
       assert_raises(ArgumentError) { Importer.call(source_dir: Rails.root.join("tmp/no-existe")) }
     end

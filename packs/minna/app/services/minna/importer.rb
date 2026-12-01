@@ -13,7 +13,8 @@ module Minna
   # De paso completa kanji_study, solo donde está vacío: la lección, el significado y las
   # lecturas de los kanji que ya existen, y crea las palabras del vocabulario que tienen
   # lectura. No crea kanji nuevos: un kanji de la guía que no está en la app queda en la
-  # sección, sin enlazar.
+  # sección, sin enlazar. Toda palabra enlazada al vocabulario de una lección tiene su
+  # tarjeta Leer (también las que se enlazaron antes de existir estas tarjetas).
   class Importer
     SECTIONS = [
       { key: "kanji", title: "Kanji", type: KanjiSection },
@@ -21,7 +22,7 @@ module Minna
       { key: "checklist", title: "Checklist", type: ChecklistSection }
     ].freeze
 
-    Result = Data.define(:lessons, :entries_created, :words_created, :kanji_completed, :warnings)
+    Result = Data.define(:lessons, :entries_created, :words_created, :kanji_completed, :word_cards_created, :warnings)
 
     def self.call(...)
       new(...).call
@@ -43,11 +44,13 @@ module Minna
       ApplicationRecord.transaction do
         lessons.each { |guide| import_lesson(guide) }
         resolve_pending_readings
+        @word_cards_created = sync_word_cards
       end
 
       Result.new(lessons: lessons.map { |guide| format("L%02d", guide.number) },
                  entries_created: @entries_created, words_created: @words_created,
-                 kanji_completed: @kanji_completed, warnings: @warnings.uniq)
+                 kanji_completed: @kanji_completed, word_cards_created: @word_cards_created,
+                 warnings: @warnings.uniq)
     end
 
     private
@@ -145,6 +148,12 @@ module Minna
           @warnings << "#{lesson.code} #{entry.term}: sin lectura (complétala en la app)"
         end
       end
+    end
+
+    # Tarjeta Leer de cada palabra del vocabulario. Idempotente: devuelve cuántas creó.
+    def sync_word_cards
+      words = KanjiStudy::Word.where(id: VocabularyEntry.where.not(word_id: nil).select(:word_id))
+      words.find_each.count { |word| KanjiStudy::CardSync.sync_word(word).previously_new_record? }
     end
 
     # Lecturas que ya se conocen: las palabras de kanji_study y los compuestos de las tablas
