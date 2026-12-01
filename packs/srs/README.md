@@ -4,8 +4,8 @@ Motor de **repetición espaciada**: tarjetas, repasos, la cola diaria y el algor
 Es genérico: no depende de ningún dominio. Decisión y alternativas en el
 [ADR 0004](../../docs/decisions/0004-repaso-propio-con-fsrs.md).
 
-> Estado: pasos R1 (modelos y adaptador) y R2 (cola diaria; las tarjetas de kanji las crea
-> `kanji_study`). La pantalla de repaso llega en R3.
+> Estado: R1 (modelos y adaptador), R2 (cola diaria; las tarjetas de kanji las crea
+> `kanji_study`) y R3 (pantalla de repaso en `/review`).
 
 ## Modelos
 
@@ -69,6 +69,40 @@ Reglas:
 - **El día** va de medianoche a medianoche en la zona horaria de la app (Santiago).
 - `card_types:` filtra por tipo (p. ej. solo `:read`).
 
+- **Adelanto de aprendizaje:** cuando no queda nada vencido ni nuevo, `next_card` trae las
+  tarjetas en aprendizaje que vencen en los próximos 20 minutos (`LEARN_AHEAD`), como Anki,
+  para no cortar la sesión mientras esperan sus 10 minutos.
+- `reviewed_today` cuenta los repasos de hoy (el progreso de la sesión).
+
+## La pantalla de repaso
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /review` | La próxima tarjeta de la cola de hoy, con los contadores (vencidas, nuevas, hechas) y "Deshacer" el último repaso. Sin nada pendiente: "Listo por hoy" y cuándo vuelve la próxima. |
+| `POST /review/answers` | Responde una tarjeta (`card_id`, `rating`) y vuelve a la sesión, o a `return_to` si es una ruta de esta app. |
+| `POST /review/undo` | Deshace el último repaso (`Srs::Scheduler#undo!`). |
+
+**`Srs::ReviewCardComponent`** es la tarjeta: el anverso, "Mostrar respuesta" y, al girarla, el
+reverso y las cuatro respuestas con el intervalo que daría cada una. Se puede usar en
+cualquier página (`return_to:` para volver a ella). Teclado: **espacio** gira, **1–4** responde
+(controlador de Stimulus `reveal`).
+
+### Las caras de cada tarjeta: `Srs::CardFaces`
+
+srs no sabe qué es un kanji. Cada dominio registra el componente que dibuja las caras de lo
+que repasa, igual que `PlanWeekSections` en `core`:
+
+```ruby
+# packs/kanji_study/config/initializers/srs_card_faces.rb
+Rails.application.config.to_prepare do
+  Srs::CardFaces.register("KanjiStudy::Kanji", "KanjiStudy::KanjiCardFacesComponent")
+end
+```
+
+El componente hereda de `Srs::CardFacesComponent`: recibe `card:` y `side:` (`:front` o
+`:back`) y define `type_label(card)` ("Leer") y `short_label(card)` ("場"). Lo que no está
+registrado se dibuja con el genérico.
+
 ## Probarlo en consola
 
 ```sh
@@ -92,5 +126,5 @@ s.undo!(card)           # vuelve a "new"
 
 ## Tests
 
-`packs/srs/test/`: modelo, adaptador y cola. Usan `Lesson` de `core` como "repasable" para no
+`packs/srs/test/`: modelo, adaptador, cola, registro de caras, la tarjeta y la pantalla de repaso. Usan `Lesson` de `core` como "repasable" para no
 depender de ningún dominio.

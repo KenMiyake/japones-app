@@ -140,6 +140,7 @@ docker compose restart web                       # reiniciar solo la app
 | Sección | Qué permite |
 |---|---|
 | Inicio | おかえり escrito en casillas de cuaderno de caligrafía, la semana actual con sus siete días (hoy marcado con un sello 今日) y acceso directo a ella. La primera vez arranca un **tutorial guiado** (se puede volver a ver desde el menú 私); sus textos están en archivos de traducción, listos para otros idiomas ([cómo](docs/tutorial-e-i18n.md)). |
+| 復習 Repaso | La sesión de repaso de cada día: tarjetas vencidas y 5 kanji nuevos, girar con espacio y responder con 1–4. Ver [abajo](#repaso-con-repetición-espaciada). |
 | 計画 Plan | Ver las 8 semanas (la actual y las provisionales marcadas). Cada semana muestra sus kanji, sus grupos para distinguir y sus lecciones. |
 | 課 Lecciones | Las lecciones de Minna importadas de la guía (Material-Japones): kanji curados enlazados con sus fichas, vocabulario útil (verbos y alta frecuencia, que pasa a Palabras) y un checklist que se guarda al marcarlo. Ver [cómo importar](packs/minna/README.md#importar-la-guía). |
 | 未完 Pendientes | Los kanji incompletos, filtrados por semana, lección y lo que falta, para completarlos en la misma fila (lecturas escritas como `ショク、ジキ` / `た.べる`). |
@@ -153,12 +154,20 @@ Detalle de modelos, reglas, rutas y Hotwire de cada pack:
 [`core`](packs/core/README.md) · [`kanji_study`](packs/kanji_study/README.md) ·
 [`srs`](packs/srs/README.md) · [`minna`](packs/minna/README.md).
 
-### Repaso con repetición espaciada (en construcción)
+### Repaso con repetición espaciada
 
 La app reemplaza a Anki: tiene su propio repaso con el algoritmo **FSRS**
-([ADR 0004](docs/decisions/0004-repaso-propio-con-fsrs.md)). Ya existen las tarjetas
-(**Leer** y **Escribir** por kanji, **Distinguir** por grupo en modo tarjeta) y la cola
-diaria; la pantalla de repaso llega en el siguiente paso.
+([ADR 0004](docs/decisions/0004-repaso-propio-con-fsrs.md)), en **復習 Repaso** (`/review`) y
+con acceso directo desde el inicio. Las tarjetas son **Leer** y **Escribir** por kanji y
+**Distinguir** por grupo en modo tarjeta.
+
+- **Cómo se repasa:** se mira el anverso, se gira con **espacio** (o "Mostrar respuesta") y se
+  responde con **1–4**: Otra vez, Difícil, Bien, Fácil. Cada botón dice cuándo volverá la
+  tarjeta. "Deshacer" anula el último repaso.
+- **Leer:** el kanji → lecturas, significado, palabras y mnemotecnia.
+- **Escribir:** significado, lecturas y una palabra con el kanji tapado (＿事) → el kanji, sus
+  piezas, la mnemotecnia y el orden de trazos. Se escribe en papel antes de girar.
+- **Distinguir:** los significados del grupo → cada kanji.
 
 - **Kanji nuevos:** entran **5 por día en el orden del plan**, cada uno con sus dos tarjetas.
   El primer día son 英 新 場 地 階; el segundo, 何 語 聞 車 円.

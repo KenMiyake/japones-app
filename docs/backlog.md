@@ -42,7 +42,7 @@ Con Docker encendido (`docker compose up -d`), comprobar lo que quedó sin verif
 
 | # | Qué | Prioridad | Estado |
 |---|---|---|---|
-| 1 | Pantalla de repaso (R3) | Alta: requisito para dejar la bitácora | Por hacer |
+| 1 | Pantalla de repaso (R3) | Alta: requisito para dejar la bitácora | ✅ Hecho (`/review`) |
 | 2 | Completar los kanji con `kanji.txt` (clave y frase de ejemplo) | Alta | En parte: `minna:import` ya llena significado, lecturas y lección |
 | 3 | Grupos para distinguir desde la guía | Media | Por hacer |
 | 4 | Desplazar el plan | Media | Por hacer |
@@ -68,10 +68,10 @@ Qué incluye:
 
 Criterios de aceptación:
 
-- [ ] Muestra primero las vencidas y después las nuevas del día, en el orden de `Srs::ReviewQueue`.
-- [ ] Cada tarjeta se puede revelar, valorar con las cuatro respuestas y deshacer.
-- [ ] Al valorar, se guarda el repaso y la tarjeta se reprograma con `Srs::Scheduler#review!`.
-- [ ] Funciona bien en el móvil (se puede repasar con el pulgar, sin scroll horizontal).
+- [x] Muestra primero las vencidas y después las nuevas del día, en el orden de `Srs::ReviewQueue`.
+- [x] Cada tarjeta se puede revelar, valorar con las cuatro respuestas y deshacer.
+- [x] Al valorar, se guarda el repaso y la tarjeta se reprograma con `Srs::Scheduler#review!`.
+- [x] Funciona bien en el móvil (se puede repasar con el pulgar, sin scroll horizontal).
 
 ## 2. Completar los kanji con `kanji.txt`
 
