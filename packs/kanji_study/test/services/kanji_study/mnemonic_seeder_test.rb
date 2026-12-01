@@ -1,0 +1,25 @@
+# typed: false
+
+require "test_helper"
+
+module KanjiStudy
+  class MnemonicSeederTest < ActiveSupport::TestCase
+    test "carga las notas de 地, 場 y 階 sin pisar lo ya escrito, y es idempotente" do
+      chi = Kanji.create!(character: "地")
+      ba = Kanji.create!(character: "場", mnemonic: "Mi propia historia.")
+
+      result = MnemonicSeeder.call
+
+      assert_equal 1, result.written
+      assert_equal 2, result.skipped # 場 ya tenía nota y 階 no existe
+      assert_equal "土 a secas, la tierra.", chi.reload.mnemonic
+      assert_equal "Mi propia historia.", ba.reload.mnemonic
+
+      kai = Kanji.create!(character: "階")
+      again = MnemonicSeeder.call
+      assert_equal 1, again.written
+      assert_match(/gradas/, kai.reload.mnemonic)
+      assert_equal "土 a secas, la tierra.", chi.reload.mnemonic
+    end
+  end
+end
