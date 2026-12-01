@@ -32,6 +32,14 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "p", /El plan empieza el 16 de noviembre de 2026/
   end
 
+  test "muestra el repaso de hoy y lleva a él" do
+    Srs::Card.create!(reviewable: lessons(:l01), card_type: "read", new_rank: 1)
+
+    get root_path
+
+    assert_select "a#home_review[href=?]", review_path, /1 tarjeta para hoy/
+  end
+
   test "ninguna sección del sidebar aparece activa en el inicio" do
     get root_path
 

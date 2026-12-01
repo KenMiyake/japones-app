@@ -20,6 +20,24 @@
   <p class="okaeri-fade mt-5 w-full max-w-xl text-right text-lg font-medium text-sumi" style="--delay: 2.4s">Bienvenido</p>
 
   <div class="okaeri-fade mt-16 w-full max-w-xl" style="--delay: 2.9s">
+    <%# El repaso de hoy, lo primero de cada día. %>
+    <% pending = @review_counts.values.sum %>
+    <%= link_to review_path, id: "home_review",
+          class: "group mb-10 flex items-center justify-between gap-4 border-2 border-sumi bg-white/60 px-5 py-4 transition-colors hover:bg-white" do %>
+      <span>
+        <span class="font-kanji text-xl font-bold">復習</span>
+        <span class="ml-3 text-sm">
+          <% if pending.zero? %>
+            Repaso de hoy al día
+          <% else %>
+            <%= pluralize(pending, "tarjeta", plural: "tarjetas") %> para hoy
+            <span class="text-nezumi">(<%= @review_counts[:due] %> vencidas · <%= @review_counts[:new] %> nuevas)</span>
+          <% end %>
+        </span>
+      </span>
+      <span class="text-sumi/40 transition-colors group-hover:text-shu" aria-hidden="true">→</span>
+    <% end %>
+
     <% if @current_week %>
       <% today_index = (Date.current - @current_week.starts_on).to_i %>
       <div class="flex items-end justify-between gap-6 border-t-2 border-sumi pt-5">
