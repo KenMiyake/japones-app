@@ -26,6 +26,12 @@ class PlanWeek < ApplicationRecord
     week if week&.current?(today)
   end
 
+  # Todas las semanas en orden, con su fin ya calculado (sin una consulta por semana).
+  def self.ordered_with_ends
+    weeks = ordered.to_a
+    weeks.each_with_index { |week, index| week.next_starts_on = weeks[index + 1]&.starts_on }
+  end
+
   # URLs con el código: /plan_weeks/S3
   def to_param
     code
@@ -33,6 +39,11 @@ class PlanWeek < ApplicationRecord
 
   def ends_on
     next_starts_on ? next_starts_on - 1 : starts_on + 6
+  end
+
+  # Número de días que dura (7 salvo si la siguiente empieza más tarde).
+  def length_in_days
+    (ends_on - starts_on).to_i + 1
   end
 
   def current?(today = Date.current)
@@ -51,6 +62,8 @@ class PlanWeek < ApplicationRecord
   def lessons_label
     [ first_lesson, last_lesson ].uniq.map { |n| format("L%02d", n) }.join("–")
   end
+
+  attr_writer :next_starts_on
 
   def reload(...)
     remove_instance_variable(:@next_starts_on) if defined?(@next_starts_on)
