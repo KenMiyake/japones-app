@@ -25,6 +25,11 @@ Scopes útiles: `Srs::Card.due(now)` (vistas y vencidas), `Srs::Card.unseen` (nu
 `Srs::Card.by_due`, `Srs::Card.by_new_rank`, `Srs::Card.of_types(:read)`,
 `Srs::Review.since(fecha)`, `Srs::Review.lapses` (los "Otra vez").
 
+Sanguijuelas: `Srs::Card.leeches(now)` trae las tarjetas olvidadas 2 veces o más
+(`lapses ≥ LEECH_LAPSES`) o con un "Otra vez" en los últimos 7 días
+(`Srs::Review.recent_agains(now)`). No es un estado: se calcula del historial, así que
+deshacer un repaso también lo deshace.
+
 ## El adaptador: `Srs::Scheduler`
 
 Es el único código que conoce la gema `fsrs_ruby`.
