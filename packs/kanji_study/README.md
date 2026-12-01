@@ -99,7 +99,7 @@ Registra dos secciones en la página de cada semana (`config/initializers/plan_w
 |---|---|---|
 | `PlanKanjiSeeder` | `db/seeds/plan.csv` (columna `kanji`) | Los 196 kanji del plan, en su semana y orden |
 | `ConfusableGroupSeeder` | `db/seeds/confusable_groups.csv` | Los 22 grupos y los 8 kanji de referencia (人 日 目 干 会 小 大 水) |
-| `MnemonicSeeder` | `db/seeds/mnemonics.csv` | Mnemotecnias (地 場 階), solo en kanji que aún no tienen |
+| `MnemonicSeeder` | `db/seeds/mnemonics.csv` | Mnemotecnias (地 場 階), solo en kanji que aún no tienen. Sola: `bin/rails kanji_study:mnemonics` (no toca tarjetas) |
 
 Todos son idempotentes y no sobrescriben lo editado. Corren con `bin/rails db:seed`,
 después de `PlanSeeder` (core). Al final, `CardSync.sync_all` crea las tarjetas de repaso

@@ -21,5 +21,23 @@ module KanjiStudy
       assert_match(/gradas/, kai.reload.mnemonic)
       assert_equal "土 a secas, la tierra.", chi.reload.mnemonic
     end
+
+    test "salta las filas sin mnemotecnia" do
+      csv = Rails.root.join("tmp/mnemonics_test_#{Process.pid}.csv")
+      File.write(csv, "kanji,mnemotecnia
+地,
+場,  
+")
+      Kanji.create!(character: "地")
+      Kanji.create!(character: "場")
+
+      result = MnemonicSeeder.call(csv_path: csv)
+
+      assert_equal 0, result.written
+      assert_equal 2, result.skipped
+      assert_nil Kanji.find_by!(character: "地").mnemonic
+    ensure
+      FileUtils.rm_f(csv) if csv
+    end
   end
 end

@@ -6,7 +6,8 @@ module KanjiStudy
   # Carga mnemotecnias de db/seeds/mnemonics.csv (columnas "kanji" y "mnemotecnia").
   #
   # Idempotente y no destructivo: solo escribe en los kanji que existen y no tienen
-  # mnemotecnia; lo que ya se escribió desde la app no se toca.
+  # mnemotecnia; lo que ya se escribió desde la app no se toca. Las filas sin mnemotecnia
+  # se saltan. Corre en bin/rails db:seed y, sola, con bin/rails kanji_study:mnemonics.
   class MnemonicSeeder
     DEFAULT_CSV = Rails.root.join("db/seeds/mnemonics.csv")
 
@@ -27,7 +28,7 @@ module KanjiStudy
         CSV.foreach(@csv_path, headers: true, encoding: "UTF-8") do |row|
           character, mnemonic = row.to_h.values_at("kanji", "mnemotecnia")
           kanji = Kanji.find_by(character: character.to_s.strip)
-          if kanji.nil? || kanji.mnemonic.present?
+          if mnemonic.blank? || kanji.nil? || kanji.mnemonic.present?
             skipped += 1
           else
             kanji.update!(mnemonic:)

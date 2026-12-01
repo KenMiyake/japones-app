@@ -145,8 +145,8 @@ Qué incluye:
 Hecho: `/leeches` (苦手 Sanguijuelas en el menú). La consulta genérica está en srs
 (`Srs::Card.leeches`) y la vista en kanji_study (`KanjiStudy::LeechKanjis`, una fila por
 kanji con Leer y Escribir juntas). El inicio avisa "N kanji que se te resisten" si hay.
-Las notas se cargan con `bin/rails db:seed` (`MnemonicSeeder`, solo si el kanji no tiene
-mnemotecnia).
+Las notas se cargan con `bin/rails kanji_study:mnemonics` (`MnemonicSeeder`, solo si el
+kanji no tiene mnemotecnia; también corre dentro de `db:seed`).
 
 Primeros casos reales, con su nota:
 
@@ -159,7 +159,7 @@ Criterios de aceptación:
 - [x] La vista lista los kanji con `lapses ≥ 2` o con un *again* en los últimos 7 días.
 - [x] Cada uno muestra su mnemotecnia y enlaza a editarla.
 - [ ] 場, 地 y 階 tienen cargada la nota de arriba (en `db/seeds/mnemonics.csv`; falta
-  correr `docker compose run --rm web bin/rails db:seed` en la base de desarrollo).
+  correr `docker compose run --rm web bin/rails kanji_study:mnemonics` en la base de desarrollo).
 
 ## 6. Pack Minna no Nihongo
 
