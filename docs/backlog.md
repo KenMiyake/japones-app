@@ -46,7 +46,7 @@ Con Docker encendido (`docker compose up -d`), comprobar lo que quedó sin verif
 | 2 | Completar los kanji con `kanji.txt` (clave y frase de ejemplo) | Alta | En parte: `minna:import` ya llena significado, lecturas y lección |
 | 3 | Grupos para distinguir desde la guía | Media | Por hacer |
 | 4 | Desplazar el plan | Media | Por hacer |
-| 5 | Vista de "sanguijuelas" | Media | Por hacer |
+| 5 | Vista de "sanguijuelas" | Media | ✅ Hecho (`/leeches`) |
 | 6 | Pack Minna no Nihongo (fases a–f) | Media | En curso: 6a hecha (kanji, vocabulario y checklist) |
 
 ---
@@ -142,6 +142,12 @@ Qué incluye:
 - Listar los kanji con `lapses ≥ 2` o con un *again* en los últimos 7 días.
 - Mostrar su mnemotecnia y un enlace para reescribirla.
 
+Hecho: `/leeches` (苦手 Sanguijuelas en el menú). La consulta genérica está en srs
+(`Srs::Card.leeches`) y la vista en kanji_study (`KanjiStudy::LeechKanjis`, una fila por
+kanji con Leer y Escribir juntas). El inicio avisa "N kanji que se te resisten" si hay.
+Las notas se cargan con `bin/rails db:seed` (`MnemonicSeeder`, solo si el kanji no tiene
+mnemotecnia).
+
 Primeros casos reales, con su nota:
 
 - **地**: 土 a secas, la tierra.
@@ -150,9 +156,10 @@ Primeros casos reales, con su nota:
 
 Criterios de aceptación:
 
-- [ ] La vista lista los kanji con `lapses ≥ 2` o con un *again* en los últimos 7 días.
-- [ ] Cada uno muestra su mnemotecnia y enlaza a editarla.
-- [ ] 場, 地 y 階 tienen cargada la nota de arriba.
+- [x] La vista lista los kanji con `lapses ≥ 2` o con un *again* en los últimos 7 días.
+- [x] Cada uno muestra su mnemotecnia y enlaza a editarla.
+- [ ] 場, 地 y 階 tienen cargada la nota de arriba (en `db/seeds/mnemonics.csv`; falta
+  correr `docker compose run --rm web bin/rails db:seed` en la base de desarrollo).
 
 ## 6. Pack Minna no Nihongo
 
