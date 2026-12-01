@@ -788,6 +788,96 @@ class KanjiStudy::Kanji
   end
 
   module GeneratedAttributeMethods
+    sig { returns(T.nilable(::String)) }
+    def anchor_reading; end
+
+    sig { params(value: T.nilable(::String)).returns(T.nilable(::String)) }
+    def anchor_reading=(value); end
+
+    sig { returns(T::Boolean) }
+    def anchor_reading?; end
+
+    sig { returns(T.nilable(::String)) }
+    def anchor_reading_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def anchor_reading_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def anchor_reading_came_from_user?; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def anchor_reading_change; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def anchor_reading_change_to_be_saved; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def anchor_reading_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def anchor_reading_in_database; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def anchor_reading_previous_change; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def anchor_reading_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def anchor_reading_previously_was; end
+
+    sig { returns(T.nilable(::String)) }
+    def anchor_reading_was; end
+
+    sig { void }
+    def anchor_reading_will_change!; end
+
+    sig { returns(T.nilable(::String)) }
+    def anchor_word; end
+
+    sig { params(value: T.nilable(::String)).returns(T.nilable(::String)) }
+    def anchor_word=(value); end
+
+    sig { returns(T::Boolean) }
+    def anchor_word?; end
+
+    sig { returns(T.nilable(::String)) }
+    def anchor_word_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def anchor_word_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def anchor_word_came_from_user?; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def anchor_word_change; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def anchor_word_change_to_be_saved; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def anchor_word_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def anchor_word_in_database; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def anchor_word_previous_change; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def anchor_word_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def anchor_word_previously_was; end
+
+    sig { returns(T.nilable(::String)) }
+    def anchor_word_was; end
+
+    sig { void }
+    def anchor_word_will_change!; end
+
     sig { returns(::String) }
     def character; end
 
@@ -878,6 +968,141 @@ class KanjiStudy::Kanji
     sig { void }
     def created_at_will_change!; end
 
+    sig { returns(T.nilable(::String)) }
+    def example_cloze; end
+
+    sig { params(value: T.nilable(::String)).returns(T.nilable(::String)) }
+    def example_cloze=(value); end
+
+    sig { returns(T::Boolean) }
+    def example_cloze?; end
+
+    sig { returns(T.nilable(::String)) }
+    def example_cloze_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def example_cloze_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def example_cloze_came_from_user?; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def example_cloze_change; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def example_cloze_change_to_be_saved; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def example_cloze_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def example_cloze_in_database; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def example_cloze_previous_change; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def example_cloze_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def example_cloze_previously_was; end
+
+    sig { returns(T.nilable(::String)) }
+    def example_cloze_was; end
+
+    sig { void }
+    def example_cloze_will_change!; end
+
+    sig { returns(T.nilable(::String)) }
+    def example_sentence; end
+
+    sig { params(value: T.nilable(::String)).returns(T.nilable(::String)) }
+    def example_sentence=(value); end
+
+    sig { returns(T::Boolean) }
+    def example_sentence?; end
+
+    sig { returns(T.nilable(::String)) }
+    def example_sentence_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def example_sentence_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def example_sentence_came_from_user?; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def example_sentence_change; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def example_sentence_change_to_be_saved; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def example_sentence_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def example_sentence_in_database; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def example_sentence_previous_change; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def example_sentence_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def example_sentence_previously_was; end
+
+    sig { returns(T.nilable(::String)) }
+    def example_sentence_was; end
+
+    sig { void }
+    def example_sentence_will_change!; end
+
+    sig { returns(T.nilable(::String)) }
+    def example_translation; end
+
+    sig { params(value: T.nilable(::String)).returns(T.nilable(::String)) }
+    def example_translation=(value); end
+
+    sig { returns(T::Boolean) }
+    def example_translation?; end
+
+    sig { returns(T.nilable(::String)) }
+    def example_translation_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def example_translation_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def example_translation_came_from_user?; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def example_translation_change; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def example_translation_change_to_be_saved; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def example_translation_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def example_translation_in_database; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def example_translation_previous_change; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def example_translation_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def example_translation_previously_was; end
+
+    sig { returns(T.nilable(::String)) }
+    def example_translation_was; end
+
+    sig { void }
+    def example_translation_will_change!; end
+
     sig { returns(::Integer) }
     def id; end
 
@@ -967,6 +1192,51 @@ class KanjiStudy::Kanji
 
     sig { void }
     def id_will_change!; end
+
+    sig { returns(T.nilable(::String)) }
+    def keyword; end
+
+    sig { params(value: T.nilable(::String)).returns(T.nilable(::String)) }
+    def keyword=(value); end
+
+    sig { returns(T::Boolean) }
+    def keyword?; end
+
+    sig { returns(T.nilable(::String)) }
+    def keyword_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def keyword_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def keyword_came_from_user?; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def keyword_change; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def keyword_change_to_be_saved; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def keyword_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def keyword_in_database; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def keyword_previous_change; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def keyword_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def keyword_previously_was; end
+
+    sig { returns(T.nilable(::String)) }
+    def keyword_was; end
+
+    sig { void }
+    def keyword_will_change!; end
 
     sig { returns(T.nilable(::Integer)) }
     def lesson_id; end
@@ -1239,16 +1509,34 @@ class KanjiStudy::Kanji
     def position_will_change!; end
 
     sig { void }
+    def restore_anchor_reading!; end
+
+    sig { void }
+    def restore_anchor_word!; end
+
+    sig { void }
     def restore_character!; end
 
     sig { void }
     def restore_created_at!; end
 
     sig { void }
+    def restore_example_cloze!; end
+
+    sig { void }
+    def restore_example_sentence!; end
+
+    sig { void }
+    def restore_example_translation!; end
+
+    sig { void }
     def restore_id!; end
 
     sig { void }
     def restore_id_value!; end
+
+    sig { void }
+    def restore_keyword!; end
 
     sig { void }
     def restore_lesson_id!; end
@@ -1271,6 +1559,18 @@ class KanjiStudy::Kanji
     sig { void }
     def restore_updated_at!; end
 
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def saved_change_to_anchor_reading; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def saved_change_to_anchor_reading?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def saved_change_to_anchor_word; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def saved_change_to_anchor_word?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
     sig { returns(T.nilable([::String, ::String])) }
     def saved_change_to_character; end
 
@@ -1283,6 +1583,24 @@ class KanjiStudy::Kanji
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def saved_change_to_created_at?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def saved_change_to_example_cloze; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def saved_change_to_example_cloze?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def saved_change_to_example_sentence; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def saved_change_to_example_sentence?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def saved_change_to_example_translation; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def saved_change_to_example_translation?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
     sig { returns(T.nilable([::Integer, ::Integer])) }
     def saved_change_to_id; end
 
@@ -1294,6 +1612,12 @@ class KanjiStudy::Kanji
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def saved_change_to_id_value?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def saved_change_to_keyword; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def saved_change_to_keyword?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { returns(T.nilable([T.nilable(::Integer), T.nilable(::Integer)])) }
     def saved_change_to_lesson_id; end
@@ -1383,16 +1707,34 @@ class KanjiStudy::Kanji
     def updated_at_will_change!; end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def will_save_change_to_anchor_reading?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def will_save_change_to_anchor_word?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_character?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_created_at?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def will_save_change_to_example_cloze?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def will_save_change_to_example_sentence?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def will_save_change_to_example_translation?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_id_value?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def will_save_change_to_keyword?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_lesson_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end

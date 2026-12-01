@@ -11,7 +11,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -82,6 +82,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
     t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "keyword"
+    t.string "anchor_word"
+    t.string "anchor_reading"
+    t.text "example_sentence"
+    t.text "example_cloze"
+    t.text "example_translation"
     t.index ["character"], name: "index_kanjis_on_character", unique: true
     t.index ["lesson_id"], name: "index_kanjis_on_lesson_id"
     t.index ["plan_week_id", "position"], name: "index_kanjis_on_plan_week_id_and_position"
