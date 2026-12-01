@@ -43,6 +43,12 @@ class PlanShiftTest < ActiveSupport::TestCase
     end
   end
 
+  test "rechaza desplazamientos de más de un año" do
+    assert_raises(PlanShift::Invalid) { PlanShift.call(from: plan_weeks(:s4), days: 366) }
+    assert_raises(PlanShift::Invalid) { PlanShift.call(from: plan_weeks(:s4), days: -10**12) }
+    assert_equal Date.new(2026, 12, 7), plan_weeks(:s4).reload.starts_on
+  end
+
   test "la semana actual sigue a las fechas nuevas" do
     today = Date.new(2026, 12, 9)
     assert_equal plan_weeks(:s4), PlanWeek.current(today)

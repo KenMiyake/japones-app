@@ -8,6 +8,8 @@
 class PlanShift
   class Invalid < StandardError; end
 
+  MAX_DAYS = 365
+
   def self.call(...)
     new(...).call
   end
@@ -20,6 +22,7 @@ class PlanShift
   # Devuelve las semanas movidas, en orden.
   def call
     raise Invalid, "Indica un número de días distinto de cero." unless @days.is_a?(Integer) && @days.nonzero?
+    raise Invalid, "Como mucho #{MAX_DAYS} días en cada sentido." if @days.abs > MAX_DAYS
 
     ApplicationRecord.transaction do
       weeks = PlanWeek.where(position: @from.position..).ordered.lock.to_a
