@@ -5,11 +5,18 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = ["back", "show", "answers"]
 
+  // También se llama al tocar la tarjeta: si ya está girada no hace nada, para que
+  // un toque sobre el reverso no robe el foco ni repita el giro.
   show() {
+    if (!this.backTarget.hidden) return
+
     this.backTarget.hidden = false
     this.answersTarget.hidden = false
     this.showTarget.hidden = true
-    this.answersTarget.querySelector("[data-rating='3']")?.focus()
+    // En pantallas táctiles el foco haría saltar la página; solo ayuda con teclado.
+    if (!window.matchMedia("(pointer: coarse)").matches) {
+      this.answersTarget.querySelector("[data-rating='3']")?.focus()
+    }
   }
 
   key(event) {
