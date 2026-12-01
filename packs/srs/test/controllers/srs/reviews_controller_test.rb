@@ -30,8 +30,8 @@ module Srs
     end
 
     test "con return_to vuelve a esa página de la app, pero no a otro sitio" do
-      post review_answers_path, params: { card_id: @read.id, rating: "good", return_to: "/lessons/L01" }
-      assert_redirected_to "/lessons/L01"
+      post review_answers_path, params: { card_id: @read.id, rating: "good", return_to: "/lessons/L01#tarjetas" }
+      assert_equal "http://www.example.com/lessons/L01#tarjetas", response.location
 
       post review_answers_path, params: { card_id: @write.id, rating: "good", return_to: "https://example.com/x" }
       assert_redirected_to review_path

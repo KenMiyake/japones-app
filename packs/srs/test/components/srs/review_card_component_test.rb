@@ -25,12 +25,22 @@ module Srs
       assert_selector "input[name=return_to][value='/lessons/L01']", visible: :all, count: 4
     end
 
-    test "la barra de acciones solo se fija abajo en el móvil con sticky" do
-      render_inline ReviewCardComponent.new(card: @card, now: @now)
-      assert_no_selector "[class*='max-sm:fixed']", visible: :all
+    test "sola en la página: barra fija en el móvil y teclado en toda la ventana" do
+      render_inline ReviewCardComponent.new(card: @card, now: @now, standalone: true)
 
-      render_inline ReviewCardComponent.new(card: @card, now: @now, sticky: true)
       assert_selector "[class*='max-sm:fixed']", visible: :all
+      assert_selector "[data-controller=reveal][data-action='keydown@window->reveal#key']"
+      assert_no_selector "[data-controller=reveal][tabindex]"
+      assert_no_selector "button[data-turbo-action]", visible: :all
+    end
+
+    test "dentro de otra página: barra en línea, teclado solo con foco y vuelta sin desplazar" do
+      render_inline ReviewCardComponent.new(card: @card, now: @now, return_to: "/lessons/L01#tarjetas")
+
+      assert_no_selector "[class*='max-sm:fixed']", visible: :all
+      assert_selector "[data-controller=reveal][tabindex='0'][data-action='keydown->reveal#key']"
+      assert_selector "button[data-turbo-action=replace]", count: 4, visible: :all
+      assert_selector "input[name=return_to][value='/lessons/L01#tarjetas']", visible: :all, count: 4
     end
   end
 end

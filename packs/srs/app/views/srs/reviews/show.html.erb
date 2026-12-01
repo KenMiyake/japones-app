@@ -15,7 +15,7 @@
   </header>
 
   <% if @card %>
-    <%= render Srs::ReviewCardComponent.new(card: @card, sticky: true) %>
+    <%= render Srs::ReviewCardComponent.new(card: @card, standalone: true) %>
   <% else %>
     <div class="border-2 border-dashed border-sumi/25 px-6 py-14 text-center">
       <p class="font-kanji text-5xl" lang="ja">お疲れ様</p>
