@@ -39,6 +39,7 @@ class PlanWeeksControllerTest < ActionDispatch::IntegrationTest
     assert_select "li##{dom_id(lessons(:l08))}", /L08/
     assert_select "li##{dom_id(lessons(:l09))}", /L09/
     assert_select "li##{dom_id(lessons(:l10))}", count: 0
+    assert_select "li##{dom_id(lessons(:l08))} a[href=?]", lesson_path(lessons(:l08)), text: /L08/
     assert_select "p", /provisional/
   end
 

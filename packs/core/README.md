@@ -27,7 +27,7 @@ Reglas:
 | Ruta | Pantalla |
 |---|---|
 | `GET /` y `GET /plan_weeks` | Plan: una tarjeta por semana, con la actual y las provisionales marcadas |
-| `GET /plan_weeks/:code` | Semana: secciones de otros packs (kanji, distinguir) y sus lecciones |
+| `GET /plan_weeks/:code` | Semana: secciones de otros packs (kanji, distinguir) y sus lecciones, enlazadas a su página si algún pack la ofrece (`PlanWeeksHelper#lesson_page_path`; hoy, `minna`) |
 
 ## Punto de extensión: `PlanWeekSections`
 

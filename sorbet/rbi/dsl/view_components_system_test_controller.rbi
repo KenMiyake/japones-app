@@ -33,6 +33,7 @@ class ViewComponentsSystemTestController
     include ::KanjiStudy::KnownKanjisHelper
     include ::KanjiStudy::WordsHelper
     include ::Minna::LessonsHelper
+    include ::PlanWeeksHelper
   end
 
   class HelperProxy < ::ActionView::Base
