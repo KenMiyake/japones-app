@@ -53,3 +53,12 @@ kanji_study
   o grupo + distinguir), que sí se guarda porque lleva el estado del repaso, y `Review`
   (una fila por repaso, con la respuesta) para poder recalcular si cambia el algoritmo.
 - **Sin `User` en la v1.** Se agregará con la autenticación.
+
+## Nota (2026-12-01): campos de la guía en el kanji
+
+`Kanji` suma `keyword` (clave), `anchor_word` y `anchor_reading` (palabra ancla y su
+lectura) y `example_sentence`, `example_cloze`, `example_translation` (frase de ejemplo, con
+hueco y traducida), que vienen de `kanji/anki/kanji.txt` de la guía (`kanji_study:import`).
+Son columnas del kanji y no tablas aparte porque hay una sola de cada por kanji. La palabra
+ancla es texto y no un enlace a `Word`: se edita junto a la frase y no obliga a crear la
+palabra. Los grupos para distinguir salen de `metodo.md` §5 en vez de un CSV propio.

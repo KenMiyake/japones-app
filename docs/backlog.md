@@ -43,8 +43,8 @@ Con Docker encendido (`docker compose up -d`), comprobar lo que quedó sin verif
 | # | Qué | Prioridad | Estado |
 |---|---|---|---|
 | 1 | Pantalla de repaso (R3) | Alta: requisito para dejar la bitácora | ✅ Hecho (`/review`) |
-| 2 | Completar los kanji con `kanji.txt` (clave y frase de ejemplo) | Alta | En parte: `minna:import` ya llena significado, lecturas y lección |
-| 3 | Grupos para distinguir desde la guía | Media | Por hacer |
+| 2 | Completar los kanji con `kanji.txt` (clave y frase de ejemplo) | Alta | ✅ Hecho (`kanji_study:import`) |
+| 3 | Grupos para distinguir desde la guía | Media | ✅ Hecho (`kanji_study:import`) |
 | 4 | Desplazar el plan | Media | Por hacer |
 | 5 | Vista de "sanguijuelas" | Media | Por hacer |
 | 6 | Pack Minna no Nihongo (fases a–f) | Media | En curso: 6a hecha (kanji, vocabulario y checklist) |
@@ -75,40 +75,56 @@ Criterios de aceptación:
 
 ## 2. Completar los kanji con `kanji.txt`
 
-**Prioridad:** alta. Ya no hace falta un JSON: se lee `kanji/anki/kanji.txt` directamente.
+**Prioridad:** alta. **Estado:** hecho. Se lee `kanji/anki/kanji.txt` directamente.
 
-Hecho por `minna:import` (pack `minna`): significado, lecturas on/kun y lección de los
-kanji que están en la tabla §4 de alguna lección, solo donde estaban vacíos.
+```sh
+docker compose run --rm web bin/rails minna:import kanji_study:import
+```
 
-Qué falta:
+`minna:import` llena significado, lecturas on/kun y lección de los kanji que están en la
+tabla §4 de alguna lección. `kanji_study:import` (pack `kanji_study`, `GuideImporter`)
+completa después con `kanji.txt` todos los kanji que ya están en la app, también los que no
+están en ninguna tabla §4:
 
-- Campos nuevos para lo que hoy no existe: **clave** (*keyword*) y **frase de ejemplo**
-  (frase, frase con hueco y traducción), tomados de `kanji.txt`.
-- La palabra ancla y la historia (mnemotecnia) de `kanji.txt`, sin pisar lo escrito.
-- Los kanji de S1–S3 que no están en ninguna tabla §4 (la fase 0 de `kanji.txt`).
+- Campos nuevos en el kanji: **clave** (`keyword`), **palabra ancla** y su lectura
+  (`anchor_word`, `anchor_reading`) y **frase de ejemplo** (`example_sentence`,
+  `example_cloze`, `example_translation`). Se ven en la ficha, se editan en el formulario y
+  la tarjeta Escribir usa la clave y la frase con hueco (si no hay frase, la palabra con hueco).
+- La historia de la guía va a la mnemotecnia; la clave, al significado si falta.
+- Solo rellena lo vacío, por bloques (la palabra ancla con su lectura; la frase con su hueco
+  y su traducción). Nunca pisa la mnemotecnia ni las notas, y no crea kanji.
 
 Criterios de aceptación:
 
 - [x] La importación es idempotente y no pisa lo editado.
-- [ ] Importa clave y frase de ejemplo (frase, frase con hueco, traducción).
-- [ ] No pisa `mnemonic` ni `notes` si el usuario ya los escribió.
-- [ ] Tras importar, `/pending?week=S1`, `S2` y `S3` salen vacíos en significado, lecturas y lección.
+- [x] Importa clave y frase de ejemplo (frase, frase con hueco, traducción).
+- [x] No pisa `mnemonic` ni `notes` si el usuario ya los escribió.
+- [x] Tras importar, `/pending?week=S1`, `S2` y `S3` salen vacíos en significado, lecturas y
+  lección. Excepción: 休 (S2) queda sin lecturas porque `kanji.txt` y la L04 no las traen.
+
+Pendiente: los 31 kanji de `kanji.txt` que no están en la app (los de la fase 0, como
+一…十, 月, 山, y los de L01 que no están en el plan, como 本, 生, 先, 私) no se crean. Se
+listan al importar.
 
 ## 3. Grupos para distinguir desde la guía
 
-**Prioridad:** media.
+**Prioridad:** media. **Estado:** hecho, en el mismo `kanji_study:import`.
 
-Qué incluye:
-
-- Importar los pares de `metodo.md` §5 (leyendo el Markdown, como `minna:import`), en vez
-  de mantener `db/seeds/confusable_groups.csv` a mano.
-- Pasar 貸/借 de *papel* a *tarjeta*, porque la L07 ya está escrita en la guía.
+- Lee los pares y familias de `kanji/metodo.md` §5 y crea los que no existen, por confirmar
+  y en la semana más tardía de sus kanji. Una familia que comparte dos o más kanji con un
+  grupo existente ya está cubierta y no se toca (en la base actual, 日/目/白, 大/犬/太,
+  待/持/特/時 o 間/聞/問/開/閉 conviven con los grupos más pequeños que ya había).
+- Un grupo en papel o por confirmar pasa a *tarjeta* cuando `kanji.txt` ya trae su tarjeta
+  Distinguir (cada kanji tiene a los demás en «Parecidos»). Así 貸/借 pasa a tarjeta y
+  `CardSync` le crea su tarjeta Distinguir. Nunca baja de tarjeta a papel.
+- `db/seeds/confusable_groups.csv` y `ConfusableGroupSeeder` se retiraron: los grupos
+  existentes se quedan como están y los nuevos vienen de la guía.
 
 Criterios de aceptación:
 
-- [ ] Los grupos se crean o actualizan desde la guía, sin duplicar los que ya existen.
-- [ ] `db/seeds/confusable_groups.csv` deja de ser la fuente de los grupos.
-- [ ] 貸/借 está en modo *tarjeta* y tiene su tarjeta Distinguir.
+- [x] Los grupos se crean o actualizan desde la guía, sin duplicar los que ya existen.
+- [x] `db/seeds/confusable_groups.csv` deja de ser la fuente de los grupos.
+- [x] 貸/借 está en modo *tarjeta* y tiene su tarjeta Distinguir.
 
 ## 4. Desplazar el plan
 
