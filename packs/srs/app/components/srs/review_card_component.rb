@@ -8,6 +8,8 @@ module Srs
   #   render Srs::ReviewCardComponent.new(card:, return_to: lesson_path(lesson))
   #
   # return_to: a dónde volver después de responder (por defecto, /review).
+  # sticky: en el móvil, fija la barra de acciones abajo. Solo para una tarjeta sola en la
+  # página (/review); quien lo active deja espacio al final de la página para la barra.
   class ReviewCardComponent < ApplicationComponent
     RATINGS = Scheduler::RATINGS.keys.freeze
     RATING_STYLES = {
@@ -17,9 +19,10 @@ module Srs
       "easy" => "border-sumi/30 text-sumi hover:bg-sumi/[0.05]"
     }.freeze
 
-    def initialize(card:, return_to: nil, now: Time.current, scheduler: Scheduler.new)
+    def initialize(card:, return_to: nil, sticky: false, now: Time.current, scheduler: Scheduler.new)
       @card = card
       @return_to = return_to
+      @sticky = sticky
       @now = now
       @scheduler = scheduler
     end
@@ -50,6 +53,12 @@ module Srs
       else
         "#{(seconds / 31_536_000.0).round(1).to_s.delete_suffix('.0')} años"
       end
+    end
+
+    STICKY_BAR = "max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-20 max-sm:border-t max-sm:border-sumi/15 "                  "max-sm:bg-washi/95 max-sm:px-4 max-sm:pt-3 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))] "                  "max-sm:backdrop-blur"
+
+    def action_bar_class
+      @sticky ? STICKY_BAR : ""
     end
 
     def state_label

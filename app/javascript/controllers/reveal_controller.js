@@ -13,8 +13,11 @@ export default class extends Controller {
     this.backTarget.hidden = false
     this.answersTarget.hidden = false
     this.showTarget.hidden = true
-    // En pantallas táctiles el foco haría saltar la página; solo ayuda con teclado.
-    if (!window.matchMedia("(pointer: coarse)").matches) {
+    // Con teclado, el foco va a "Bien". En táctil va al reverso sin desplazar la página,
+    // para que el lector de pantalla lo anuncie y el foco no se pierda.
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      this.backTarget.focus({ preventScroll: true })
+    } else {
       this.answersTarget.querySelector("[data-rating='3']")?.focus()
     }
   }

@@ -24,5 +24,13 @@ module Srs
 
       assert_selector "input[name=return_to][value='/lessons/L01']", visible: :all, count: 4
     end
+
+    test "la barra de acciones solo se fija abajo en el móvil con sticky" do
+      render_inline ReviewCardComponent.new(card: @card, now: @now)
+      assert_no_selector "[class*='max-sm:fixed']", visible: :all
+
+      render_inline ReviewCardComponent.new(card: @card, now: @now, sticky: true)
+      assert_selector "[class*='max-sm:fixed']", visible: :all
+    end
   end
 end

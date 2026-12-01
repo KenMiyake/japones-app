@@ -15,7 +15,7 @@
   </header>
 
   <% if @card %>
-    <%= render Srs::ReviewCardComponent.new(card: @card) %>
+    <%= render Srs::ReviewCardComponent.new(card: @card, sticky: true) %>
   <% else %>
     <div class="border-2 border-dashed border-sumi/25 px-6 py-14 text-center">
       <p class="font-kanji text-5xl" lang="ja">お疲れ様</p>
@@ -41,4 +41,7 @@
       <%= button_to "Deshacer", review_undo_path, class: ui_button_class(:ghost) %>
     </div>
   <% end %>
+
+  <%# Hueco para que la barra fija del móvil no tape «Deshacer» al final de la página. %>
+  <% if @card %><div class="h-32 sm:hidden" aria-hidden="true"></div><% end %>
 </div>
