@@ -36,6 +36,19 @@ module KanjiStudy
       assert_empty @rows["本"].similar
     end
 
+    test "acepta saltos de línea de Windows" do
+      columns = GuideKanjiParser::COLUMNS.keys.join("	")
+      values = [ "休", "descansar", "", "", "", "", "", "", "キュウ", "やす(む)", "L04", "" ].join("	")
+      rows = GuideKanjiParser.new("#separator:tab
+#columns:#{columns}
+#{values}
+").parse
+
+      assert_equal [ "休" ], rows.map(&:character)
+      assert_equal "やす(む)", rows.first.kun_text
+      assert_equal 4, rows.first.lesson_number
+    end
+
     test "falla si falta una columna" do
       error = assert_raises(ArgumentError) { GuideKanjiParser.new("#columns:Kanji\tClave\n人\tpersona\n").parse }
       assert_match "Frase", error.message
