@@ -118,6 +118,15 @@ module GeneratedPathHelpersModule
   def rails_mailers_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def review_answers_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
+  def review_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
+  def review_undo_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def root_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }

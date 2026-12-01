@@ -1,0 +1,44 @@
+<% content_for :title, "Repaso · Japonés" %>
+<% content_for :breadcrumbs, breadcrumbs([ "Repaso" ]) %>
+
+<div class="mx-auto max-w-xl">
+  <header class="mb-8 flex items-end justify-between gap-6 border-b-2 border-sumi pb-4">
+    <div>
+      <p class="font-kanji text-4xl font-bold">復習</p>
+      <h1 class="mt-1 text-lg font-medium">Repaso de hoy</h1>
+    </div>
+    <dl class="flex gap-5 text-right text-sm" id="review_counts">
+      <div><dt class="text-nezumi">Vencidas</dt><dd class="text-2xl font-medium"><%= @counts[:due] %></dd></div>
+      <div><dt class="text-nezumi">Nuevas</dt><dd class="text-2xl font-medium"><%= @counts[:new] %></dd></div>
+      <div><dt class="text-nezumi">Hechas</dt><dd class="text-2xl font-medium text-matcha"><%= @reviewed_today %></dd></div>
+    </dl>
+  </header>
+
+  <% if @card %>
+    <%= render Srs::ReviewCardComponent.new(card: @card) %>
+  <% else %>
+    <div class="border-2 border-dashed border-sumi/25 px-6 py-14 text-center">
+      <p class="font-kanji text-5xl">お疲れ様</p>
+      <p class="mt-4 text-lg font-medium">Listo por hoy.</p>
+      <p class="mt-1 text-sm text-nezumi">
+        <% if @next_due_at %>
+          La próxima tarjeta vuelve <%= @next_due_at.to_date == Date.current ? "hoy a las #{l(@next_due_at, format: '%H:%M')}" : "el #{l(@next_due_at.to_date, format: :long)}" %>.
+        <% else %>
+          Mañana entran las nuevas del día.
+        <% end %>
+      </p>
+    </div>
+  <% end %>
+
+  <% if @last_review %>
+    <div class="mt-8 flex items-center justify-between gap-4 border-t border-sumi/15 pt-4 text-sm">
+      <p class="text-nezumi">
+        <% faces = Srs::CardFaces.component_for(@last_review.card) %>
+        Último: <span class="font-kanji text-sumi"><%= faces.short_label(@last_review.card) %></span>
+        · <%= faces.type_label(@last_review.card) %>
+        · <%= t("srs.ratings.#{@last_review.rating}") %>
+      </p>
+      <%= button_to "Deshacer", review_undo_path, class: ui_button_class(:ghost) %>
+    </div>
+  <% end %>
+</div>

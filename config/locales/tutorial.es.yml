@@ -21,7 +21,7 @@ es:
         title: おかえり — Te damos la bienvenida
         body: >-
           Esta app reúne todo lo que necesitas para estudiar los kanji de Minna no Nihongo:
-          el plan de 8 semanas, el contenido de cada kanji y, muy pronto, el repaso diario.
+          el plan de 8 semanas, el contenido de cada kanji, el repaso diario y las lecciones de tu guía.
           Te muestro dónde está cada cosa.
       - key: plan
         target: plan
@@ -29,6 +29,12 @@ es:
         body: >-
           Las 8 semanas del plan. Cada semana muestra sus kanji, sus grupos para distinguir y
           las lecciones de Minna que cubre.
+      - key: review
+        target: review
+        title: 復習 Repaso
+        body: >-
+          El repaso de cada día: las tarjetas vencidas y 5 kanji nuevos, en el orden del plan.
+          Giras la tarjeta (espacio) y respondes con 1–4; se reprograma sola (algoritmo FSRS).
       - key: lessons
         target: lessons
         title: 課 Lecciones

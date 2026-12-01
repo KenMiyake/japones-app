@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   draw(:core)
   draw(:kanji_study)
   draw(:minna)
+  draw(:srs)
 
   root "home#show"
 end

@@ -118,6 +118,15 @@ module GeneratedUrlHelpersModule
   def rails_mailers_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def review_answers_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
+  def review_undo_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
+  def review_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def root_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }

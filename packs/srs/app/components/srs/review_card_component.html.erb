@@ -1,0 +1,36 @@
+<div id="<%= dom_id(card) %>" class="review-card" data-controller="reveal"
+     data-action="keydown@window->reveal#key">
+  <p class="mb-4 flex items-baseline justify-between text-sm">
+    <span class="font-medium"><%= faces.type_label(card) %></span>
+    <span class="text-nezumi"><%= state_label %></span>
+  </p>
+
+  <div class="border-2 border-sumi bg-white/70">
+    <div class="grid min-h-56 place-items-center px-6 py-10 text-center">
+      <%= render faces.new(card:, side: :front) %>
+    </div>
+
+    <div data-reveal-target="back" hidden class="border-t border-sumi/20 px-6 py-8 text-center">
+      <%= render faces.new(card:, side: :back) %>
+    </div>
+  </div>
+
+  <button type="button" data-reveal-target="show" data-action="reveal#show"
+          class="mt-6 w-full bg-sumi px-4 py-4 text-base font-medium text-washi transition-colors hover:bg-sumi/85
+                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shu/40">
+    Mostrar respuesta <span class="ml-2 text-sm text-washi/60">espacio</span>
+  </button>
+
+  <div data-reveal-target="answers" hidden class="mt-6 grid grid-cols-4 gap-2">
+    <% RATINGS.each_with_index do |rating, index| %>
+      <%= button_to review_answers_path, params: { card_id: card.id, rating:, return_to: },
+            form_class: "contents", data: { rating: index + 1 },
+            class: "flex flex-col items-center gap-0.5 border-2 bg-white/70 px-2 py-3 transition-colors
+                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shu/40 #{RATING_STYLES.fetch(rating)}" do %>
+        <span class="text-sm font-medium"><%= t("srs.ratings.#{rating}") %></span>
+        <span class="text-xs opacity-75"><%= interval_label(previews.fetch(rating)) %></span>
+        <span class="hidden text-[10px] opacity-50 sm:block"><%= index + 1 %></span>
+      <% end %>
+    <% end %>
+  </div>
+</div>
