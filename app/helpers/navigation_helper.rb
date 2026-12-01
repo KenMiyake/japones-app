@@ -21,6 +21,36 @@ module NavigationHelper
     ]
   end
 
+  # Destinos de la barra inferior del móvil (ADR 0008). El resto de secciones va en «Más»,
+  # que abre el cajón lateral.
+  def bottom_nav_items
+    [
+      NavItem.new("家", "Inicio", root_path, :home),
+      NavItem.new("復習", "Repaso", review_path, :review),
+      NavItem.new("計画", "Plan", plan_weeks_path, :plan)
+    ]
+  end
+
+  # «Más» está activo cuando la página es de una sección que no tiene botón propio abajo.
+  def more_nav_active?
+    bottom_paths = bottom_nav_items.map(&:path)
+    nav_items.any? { |item| bottom_paths.exclude?(item.path) && nav_item_active?(item) }
+  end
+
+  # Tarjetas para hoy (vencidas + nuevas), para el contador de «Repaso».
+  # Son unas pocas consultas por página. Reutiliza @review_counts si el controlador ya lo
+  # calculó (el inicio lo hace) y en modo enfocado no se llama, porque no hay barra.
+  def review_pending_count
+    @review_counts ||= Srs::ReviewQueue.new.counts
+    @review_counts.values.sum
+  end
+
+  # Modo enfocado (móvil): sin cabecera ni barra inferior, solo una salida arriba.
+  # Lo activa la vista con <% content_for :focus_mode, "1" %> (p. ej. el repaso).
+  def focus_mode?
+    content_for?(:focus_mode)
+  end
+
   # Opciones del menú de usuario. Todas "pronto" hasta que exista la autenticación.
   def user_menu_items
     [

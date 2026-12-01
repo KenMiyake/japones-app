@@ -1,0 +1,9 @@
+<%# Salida del modo enfocado (solo móvil): vuelve al inicio. %>
+<div class="px-2 pt-[env(safe-area-inset-top)] lg:hidden print:hidden">
+  <%= link_to root_path, id: "focus_exit", aria: { label: "Salir al inicio" },
+        class: "inline-flex size-12 items-center justify-center rounded-full text-sumi/70 transition-colors hover:bg-sumi/[0.05] hover:text-sumi" do %>
+    <svg class="size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+      <path d="M16 10H4m5-5-5 5 5 5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  <% end %>
+</div>
