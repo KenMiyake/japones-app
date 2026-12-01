@@ -1,0 +1,44 @@
+<%# locals: (plan_weeks:) -%>
+<%# Edición del plan: en el móvil se oculta (ADR 0008). La vista previa es solo una ayuda:
+    el servidor valida igualmente que las semanas no se solapen. %>
+<details id="plan_shift" class="mt-14 max-w-2xl border-t border-sumi/10 pt-6 max-lg:hidden">
+  <summary class="cursor-pointer text-sm tracking-wide text-nezumi hover:text-sumi">Desplazar el plan</summary>
+
+  <%= form_with url: plan_shift_path, scope: :plan_shift, class: "mt-6",
+        data: { controller: "plan-shift" } do |f| %>
+    <p class="mb-6 text-sm text-nezumi">
+      Mueve el inicio de una semana y de todas las siguientes. Las anteriores no cambian;
+      la semana justo antes se alarga o se acorta. Usa días negativos para adelantar.
+    </p>
+
+    <div class="flex flex-wrap items-end gap-4">
+      <div>
+        <%= f.label :from, "Desde la semana", class: ui_label_class %>
+        <%= f.select :from, plan_weeks.map { |week| [ "#{week.code} · #{week.lessons_label}", week.code ] }, {},
+              class: ui_input_class("w-48"), data: { plan_shift_target: "from", action: "plan-shift#preview" } %>
+      </div>
+      <div>
+        <%= f.label :days, "Días", class: ui_label_class %>
+        <%= f.number_field :days, value: 7, step: 1, required: true,
+              class: ui_input_class("w-28"), data: { plan_shift_target: "days", action: "input->plan-shift#preview" } %>
+      </div>
+      <%= f.submit "Desplazar", class: ui_button_class(:primary) %>
+    </div>
+
+    <table class="mt-8 w-full text-sm">
+      <thead class="text-left text-xs tracking-[0.2em] text-nezumi">
+        <tr><th class="py-2 font-normal">Semana</th><th class="font-normal">Empieza</th><th class="font-normal">Empezaría</th></tr>
+      </thead>
+      <tbody class="divide-y divide-sumi/10 border-y border-sumi/10">
+        <% plan_weeks.each do |week| %>
+          <tr data-plan-shift-target="row" data-position="<%= week.position %>" data-starts-on="<%= week.starts_on.iso8601 %>">
+            <td class="py-2 font-kanji font-bold"><%= week.code %></td>
+            <td class="text-nezumi"><%= l(week.starts_on, format: "%a %-d %b") %></td>
+            <td data-plan-shift-target="preview">—</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <p class="mt-3 text-sm text-shu" data-plan-shift-target="error" hidden></p>
+  <% end %>
+</details>
