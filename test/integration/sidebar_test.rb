@@ -18,7 +18,7 @@ class SidebarTest < ActionDispatch::IntegrationTest
   test "todas las secciones del sidebar son enlaces" do
     get root_path
 
-    assert_select "aside#sidebar nav a", 9
+    assert_select "aside#sidebar nav a", 10
     assert_select "aside#sidebar nav span[aria-disabled=true]", count: 0
   end
 

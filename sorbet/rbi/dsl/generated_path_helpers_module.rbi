@@ -61,6 +61,9 @@ module GeneratedPathHelpersModule
   def known_kanjis_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def leech_kanjis_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def lesson_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }

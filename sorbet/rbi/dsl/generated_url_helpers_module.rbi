@@ -61,6 +61,9 @@ module GeneratedUrlHelpersModule
   def known_kanjis_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def leech_kanjis_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def lesson_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }

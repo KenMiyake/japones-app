@@ -47,6 +47,12 @@ es:
         body: >-
           Lo que falta completar de cada kanji (significado, lecturas, mnemotecnia, lección).
           Puedes completarlo aquí mismo, fila por fila, sin abrir cada ficha.
+      - key: leeches
+        target: leeches
+        title: 苦手 Sanguijuelas
+        body: >-
+          Los kanji que se te resisten: olvidados dos veces o más, o fallados esta semana.
+          Cada uno muestra su mnemotecnia y un acceso directo para reescribirla.
       - key: kanji
         target: kanji
         title: 漢字 Kanji
