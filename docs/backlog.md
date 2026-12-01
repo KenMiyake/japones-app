@@ -114,11 +114,16 @@ listan al importar.
   y en la semana más tardía de sus kanji. Una familia que comparte dos o más kanji con un
   grupo existente ya está cubierta y no se toca (en la base actual, 日/目/白, 大/犬/太,
   待/持/特/時 o 間/聞/問/開/閉 conviven con los grupos más pequeños que ya había).
-- Un grupo en papel o por confirmar pasa a *tarjeta* cuando `kanji.txt` ya trae su tarjeta
-  Distinguir (cada kanji tiene a los demás en «Parecidos»). Así 貸/借 pasa a tarjeta y
-  `CardSync` le crea su tarjeta Distinguir. Nunca baja de tarjeta a papel.
+- Un grupo *por confirmar* pasa a *tarjeta* cuando `kanji.txt` ya trae su tarjeta
+  Distinguir (cada kanji tiene a los demás en «Parecidos»). Los grupos en papel no se tocan.
+- 貸/借 pasa de papel a tarjeta una sola vez, con la migración de datos
+  `PromoteKasuKariruGroupToCard` (`bin/rails db:migrate`); `CardSync` le crea su tarjeta
+  Distinguir.
 - `db/seeds/confusable_groups.csv` y `ConfusableGroupSeeder` se retiraron: los grupos
-  existentes se quedan como están y los nuevos vienen de la guía.
+  existentes se quedan como están y los nuevos vienen de la guía. Una base nueva ya no
+  tiene los grupos del CSV que no están en el §5 (白/百, 少/小, 泳/水, 短/知, 頭/題…).
+- La importación no recuerda lo que hizo: una familia borrada en la app se vuelve a crear
+  y un campo vaciado a propósito se vuelve a rellenar (si molesta, lo decide Ken).
 
 Criterios de aceptación:
 

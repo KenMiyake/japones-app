@@ -1,6 +1,7 @@
 namespace :kanji_study do
-  desc "Completa kanji y grupos para distinguir con la guía (kanji.txt y metodo.md §5). Ruta: kanji_study:import[ruta] o MINNA_GUIDE_DIR"
+  desc "Completa kanji y grupos para distinguir con la guía (kanji.txt y metodo.md §5). Ruta: kanji_study:import[ruta] o MINNA_GUIDE_DIR (la misma de minna:import)"
   task :import, [ :path ] => :environment do |_task, args|
+    # MINNA_GUIDE_DIR se comparte con minna:import: es la raíz de toda la guía.
     path = args[:path].presence || ENV["MINNA_GUIDE_DIR"].presence || "/material-japones"
     result = KanjiStudy::GuideImporter.call(source_dir: path)
 

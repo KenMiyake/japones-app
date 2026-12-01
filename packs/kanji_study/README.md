@@ -109,7 +109,8 @@ docker compose run --rm web bin/rails minna:import kanji_study:import
 ```
 
 `kanji_study:import` ([`GuideImporter`](app/services/kanji_study/guide_importer.rb)) lee la
-guía montada en `/material-japones` (o `MINNA_GUIDE_DIR`, o `kanji_study:import[ruta]`).
+guía montada en `/material-japones` (o `kanji_study:import[ruta]`). La variable
+`MINNA_GUIDE_DIR` es la misma que usa `minna:import`: una sola ruta para toda la guía.
 Conviene correrlo después de `minna:import`, para que el significado venga de la tabla §4 de
 la lección y no de la clave.
 
@@ -122,12 +123,22 @@ la lección y no de la clave.
 - **Grupos** (`kanji/metodo.md` §5, [`ConfusableFamiliesParser`](app/services/kanji_study/confusable_families_parser.rb)):
   crea las familias que no existen, por confirmar, en la semana más tardía de sus kanji. Una
   familia que comparte dos o más kanji con un grupo existente ya está cubierta y no se toca.
-- **Modo tarjeta:** un grupo en papel o por confirmar pasa a tarjeta cuando `kanji.txt` ya
-  trae su tarjeta Distinguir (cada kanji tiene a los demás en «Parecidos»), como 貸/借 tras
-  la L07. Nunca baja de tarjeta a papel.
+- **Modo tarjeta:** un grupo *por confirmar* pasa a tarjeta cuando `kanji.txt` ya trae su
+  tarjeta Distinguir (cada kanji tiene a los demás en «Parecidos»). Los grupos en papel no se
+  tocan: es una decisión tomada en la app. 貸/借, que estaba en papel, pasó a tarjeta una sola
+  vez con la migración de datos `PromoteKasuKariruGroupToCard` (`bin/rails db:migrate`).
+
+La importación no recuerda lo que hizo antes. Por eso:
+
+- si borras en la app una familia que creó la importación, la siguiente la vuelve a crear
+  (para que no vuelva, deja un grupo que comparta dos de sus kanji);
+- si vacías a propósito un campo del kanji (la clave, la frase…), la siguiente lo vuelve a
+  rellenar con lo de la guía.
 
 Los grupos ya no salen de un CSV propio (`db/seeds/confusable_groups.csv` se retiró; queda en
-el historial de git). Se pueden seguir creando y editando en la app.
+el historial de git). Se pueden seguir creando y editando en la app. Una base nueva ya no
+tiene los grupos del CSV que no están en `metodo.md` §5 (白/百, 少/小, 泳/水, 短/知, 頭/題…);
+la base actual los conserva.
 
 ## Tests
 

@@ -93,15 +93,37 @@ module KanjiStudy
       assert_equal "prestar", Kanji.find_by!(character: "貸").keyword
     end
 
-    test "pasa a tarjeta el grupo cuya tarjeta Distinguir ya trae la guía, con su tarjeta" do
+    test "pasa a tarjeta el grupo por confirmar cuya tarjeta Distinguir ya trae la guía, con su tarjeta" do
+      result = import
+      aida_hito = confusable_groups(:aida_hito).reload
+
+      assert_includes result.groups_to_card, "間/人"
+      assert aida_hito.practice_card?
+      assert Srs::Card.exists?(reviewable: aida_hito, card_type: "distinguish")
+    end
+
+    test "un grupo en papel sigue en papel aunque la guía traiga su tarjeta" do
       kasu = ConfusableGroup.create!(characters: "貸/借", plan_week: plan_weeks(:s1), practice_mode: :paper)
 
-      result = import
+      first = import
+      second = import
 
-      assert_equal %w[間/人 貸/借].sort, result.groups_to_card.sort
-      assert kasu.reload.practice_card?
-      assert Srs::Card.exists?(reviewable: kasu, card_type: "distinguish")
-      assert_not_includes result.groups_created, "貸/借"
+      assert kasu.reload.practice_paper?
+      assert_not_includes first.groups_to_card + second.groups_to_card, "貸/借"
+      assert_not_includes first.groups_created, "貸/借"
+      assert_not Srs::Card.exists?(reviewable: kasu)
+    end
+
+    test "las filas mal formadas de kanji.txt se avisan" do
+      Dir.mktmpdir do |dir|
+        FileUtils.cp_r(GUIDE.join("kanji"), dir)
+        File.open(File.join(dir, "kanji/anki/kanji.txt"), "a") { |file| file.write("人々\tgente\n") }
+
+        warnings = GuideImporter.call(source_dir: dir).warnings
+
+        assert_equal 1, warnings.size
+        assert_match "«人々» no es un solo kanji", warnings.first
+      end
     end
 
     test "es idempotente" do

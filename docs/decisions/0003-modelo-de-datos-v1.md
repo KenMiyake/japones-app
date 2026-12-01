@@ -61,4 +61,6 @@ lectura) y `example_sentence`, `example_cloze`, `example_translation` (frase de 
 hueco y traducida), que vienen de `kanji/anki/kanji.txt` de la guía (`kanji_study:import`).
 Son columnas del kanji y no tablas aparte porque hay una sola de cada por kanji. La palabra
 ancla es texto y no un enlace a `Word`: se edita junto a la frase y no obliga a crear la
-palabra. Los grupos para distinguir salen de `metodo.md` §5 en vez de un CSV propio.
+palabra. Los grupos para distinguir salen de `metodo.md` §5 en vez de un CSV propio: una
+base nueva ya no tiene los grupos del CSV que no están en el §5 (白/百, 少/小, 泳/水, 短/知,
+頭/題…); la base actual no se ve afectada, porque la importación no borra grupos.

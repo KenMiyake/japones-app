@@ -6,8 +6,9 @@ module KanjiStudy
   # las columnas. No toca la base de datos: el GuideImporter decide qué completar.
   #
   # Los campos no van entre comillas (las frases pueden traer "), así que se separa solo
-  # por tabuladores.
+  # por tabuladores. Las filas cuya columna Kanji no es un solo kanji se saltan y se avisan.
   class GuideKanjiParser
+    Parsed = Data.define(:rows, :warnings)
     Row = Data.define(:character, :keyword, :story, :anchor_word, :anchor_reading, :sentence, :cloze,
                       :translation, :on_text, :kun_text, :lesson_number, :similar)
 
@@ -32,10 +33,18 @@ module KanjiStudy
       missing = COLUMNS.keys - names
       raise ArgumentError, "faltan columnas en kanji.txt: #{missing.join(', ')}" if missing.any?
 
-      @lines.reject { |line| line.start_with?("#") || line.strip.empty? }.filter_map do |line|
+      warnings = []
+      rows = @lines.each.with_index(1).filter_map do |line, number|
+        next if line.start_with?("#") || line.strip.empty?
+
         values = names.zip(line.split("\t", -1)).to_h
-        row(values) if values["Kanji"].to_s.strip.match?(/\A\p{Han}\z/)
+        character = values["Kanji"].to_s.strip
+        next row(values) if character.match?(/\A\p{Han}\z/)
+
+        warnings << "kanji.txt, línea #{number}: «#{character}» no es un solo kanji (se salta)"
+        nil
       end
+      Parsed.new(rows:, warnings:)
     end
 
     private

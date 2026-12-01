@@ -7,7 +7,7 @@ module KanjiStudy
     FILE = Rails.root.join("packs/kanji_study/test/fixtures/files/guide/kanji/anki/kanji.txt")
 
     setup do
-      @rows = GuideKanjiParser.parse_file(FILE).index_by(&:character)
+      @rows = GuideKanjiParser.parse_file(FILE).rows.index_by(&:character)
     end
 
     test "lee una fila por kanji, saltando las cabeceras de Anki" do
@@ -37,12 +37,9 @@ module KanjiStudy
     end
 
     test "acepta saltos de línea de Windows" do
-      columns = GuideKanjiParser::COLUMNS.keys.join("	")
-      values = [ "休", "descansar", "", "", "", "", "", "", "キュウ", "やす(む)", "L04", "" ].join("	")
-      rows = GuideKanjiParser.new("#separator:tab
-#columns:#{columns}
-#{values}
-").parse
+      columns = GuideKanjiParser::COLUMNS.keys.join("\t")
+      values = [ "休", "descansar", "", "", "", "", "", "", "キュウ", "やす(む)", "L04", "" ].join("\t")
+      rows = GuideKanjiParser.new("#separator:tab\r\n#columns:#{columns}\r\n#{values}\r\n").parse.rows
 
       assert_equal [ "休" ], rows.map(&:character)
       assert_equal "やす(む)", rows.first.kun_text

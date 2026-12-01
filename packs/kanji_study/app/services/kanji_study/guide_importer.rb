@@ -13,11 +13,13 @@ module KanjiStudy
   #   semana en la que ya se conocen todos sus kanji. Una familia que comparte dos o más kanji
   #   con un grupo existente ya está cubierta y no se toca (el grupo puede haberse partido a
   #   propósito: 間/聞 y 開/閉 en vez de 間/聞/問/開/閉).
-  # - Un grupo pasa a modo tarjeta cuando la guía ya exporta su tarjeta Distinguir (en
-  #   kanji.txt cada kanji del grupo tiene a los demás como «Parecidos»). Solo sube de papel
-  #   o por confirmar a tarjeta; nunca al revés.
+  # - Un grupo por confirmar pasa a modo tarjeta cuando la guía ya exporta su tarjeta
+  #   Distinguir (en kanji.txt cada kanji del grupo tiene a los demás como «Parecidos»). Los
+  #   grupos en papel no se tocan: es una decisión tomada en la app.
   #
-  # Idempotente: se puede volver a correr cuando la guía tenga lecciones nuevas.
+  # Idempotente: se puede volver a correr cuando la guía tenga lecciones nuevas. Como no
+  # recuerda qué hizo antes, una familia borrada en la app se vuelve a crear y un campo
+  # vaciado a propósito se vuelve a rellenar.
   class GuideImporter
     KANJI_FILE = "kanji/anki/kanji.txt"
     METHOD_FILE = "kanji/metodo.md"
@@ -45,14 +47,15 @@ module KanjiStudy
     end
 
     def call
-      rows = GuideKanjiParser.parse_file(guide_file(KANJI_FILE))
+      parsed = GuideKanjiParser.parse_file(guide_file(KANJI_FILE))
+      rows = parsed.rows
       families = ConfusableFamiliesParser.parse_file(guide_file(METHOD_FILE))
       @kanji_completed = 0
       @groups_created = []
       @groups_covered = []
       @groups_to_card = []
       @reference_kanji = []
-      @warnings = []
+      @warnings = parsed.warnings.dup
 
       ApplicationRecord.transaction do
         create_groups(families) # antes que los kanji: así se completan también los de referencia que cree
@@ -134,7 +137,7 @@ module KanjiStudy
     def promote_groups_to_card(rows)
       similar = rows.to_h { |row| [ row.character, row.similar ] }
 
-      ConfusableGroup.where.not(practice_mode: :card).includes(:kanjis).find_each do |group|
+      ConfusableGroup.practice_pending.includes(:kanjis).find_each do |group|
         characters = group.kanjis.map(&:character)
         exported = characters.all? do |character|
           (characters - [ character ]).all? { |other| similar.fetch(character, []).include?(other) }
