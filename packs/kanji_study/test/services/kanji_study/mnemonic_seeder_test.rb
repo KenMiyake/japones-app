@@ -24,10 +24,7 @@ module KanjiStudy
 
     test "salta las filas sin mnemotecnia" do
       csv = Rails.root.join("tmp/mnemonics_test_#{Process.pid}.csv")
-      File.write(csv, "kanji,mnemotecnia
-地,
-場,  
-")
+      File.write(csv, "kanji,mnemotecnia\n地,\n場,\"  \"\n")
       Kanji.create!(character: "地")
       Kanji.create!(character: "場")
 
