@@ -74,6 +74,24 @@ module Srs
       assert_empty ReviewQueue.new(now: @now).new_cards
     end
 
+    test "sin nada más, adelanta las tarjetas en aprendizaje que vencen pronto" do
+      card = @cards[[ :l01, "read" ]]
+      Card.where.not(id: card.id).delete_all
+      Scheduler.new.review!(card, :good, now: @now - 1.minute) # aprendiendo, vuelve en 10 min
+      queue = ReviewQueue.new(now: @now, new_per_day: 0)
+
+      assert_empty queue.due_cards
+      assert_equal card, queue.next_card
+      assert_nil ReviewQueue.new(now: @now - 1.hour, new_per_day: 0).learning_ahead.first
+    end
+
+    test "cuenta los repasos de hoy" do
+      Scheduler.new.review!(@cards[[ :l01, "read" ]], :good, now: @now - 1.hour)
+      Scheduler.new.review!(@cards[[ :l08, "read" ]], :good, now: @now - 1.day)
+
+      assert_equal 1, ReviewQueue.new(now: @now).reviewed_today
+    end
+
     private
 
     def lesson_key(card)

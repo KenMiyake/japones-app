@@ -16,6 +16,9 @@ module Srs
   #   queue.counts       # { due: 12, new: 10 }
   class ReviewQueue
     NEW_PER_DAY = 5
+    # Las tarjetas en aprendizaje que vencen dentro de este margen se adelantan cuando no
+    # queda nada más (como Anki), para no cortar la sesión mientras esperan sus 10 minutos.
+    LEARN_AHEAD = 20.minutes
 
     attr_reader :now, :new_per_day, :card_types
 
@@ -50,7 +53,19 @@ module Srs
     end
 
     def next_card
-      due_cards.first || new_cards.first
+      due_cards.first || new_cards.first || learning_ahead.first
+    end
+
+    # En aprendizaje (o reaprendizaje) que vencen en los próximos LEARN_AHEAD.
+    def learning_ahead
+      Card.where(state: %w[learning relearning]).of_types(card_types)
+          .where(due_at: now..(now + LEARN_AHEAD)).by_due
+    end
+
+    # Repasos hechos hoy (para el progreso de la sesión).
+    def reviewed_today
+      Review.joins(:card).merge(Card.of_types(card_types))
+            .where(reviewed_at: now.beginning_of_day..now.end_of_day).count
     end
 
     def counts
