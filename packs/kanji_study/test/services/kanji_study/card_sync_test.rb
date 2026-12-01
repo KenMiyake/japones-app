@@ -24,6 +24,19 @@ module KanjiStudy
       assert_equal [ 50_010, 50_011 ], aida
     end
 
+test "una palabra tiene una tarjeta Leer sin new_rank, y volver a pedirla no la duplica" do
+    word = words(:shokuji)
+
+    card = CardSync.sync_word(word)
+
+    assert_equal [ "read" ], word.srs_cards.pluck(:card_type)
+    assert_nil card.new_rank
+    assert card.state_new?
+    assert_no_difference -> { Srs::Card.count } do
+      assert_equal card, CardSync.sync_word(word)
+    end
+  end
+
     test "es idempotente" do
       CardSync.sync_all(now: @now)
 

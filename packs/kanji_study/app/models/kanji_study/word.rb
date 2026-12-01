@@ -13,6 +13,7 @@ module KanjiStudy
     has_many :word_kanjis, -> { order(:position) },
              class_name: "KanjiStudy::WordKanji", inverse_of: :word, dependent: :destroy
     has_many :kanjis, through: :word_kanjis
+    has_many :srs_cards, as: :reviewable, class_name: "Srs::Card", dependent: :destroy
 
     normalizes :text, :reading, with: ->(value) { value.strip }
     normalizes :meaning_es, with: ->(value) { value.strip.presence }
