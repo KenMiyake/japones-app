@@ -43,6 +43,13 @@ class PlanWeekTest < ActiveSupport::TestCase
     assert_equal Date.new(2026, 12, 20), week.ends_on
   end
 
+  test "ordered_with_ends calcula el fin sin consultar por semana" do
+    weeks = PlanWeek.ordered_with_ends
+
+    assert_queries_count(0) { weeks.each(&:ends_on) }
+    assert_equal [ 21, 7, 7 ], weeks.map(&:length_in_days)
+  end
+
   test "current encuentra la semana que contiene la fecha" do
     assert_equal plan_weeks(:s4), PlanWeek.current(Date.new(2026, 12, 10))
     assert_equal plan_weeks(:s1), PlanWeek.current(Date.new(2026, 12, 1))
