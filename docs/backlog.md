@@ -112,15 +112,20 @@ Criterios de aceptación:
 
 ## 4. Desplazar el plan
 
-**Prioridad:** media. Hoy `plan_weeks.starts_on` es fijo: lo pone `PlanSeeder`
-(`DEFAULT_STARTS_ON`, S1 el 23-11-2026), que no sobrescribe, y no hay forma de moverlo
-desde la app.
+**Prioridad:** media. `plan_weeks.starts_on` lo pone `PlanSeeder` (`DEFAULT_STARTS_ON`,
+S1 el 23-11-2026), que no sobrescribe. Ahora se puede mover desde la app.
 
-Qué incluye:
+Hecho:
 
-- Una acción "desplazar desde la semana X, N días" que mueve `plan_weeks.starts_on` de esa
-  semana y de las siguientes, sin tocar las anteriores.
-- Ajustar al calendario real del usuario:
+- Cada semana guarda solo su inicio y dura hasta la víspera de la siguiente (la última, siete
+  días). Así la S1 puede durar dos semanas sin columnas nuevas, y `PlanWeek.current` es la
+  última semana que ya empezó y no ha terminado.
+- `PlanShift`: "desplazar desde la semana X, N días" (N negativo adelanta) mueve X y las
+  siguientes en una transacción; no deja que X empiece antes o a la vez que la anterior. El
+  modelo valida que las semanas no se solapen ni se desordenen.
+- En `/plan_weeks`, "Desplazar el plan" (solo escritorio, ADR 0008) con vista previa de las
+  nuevas fechas.
+- `bin/rails plan:calendario_real` (idempotente) deja el calendario real:
   - S1: del 15-11 al 29-11-2026 (dos semanas).
   - S2: desde el lunes 30-11.
   - S3: desde el lunes 07-12.
@@ -128,9 +133,11 @@ Qué incluye:
 
 Criterios de aceptación:
 
-- [ ] Desplazar desde la semana X mueve X y las siguientes, y deja igual las anteriores.
-- [ ] Las fechas reflejan el calendario real del usuario (S1 empieza el 15-11-2026).
-- [ ] `PlanWeek.current(hoy)` coincide con la bitácora del usuario.
+- [x] Desplazar desde la semana X mueve X y las siguientes, y deja igual las anteriores.
+- [ ] Las fechas reflejan el calendario real del usuario (S1 empieza el 15-11-2026): falta
+      correr `bin/rails plan:calendario_real` en la base de desarrollo.
+- [x] `PlanWeek.current(hoy)` coincide con la bitácora del usuario (tras correr la tarea, el
+      01-12-2026 es la S2).
 
 ## 5. Vista de "sanguijuelas" en lugar de un estado "difícil"
 
