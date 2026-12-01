@@ -56,6 +56,20 @@ class BottomNavTest < ActionDispatch::IntegrationTest
     assert_select "nav#bottom_nav [data-review-count]", count: 0
   end
 
+  test "Más abre el cajón y anuncia su estado" do
+    get root_path
+
+    assert_select "nav#bottom_nav button[data-sidebar-target=opener][aria-controls=sidebar][aria-expanded=false]", /Más/
+    assert_select "aside#sidebar button[data-sidebar-target=closeButton][aria-label]"
+  end
+
+  test "Pendientes no se ofrece en el cajón del móvil" do
+    get root_path
+
+    assert_select "aside#sidebar li[class~='max-lg:hidden'] a[href=?]", pending_kanjis_path
+    assert_select "aside#sidebar li[class~='max-lg:hidden']", count: 1
+  end
+
   test "la cabecera del móvil ya no tiene botón de menú" do
     get root_path
 
@@ -67,7 +81,7 @@ class BottomNavTest < ActionDispatch::IntegrationTest
 
     assert_select "nav#bottom_nav", count: 0
     assert_select "header[class~='max-lg:hidden']"
-    assert_select "a#focus_exit[href=?][aria-label]", root_path
+    assert_select "[class~='sticky'] a#focus_exit[href=?][aria-label]", root_path
   end
 
   test "fuera del repaso no hay modo enfocado" do

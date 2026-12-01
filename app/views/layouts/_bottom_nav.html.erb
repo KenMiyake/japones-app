@@ -30,7 +30,8 @@
 
     <li class="flex flex-1">
       <% more_active = more_nav_active? %>
-      <button type="button" data-action="sidebar#open" aria-controls="sidebar"
+      <button type="button" data-action="sidebar#open" data-sidebar-target="opener"
+              aria-controls="sidebar" aria-expanded="false"
               class="<%= [ item_class, more_active ? active_class : inactive_class ].join(" ") %>">
         <span class="font-kanji text-lg leading-none <%= more_active ? "text-shu" : "" %>" aria-hidden="true">他</span>
         <span>Más</span>

@@ -2,8 +2,9 @@
 
 module NavigationHelper
   # key: identificador para el tutorial (data-tour="…"). Ver config/locales/tutorial.es.yml.
-  NavItem = Data.define(:kanji, :label, :path, :key) do
-    def initialize(kanji:, label:, path:, key: nil) = super
+  # desktop_only: la sección es de edición y no se ofrece en el móvil (ADR 0008).
+  NavItem = Data.define(:kanji, :label, :path, :key, :desktop_only) do
+    def initialize(kanji:, label:, path:, key: nil, desktop_only: false) = super
   end
 
   # Secciones del sidebar. path: nil = todavía no implementada (se muestra como "pronto").
@@ -12,7 +13,7 @@ module NavigationHelper
       NavItem.new("計画", "Plan", plan_weeks_path, :plan),
       NavItem.new("復習", "Repaso", review_path, :review),
       NavItem.new("課", "Lecciones", lessons_path, :lessons),
-      NavItem.new("未完", "Pendientes", pending_kanjis_path, :pending),
+      NavItem.new("未完", "Pendientes", pending_kanjis_path, :pending, true),
       NavItem.new("漢字", "Kanji", kanjis_path, :kanji),
       NavItem.new("言葉", "Palabras", words_path, :words),
       NavItem.new("部品", "Piezas", components_path, :components),
@@ -38,8 +39,10 @@ module NavigationHelper
   end
 
   # Tarjetas para hoy (vencidas + nuevas), para el contador de «Repaso».
-  # Son unas pocas consultas por página. Reutiliza @review_counts si el controlador ya lo
-  # calculó (el inicio lo hace) y en modo enfocado no se llama, porque no hay barra.
+  # Coste: 4 consultas (2 COUNT y 2 pluck de Srs::ReviewQueue#counts) en cada página que
+  # muestra la barra, también en el escritorio, porque la barra se oculta con CSS.
+  # Se calcula una vez por petición (@review_counts vive en la vista) y reutiliza el del
+  # inicio, que lo calcula su controlador. En modo enfocado no se llama.
   def review_pending_count
     @review_counts ||= Srs::ReviewQueue.new.counts
     @review_counts.values.sum

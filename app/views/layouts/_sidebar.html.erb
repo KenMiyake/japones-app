@@ -13,7 +13,7 @@
     <%= render "layouts/brand" %>
 
     <%# Cerrar el cajón (móvil) %>
-    <button type="button" data-action="sidebar#close" aria-label="Cerrar menú"
+    <button type="button" data-action="sidebar#close" data-sidebar-target="closeButton" aria-label="Cerrar menú"
             class="grid size-8 place-items-center rounded-md text-sumi/50 transition-colors hover:bg-sumi/[0.05] hover:text-sumi lg:hidden">✕</button>
   </div>
 
@@ -21,7 +21,7 @@
     <ul class="space-y-1">
       <% nav_items.each do |item| %>
         <% active = nav_item_active?(item) %>
-        <li>
+        <li class="<%= "max-lg:hidden" if item.desktop_only %>">
           <%= content_tag(item.path ? :a : :span,
                 href: item.path,
                 title: item.label,

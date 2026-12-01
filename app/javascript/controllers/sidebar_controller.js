@@ -5,8 +5,12 @@ import { Controller } from "@hotwired/stimulus"
 // El estado vive en atributos del <body> (data-collapsed, data-open) y Tailwind anima
 // según ellos (variantes group-data-*). El colapso se guarda en una cookie para que el
 // servidor renderice el estado correcto y no haya parpadeo al navegar con Turbo.
+//
+// Cajón (móvil): los botones que lo abren (target "opener", p. ej. «Más») reflejan su
+// estado en aria-expanded. Al abrir, el foco va al ✕ (target "closeButton"); al cerrar
+// (✕, fondo o Escape) vuelve al botón que lo abrió.
 export default class extends Controller {
-  static targets = ["toggle"]
+  static targets = ["toggle", "opener", "closeButton"]
 
   toggleCollapsed() {
     const collapsed = !this.element.hasAttribute("data-collapsed")
@@ -15,15 +19,27 @@ export default class extends Controller {
     this.#syncAria(collapsed)
   }
 
-  open() {
+  open(event) {
+    this.opener = event?.currentTarget
     this.element.setAttribute("data-open", "")
+    this.#syncExpanded(true)
+    if (this.hasCloseButtonTarget) this.closeButtonTarget.focus()
   }
 
   close() {
+    if (!this.element.hasAttribute("data-open")) return
+
     this.element.removeAttribute("data-open")
+    this.#syncExpanded(false)
+    this.opener?.focus()
+    this.opener = null
   }
 
   #syncAria(collapsed) {
     this.toggleTargets.forEach((button) => button.setAttribute("aria-expanded", String(!collapsed)))
+  }
+
+  #syncExpanded(open) {
+    this.openerTargets.forEach((button) => button.setAttribute("aria-expanded", String(open)))
   }
 }
