@@ -46,4 +46,5 @@ nunca eligiendo entre opciones. Las vencidas van antes que las nuevas.
 3. `lang="ja"` en todo el texto japonés y fuentes servidas por la app (subconjunto de Noto).
 4. Tokens semánticos de color y modo oscuro.
 5. ~~Ocultar la edición en el móvil~~ (hecho: crear, editar y borrar con `max-lg:hidden`;
-   las rutas siguen disponibles).
+   las rutas siguen disponibles; Pendientes no aparece en el cajón del móvil porque
+   allí todo es completar).
