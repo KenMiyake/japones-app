@@ -238,6 +238,8 @@ docs/guia-rails-desde-cero.md   cómo construir una app así, paso a paso
 docs/flujo-de-la-aplicacion.md  cómo viaja una request y cómo funciona Hotwire
 docs/archivos-de-la-raiz.md     para qué sirve cada archivo de la raíz
 docs/tutorial-e-i18n.md         el tutorial guiado y cómo agregar otro idioma
+docs/equipo-de-agentes.md       el equipo de agentes por roles y cómo trabaja
+docs/informes/                  informes de cada sesión de desarrollo y estado del proyecto
 ```
 
 Cada pack tiene su propio README: [`core`](packs/core/README.md), [`srs`](packs/srs/README.md),
@@ -264,6 +266,7 @@ agregaría la suya igual, sin tocar `core`.
 - [0005 · Lecciones de Minna por secciones](docs/decisions/0005-lecciones-minna-por-secciones.md)
 - [0006 · Componentes con ViewComponent](docs/decisions/0006-componentes-con-viewcomponent.md)
 - [0007 · Sorbet y CI en GitHub](docs/decisions/0007-sorbet-y-ci-en-github.md)
+- [0008 · Web primero, extensible al móvil](docs/decisions/0008-web-primero-extensible-a-movil.md)
 
 ## Cargar los datos iniciales
 
