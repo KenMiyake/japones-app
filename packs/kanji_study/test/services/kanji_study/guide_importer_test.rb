@@ -1,0 +1,124 @@
+# typed: false
+
+require "test_helper"
+
+module KanjiStudy
+  class GuideImporterTest < ActiveSupport::TestCase
+    GUIDE = Rails.root.join("packs/kanji_study/test/fixtures/files/guide")
+
+    def import
+      GuideImporter.call(source_dir: GUIDE)
+    end
+
+    def group(label)
+      ConfusableGroup.includes(:kanjis).find { |g| g.label == label }
+    end
+
+    test "completa clave, palabra ancla, frase, lecturas y lección donde están vacías" do
+      import
+      hito = kanjis(:hito).reload
+
+      assert_equal "ser humano", hito.keyword
+      assert_equal "persona", hito.meaning_es, "no pisa el significado"
+      assert_equal [ "日本人", "にほんじん" ], [ hito.anchor_word, hito.anchor_reading ]
+      assert_equal "私は日本＿じゃありません。", hito.example_cloze
+      assert_equal "No soy japonés.", hito.example_translation
+      assert_equal "ジン、ニン", hito.on_readings_text
+      assert_equal "ひと", hito.kun_readings_text
+      assert_equal lessons(:l08), hito.lesson
+    end
+
+    test "toma el significado de la clave si falta, y salta las lecturas que no son limpias" do
+      import
+      aida = kanjis(:aida).reload
+
+      assert_equal "intervalo", aida.meaning_es
+      assert_equal "カン", aida.on_readings_text
+      assert_equal "あいだ", aida.kun_readings_text
+      assert_nil aida.example_sentence
+    end
+
+    test "no pisa lo escrito: mnemotecnia, notas, lección, lecturas ni bloques empezados" do
+      kanjis(:taberu).update!(notes: "Mis notas")
+      kanjis(:hito).update!(anchor_word: "人間")
+
+      import
+      taberu = kanjis(:taberu).reload
+      hito = kanjis(:hito).reload
+
+      assert_equal "Un techo sobre algo bueno para comer.", taberu.mnemonic
+      assert_equal "Mis notas", taberu.notes
+      assert_equal lessons(:l01), taberu.lesson
+      assert_equal "た.べる", taberu.kun_readings_text
+      assert_equal "comer (clave)", taberu.keyword
+      assert_equal "人間", hito.anchor_word
+      assert_nil hito.anchor_reading, "la lectura de la guía no se mezcla con una palabra ancla propia"
+      assert_equal "私は日本人じゃありません。", hito.example_sentence
+    end
+
+    test "la historia de la guía llena la mnemotecnia vacía" do
+      kanjis(:taberu).update!(mnemonic: nil)
+      import
+
+      assert_equal "Una historia de la guía", kanjis(:taberu).reload.mnemonic
+    end
+
+    test "no crea kanji: avisa de los que no están en la app" do
+      assert_no_difference -> { Kanji.where(character: "本").count } do
+        assert_equal [ "本" ], import.kanji_not_in_app
+      end
+    end
+
+    test "crea las familias nuevas sin duplicar las que ya existen" do
+      result = import
+
+      assert_equal %w[食/飯 貸/借 休/体], result.groups_created
+      assert_equal [ "間/人/聞" ], result.groups_covered, "comparte 間 y 人 con el grupo 間/人"
+      assert_equal %w[飯 貸 借 休 体], result.reference_kanji
+      assert_equal 1, ConfusableGroup.includes(:kanjis).count { |g| g.kanjis.map(&:character).sort == %w[人 食].sort }
+      assert_nil group("間/人/聞")
+    end
+
+    test "una familia nueva queda por confirmar, en la semana en que se conocen sus kanji" do
+      import
+
+      assert group("食/飯").practice_pending?
+      assert_equal plan_weeks(:s1), group("食/飯").plan_week
+      assert_nil group("休/体").plan_week
+    end
+
+    test "los kanji de referencia que crea se completan en la misma importación" do
+      import
+
+      assert_equal "prestar", Kanji.find_by!(character: "貸").keyword
+    end
+
+    test "pasa a tarjeta el grupo cuya tarjeta Distinguir ya trae la guía, con su tarjeta" do
+      kasu = ConfusableGroup.create!(characters: "貸/借", plan_week: plan_weeks(:s1), practice_mode: :paper)
+
+      result = import
+
+      assert_equal %w[間/人 貸/借].sort, result.groups_to_card.sort
+      assert kasu.reload.practice_card?
+      assert Srs::Card.exists?(reviewable: kasu, card_type: "distinguish")
+      assert_not_includes result.groups_created, "貸/借"
+    end
+
+    test "es idempotente" do
+      import
+      snapshot = Kanji.order(:id).map(&:attributes)
+
+      again = import
+
+      assert_equal 0, again.kanji_completed
+      assert_empty again.groups_created
+      assert_empty again.groups_to_card
+      assert_equal snapshot, Kanji.order(:id).map(&:attributes)
+    end
+
+    test "falla si falta un archivo de la guía" do
+      error = assert_raises(ArgumentError) { GuideImporter.call(source_dir: Rails.root.join("tmp/no-existe")) }
+      assert_match "kanji.txt", error.message
+    end
+  end
+end

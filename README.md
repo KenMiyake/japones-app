@@ -108,7 +108,7 @@ docker compose run --rm web bin/rubocop          # estilo
 docker compose run --rm web bundle exec srb tc   # tipos (Sorbet)
 docker compose run --rm web bin/brakeman         # seguridad
 docker compose run --rm web bin/ci               # todo lo anterior, como el CI de GitHub
-docker compose run --rm web bin/rails minna:import  # importar lecciones de la guía de Minna
+docker compose run --rm web bin/rails minna:import kanji_study:import  # importar la guía (lecciones, kanji, grupos)
 docker compose run --rm web bin/rails console    # consola de Rails
 docker compose run --rm web bin/rails routes     # rutas
 docker compose restart web                       # reiniciar solo la app
@@ -277,7 +277,6 @@ Carga desde `db/seeds/`:
 |---|---|
 | `plan.csv` | Lecciones L01–L25 de Minna I y semanas S1–S8 (desde el lunes 23/11/2026, consecutivas) |
 | `plan.csv` (columna `kanji`) | Los 196 kanji del plan, cada uno en su semana y en el orden del CSV, sin significado ni lecturas |
-| `confusable_groups.csv` | Los 22 grupos para distinguir (tarjeta / papel / por confirmar) y los 8 kanji de referencia que no están en el plan (人 日 目 干 会 小 大 水) |
 | (al final) | Las tarjetas de repaso: Leer y Escribir por kanji del plan y Distinguir por grupo en modo tarjeta |
 
 El seed es **idempotente y no destructivo**: crea solo lo que falta y nunca sobrescribe lo
@@ -289,13 +288,17 @@ vuelve a sembrar).
 ### Lecciones de la guía de Minna
 
 ```sh
-docker compose run --rm web bin/rails minna:import
+docker compose run --rm web bin/rails minna:import kanji_study:import
 ```
 
-Importa las lecciones escritas en el repositorio Material-Japones (por defecto en
+`minna:import` importa las lecciones escritas en el repositorio Material-Japones (por defecto en
 `../material japones repo/Material-Japones`; otra ruta con `MINNA_GUIDE_DIR`). Igual que el
 seed, se puede volver a correr cuando haya lecciones nuevas: no duplica ni pisa lo editado.
 Detalle en el [README del pack](packs/minna/README.md#importar-la-guía).
+
+`kanji_study:import` completa los kanji con `kanji/anki/kanji.txt` (clave, palabra ancla,
+frase de ejemplo) y crea los grupos para distinguir de `kanji/metodo.md` §5. Detalle en el
+[README de kanji_study](packs/kanji_study/README.md#completar-con-la-guía).
 
 ## Aprendizajes: Tailwind vs. Bootstrap 5 + SCSS
 

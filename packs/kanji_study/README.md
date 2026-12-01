@@ -97,11 +97,37 @@ Registra dos secciones en la página de cada semana (`config/initializers/plan_w
 | Seeder | Fuente | Qué crea |
 |---|---|---|
 | `PlanKanjiSeeder` | `db/seeds/plan.csv` (columna `kanji`) | Los 196 kanji del plan, en su semana y orden |
-| `ConfusableGroupSeeder` | `db/seeds/confusable_groups.csv` | Los 22 grupos y los 8 kanji de referencia (人 日 目 干 会 小 大 水) |
 
-Los dos son idempotentes y no sobrescriben lo editado. Corren con `bin/rails db:seed`,
-después de `PlanSeeder` (core). Al final, `CardSync.sync_all` crea las tarjetas de repaso
-(196 kanji × 2 + los grupos en modo tarjeta).
+Es idempotente y no sobrescribe lo editado. Corre con `bin/rails db:seed`, después de
+`PlanSeeder` (core). Al final, `CardSync.sync_all` crea las tarjetas de repaso (196 kanji × 2
++ los grupos en modo tarjeta).
+
+## Completar con la guía
+
+```sh
+docker compose run --rm web bin/rails minna:import kanji_study:import
+```
+
+`kanji_study:import` ([`GuideImporter`](app/services/kanji_study/guide_importer.rb)) lee la
+guía montada en `/material-japones` (o `MINNA_GUIDE_DIR`, o `kanji_study:import[ruta]`).
+Conviene correrlo después de `minna:import`, para que el significado venga de la tabla §4 de
+la lección y no de la clave.
+
+- **Kanji** (`kanji/anki/kanji.txt`, [`GuideKanjiParser`](app/services/kanji_study/guide_kanji_parser.rb)):
+  clave, palabra ancla y su lectura, frase de ejemplo (frase, frase con hueco, traducción),
+  historia (mnemotecnia), significado (la clave, si falta), lecturas y lección. Solo rellena
+  lo vacío y por bloques (la palabra ancla con su lectura; la frase con su hueco y su
+  traducción): nunca pisa lo escrito en la app ni toca las notas. No crea kanji: los que no
+  están en la app se listan.
+- **Grupos** (`kanji/metodo.md` §5, [`ConfusableFamiliesParser`](app/services/kanji_study/confusable_families_parser.rb)):
+  crea las familias que no existen, por confirmar, en la semana más tardía de sus kanji. Una
+  familia que comparte dos o más kanji con un grupo existente ya está cubierta y no se toca.
+- **Modo tarjeta:** un grupo en papel o por confirmar pasa a tarjeta cuando `kanji.txt` ya
+  trae su tarjeta Distinguir (cada kanji tiene a los demás en «Parecidos»), como 貸/借 tras
+  la L07. Nunca baja de tarjeta a papel.
+
+Los grupos ya no salen de un CSV propio (`db/seeds/confusable_groups.csv` se retiró; queda en
+el historial de git). Se pueden seguir creando y editando en la app.
 
 ## Tests
 

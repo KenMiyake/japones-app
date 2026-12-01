@@ -1,0 +1,18 @@
+namespace :kanji_study do
+  desc "Completa kanji y grupos para distinguir con la guía (kanji.txt y metodo.md §5). Ruta: kanji_study:import[ruta] o MINNA_GUIDE_DIR"
+  task :import, [ :path ] => :environment do |_task, args|
+    path = args[:path].presence || ENV["MINNA_GUIDE_DIR"].presence || "/material-japones"
+    result = KanjiStudy::GuideImporter.call(source_dir: path)
+
+    puts "Kanji completados: #{result.kanji_completed}"
+    puts "Kanji de la guía que no están en la app (no se crean): #{result.kanji_not_in_app.join(' ')}" if result.kanji_not_in_app.any?
+    puts "Grupos creados: #{result.groups_created.join(' ').presence || 'ninguno'}"
+    puts "Kanji de referencia creados: #{result.reference_kanji.join(' ')}" if result.reference_kanji.any?
+    puts "Familias ya cubiertas por otro grupo (no se tocan): #{result.groups_covered.join(' ')}" if result.groups_covered.any?
+    puts "Grupos que pasan a tarjeta: #{result.groups_to_card.join(' ')}" if result.groups_to_card.any?
+    if result.warnings.any?
+      puts "Avisos (#{result.warnings.size}):"
+      result.warnings.each { |warning| puts "  - #{warning}" }
+    end
+  end
+end
