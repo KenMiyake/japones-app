@@ -74,6 +74,8 @@ No es una `LessonSection` (no se guarda): la dibuja `Minna::LessonCardsComponent
 - Se valora con `Srs::ReviewCardComponent` (sin `standalone`): el teclado solo actúa con la
   tarjeta enfocada y la respuesta vuelve a `/lessons/L07#tarjetas` como un refresco de
   Turbo que conserva la posición (`turbo_refreshes_with scroll: :preserve`).
+- Debajo, «Último: 食 · Leer · Bien [Deshacer]» (`Srs::LastReviewComponent`): deshace el
+  último repaso de una tarjeta de la lección, no uno hecho en /review ni en otra lección.
 
 ## Agregar un tipo de sección
 

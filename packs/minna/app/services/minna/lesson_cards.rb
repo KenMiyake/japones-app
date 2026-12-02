@@ -9,6 +9,7 @@ module Minna
   #   cards.next_card    # la siguiente pendiente (ver abajo), o nil si está todo al día
   #   cards.counts       # { due: 1, new: 12, learning: 2, review: 20 }
   #   cards.next_due_at  # cuándo vence la próxima que aún no venció
+  #   cards.last_review  # el último repaso de una tarjeta de la lección (para deshacerlo)
   #
   # Orden: primero las vencidas (la más atrasada primero); luego las nuevas, los kanji por
   # new_rank y después las palabras en el orden del vocabulario; y, cuando no queda nada,
@@ -46,6 +47,13 @@ module Minna
 
     def next_due_at
       cards.reject(&:state_new?).map(&:due_at).select { |due_at| due_at > now }.min
+    end
+
+    def last_review
+      return @last_review if defined?(@last_review)
+
+      @last_review = Srs::Review.where(card_id: cards.map(&:id)).includes(card: :reviewable)
+                                .order(:reviewed_at, :id).last
     end
 
     # Las nuevas, en el orden en que se estudian.

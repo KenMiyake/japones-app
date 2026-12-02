@@ -3,7 +3,8 @@
 module Minna
   # La sección "Tarjetas" de una lección: un resumen corto y la siguiente tarjeta pendiente
   # (Minna::LessonCards), que se valora ahí mismo con Srs::ReviewCardComponent y vuelve a
-  # la sección. Sin tarjetas pendientes, "Todo al día". Sin tarjetas, no se muestra.
+  # la sección. Sin tarjetas pendientes, "Todo al día". Debajo, el último repaso de la
+  # lección con «Deshacer» (solo deshace repasos de esta lección). Sin tarjetas, no se muestra.
   #
   #   render Minna::LessonCardsComponent.new(cards: Minna::LessonCards.new(lesson))
   class LessonCardsComponent < ApplicationComponent

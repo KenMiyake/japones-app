@@ -24,5 +24,7 @@
         <% end %>
       </div>
     <% end %>
+
+    <%= render Srs::LastReviewComponent.new(review: cards.last_review, return_to:) %>
   </div>
 </section>
