@@ -170,10 +170,27 @@ module KanjiStudy
       assert_not_includes result.groups_created, "人/食"
     end
 
+    test "un grupo extra no se crea si otro grupo ya contiene todos sus kanji (ampliado en la app)" do
+      wider = ConfusableGroup.create!(characters: "間/聞/食", plan_week: plan_weeks(:s5), practice_mode: :paper)
+
+      2.times { import(extra_groups_csv: EXTRAS) }
+
+      assert_nil group("間/聞")
+      assert wider.reload.practice_paper?
+    end
+
+    test "un par extra se carga antes que la familia del §5 que lo contiene, que queda cubierta" do
+      result = import(extra_groups_csv: EXTRAS)
+
+      assert group("間/聞"), "como 日/目 frente a 日/目/白 en una base nueva"
+      assert_includes result.groups_covered, "間/人/聞"
+      assert_nil group("間/人/聞")
+    end
+
     test "si la semana de un grupo extra no existe, avisa y usa la de sus kanji" do
       result = import(extra_groups_csv: EXTRAS)
 
-      assert_includes result.warnings, "飯/魚: la semana S9 no existe"
+      assert_includes result.warnings, "飯/魚: la semana S9 no existe; queda sin semana y, por tanto, sin tarjeta"
       assert group("飯/魚").practice_pending?
     end
 

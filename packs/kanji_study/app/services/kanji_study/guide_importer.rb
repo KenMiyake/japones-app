@@ -128,15 +128,26 @@ module KanjiStudy
     end
 
     # Mismo formato que tenía db/seeds/confusable_groups.csv: semana,par,tarjeta.
+    # No se crea si ya hay un grupo que contiene todos sus kanji: el mismo grupo, o uno que
+    # Ken amplió en la app (白/百 → 白/百/首). Por eso los pares van antes que sus
+    # ampliaciones en el archivo (間/聞 antes que 問/間/聞) y el archivo antes que el §5.
     def create_extra_groups
       CSV.foreach(@extra_groups_csv, headers: true, encoding: "UTF-8") do |row|
         characters = row.fetch("par").scan(/\p{Han}/).uniq
-        next if @existing_groups.any? { |existing| existing.sort == characters.sort }
+        next if @existing_groups.any? { |existing| (characters - existing).empty? }
 
-        week = PlanWeek.find_by(code: row.fetch("semana"))
-        @warnings << "#{characters.join('/')}: la semana #{row.fetch('semana')} no existe" unless week
-        create_group(characters, week || week_for(characters), parse_practice_mode(row.fetch("tarjeta")))
+        code = row.fetch("semana")
+        week = PlanWeek.find_by(code:) || missing_week(characters, code)
+        create_group(characters, week, parse_practice_mode(row.fetch("tarjeta")))
       end
+    end
+
+    # La semana del archivo no existe: se usa la de sus kanji, y se avisa.
+    def missing_week(characters, code)
+      week = week_for(characters)
+      consequence = week ? "se usa #{week.code}" : "queda sin semana y, por tanto, sin tarjeta"
+      @warnings << "#{characters.join('/')}: la semana #{code} no existe; #{consequence}"
+      week
     end
 
     def create_groups(families)

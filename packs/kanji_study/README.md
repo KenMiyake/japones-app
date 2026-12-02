@@ -124,8 +124,10 @@ la lección y no de la clave.
 - **Grupos extra del repo** (`db/seeds/confusable_groups_extra.csv`, columnas
   `semana,par,tarjeta`): los pares que la app practica y que el §5 no tiene o tiene de otra
   forma (日/目 en tarjeta aparte de 日/目/白, 千/干 en papel, 白/百, 少/小, 泳/水, 短/知,
-  頭/題…). Se cargan antes que el §5, con su semana y su modo, y solo si no hay un grupo con
-  esos mismos kanji: uno existente no se duplica ni cambia de modo. Así una base nueva sale
+  頭/題…). Se cargan antes que el §5, con su semana y su modo, y solo si ningún grupo
+  contiene ya todos sus kanji (el mismo par, o uno que ampliaste en la app: 白/百 → 白/百/首).
+  Un grupo existente nunca cambia de modo. Si la semana del archivo no existe, se usa la de
+  sus kanji y se avisa (sin semana, el grupo no tiene tarjeta). Así una base nueva sale
   igual que la que se sembró con el antiguo `confusable_groups.csv`, sin tocar la guía.
 - **Grupos** (`kanji/metodo.md` §5, [`ConfusableFamiliesParser`](app/services/kanji_study/confusable_families_parser.rb)):
   crea las familias que no existen, por confirmar, en la semana más tardía de sus kanji. Una
