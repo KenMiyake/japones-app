@@ -2,25 +2,30 @@
 <%# Edición del plan: en el móvil se oculta (ADR 0008). La vista previa es solo una ayuda:
     el servidor valida igualmente que las semanas no se solapen. %>
 <details id="plan_shift" class="mt-14 max-w-2xl border-t border-sumi/10 pt-6 max-lg:hidden">
-  <summary class="cursor-pointer text-sm tracking-wide text-nezumi hover:text-sumi">Desplazar el plan</summary>
+  <summary class="cursor-pointer text-sm tracking-wide text-nezumi hover:text-sumi">Me atrasé o me adelanté</summary>
 
   <%= form_with url: plan_shift_path, scope: :plan_shift, class: "mt-6",
         data: { controller: "plan-shift" } do |f| %>
     <p class="mb-6 text-sm text-nezumi">
-      Mueve el inicio de una semana y de todas las siguientes. Las anteriores no cambian;
-      la semana justo antes se alarga o se acorta. Usa días negativos para adelantar.
+      Lo que empieza después de la fecha se corre esos días. La semana en curso ese día se
+      alarga si te atrasaste y se acorta si te adelantaste; las anteriores no cambian.
     </p>
 
     <div class="flex flex-wrap items-end gap-4">
       <div>
-        <%= f.label :from, "Desde la semana", class: ui_label_class %>
-        <%= f.select :from, plan_weeks.map { |week| [ "#{week.code} · #{week.lessons_label}", week.code ] }, {},
-              class: ui_input_class("w-48"), data: { plan_shift_target: "from", action: "plan-shift#preview" } %>
+        <%= f.label :direction, "Me…", class: ui_label_class %>
+        <%= f.select :direction, [ [ "atrasé", "behind" ], [ "adelanté", "ahead" ] ], {},
+              class: ui_input_class("w-36"), data: { plan_shift_target: "direction", action: "plan-shift#preview" } %>
       </div>
       <div>
         <%= f.label :days, "Días", class: ui_label_class %>
-        <%= f.number_field :days, value: 7, step: 1, required: true,
-              class: ui_input_class("w-28"), data: { plan_shift_target: "days", action: "input->plan-shift#preview" } %>
+        <%= f.number_field :days, value: 1, min: 1, max: PlanShift::MAX_DAYS, step: 1, required: true,
+              class: ui_input_class("w-24"), data: { plan_shift_target: "days", action: "input->plan-shift#preview" } %>
+      </div>
+      <div>
+        <%= f.label :after, "A fecha de", class: ui_label_class %>
+        <%= f.date_field :after, value: Date.current, required: true,
+              class: ui_input_class("w-44"), data: { plan_shift_target: "after", action: "input->plan-shift#preview" } %>
       </div>
       <%= f.submit "Desplazar", class: ui_button_class(:primary) %>
     </div>
@@ -31,7 +36,7 @@
       </thead>
       <tbody class="divide-y divide-sumi/10 border-y border-sumi/10">
         <% plan_weeks.each do |week| %>
-          <tr data-plan-shift-target="row" data-position="<%= week.position %>" data-starts-on="<%= week.starts_on.iso8601 %>">
+          <tr data-plan-shift-target="row" data-starts-on="<%= week.starts_on.iso8601 %>">
             <td class="py-2 font-kanji font-bold"><%= week.code %></td>
             <td class="text-nezumi"><%= l(week.starts_on, format: "%a %-d %b") %></td>
             <td data-plan-shift-target="preview">—</td>
