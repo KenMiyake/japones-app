@@ -1,0 +1,29 @@
+<%# Un grupo para distinguir en la ficha de un kanji. Si está por confirmar, se decide aquí mismo
+    (tarjeta o papel) con la misma actualización que en Distinguir, y se vuelve a la ficha. %>
+<%# locals: (group:, kanji:) -%>
+<li id="<%= dom_id(group, :kanji) %>"
+    class="rounded-md border bg-white/60 px-3 py-2 <%= group.practice_pending? ? "border-dashed border-kincha/40" : "border-sumi/10" %>">
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+    <span class="font-kanji text-xl">
+      <% group.kanjis.each_with_index do |member, index| %>
+        <% if index.positive? %><span class="text-sumi/30" aria-hidden="true">／</span><% end %>
+        <% if member == kanji %>
+          <span class="text-shu"><%= member.character %></span>
+        <% else %>
+          <%= link_to member.character, kanji_path(member), title: member.meaning_es, class: "hover:text-shu" %>
+        <% end %>
+      <% end %>
+    </span>
+    <%= practice_mode_badge(group) %>
+  </div>
+  <% if group.practice_pending? %>
+    <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs print:hidden">
+      <span class="text-nezumi">Practicar:</span>
+      <% %w[card paper].each do |mode| %>
+        <%= button_to practice_mode_label(mode), confusable_group_practice_mode_path(group), method: :patch,
+              params: { practice_mode: mode, return_to: kanji_path(kanji) },
+              class: "min-h-8 rounded border border-sumi/15 bg-white px-2.5 text-sumi transition-colors hover:border-sumi/40" %>
+      <% end %>
+    </div>
+  <% end %>
+</li>

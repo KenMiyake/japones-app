@@ -104,6 +104,20 @@ module KanjiStudy
       known_mark.present?
     end
 
+    # La clave solo aporta si dice algo distinto del significado («lugar» / «lugar» sobra).
+    def distinct_keyword
+      keyword unless keyword&.casecmp?(meaning_es.to_s)
+    end
+
+    # Kanji de la misma lección (o, sin lección, de la misma semana), en el orden del plan.
+    # Para pasar al anterior y al siguiente desde la ficha. Vacío si no tiene ninguna.
+    def lesson_siblings
+      scope = if lesson_id then Kanji.where(lesson_id:)
+      elsif plan_week_id then Kanji.where(plan_week_id:)
+      end
+      scope ? scope.in_plan_order.select(:id, :character, :meaning_es).to_a : []
+    end
+
     # Lecturas como texto, para completarlas rápido: on "ショク、ジキ", kun "た.べる、く.う"
     # (el punto separa el okurigana). Al guardar se conservan las lecturas que ya existían
     # (con su marca "la enseña Minna"), se agregan las nuevas y se quitan las que faltan.

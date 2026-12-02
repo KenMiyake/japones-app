@@ -11,6 +11,13 @@ module KanjiStudy
     end
 
     def show
+      siblings = @kanji.lesson_siblings
+      @sibling_index = siblings.index { |kanji| kanji.id == @kanji.id }
+      @siblings_count = siblings.size
+      if @sibling_index
+        @previous_kanji = siblings[@sibling_index - 1] if @sibling_index.positive?
+        @next_kanji = siblings[@sibling_index + 1]
+      end
     end
 
     def new

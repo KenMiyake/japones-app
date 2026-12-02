@@ -2,11 +2,12 @@
 
 module KanjiStudy
   module KanjisHelper
-    # Lectura con el okurigana atenuado (た·べる). Las que enseña Minna van en tinta plena.
+    # Lectura en tinta plena, con el okurigana en gris (た·べる). Todas se leen igual de bien:
+    # si la enseña Minna o no queda en el title (atenuarlas las hacía parecer deshabilitadas).
     def reading_tag(reading)
-      tag.span(class: [ "whitespace-nowrap", reading.taught? ? "text-sumi" : "text-sumi/45" ],
+      tag.span(class: "whitespace-nowrap text-sumi",
                title: (reading.taught? ? "La enseña Minna" : "No la enseña Minna")) do
-        safe_join([ reading.kana, (tag.span("·#{reading.okurigana}", class: "text-sumi/40") if reading.okurigana.present?) ].compact)
+        safe_join([ reading.kana, (tag.span("·#{reading.okurigana}", class: "text-nezumi") if reading.okurigana.present?) ].compact)
       end
     end
 
