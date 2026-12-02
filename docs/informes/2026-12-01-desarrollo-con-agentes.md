@@ -141,11 +141,15 @@ o la vista de `/review`, así que puede hacer falta un rebase sencillo entre ell
 ### Pendiente (en orden)
 
 1. **Decisiones de Ken** en los cinco PRs, y luego merge y carga de datos.
-2. **Diseño (ADR 0008):** `lang="ja"` en el texto japonés (73 sitios), fuentes servidas por
+2. **Avance por lecciones** ([ADR 0009](../decisions/0009-avance-por-lecciones.md)): Ken fijó la
+   directriz de que el avance principal se organiza por lecciones, no por semanas. Siguiente
+   paso: una ronda del equipo con 2–3 opciones (progreso, inicio, orden y cupo de la cola,
+   papel de las semanas) para que Ken decida.
+3. **Diseño (ADR 0008):** `lang="ja"` en el texto japonés (73 sitios), fuentes servidas por
    la app en lugar de Google Fonts, tokens semánticos de color y **modo oscuro**.
-3. **Backlog §6:** mapa de la lección (§1), gramática (§2), ejercicios (§8), recordatorios
+4. **Backlog §6:** mapa de la lección (§1), gramática (§2), ejercicios (§8), recordatorios
    de repaso (§13), enlaces cruzados y audio (solo la estructura: la guía no trae audios).
-4. **Para salir a internet** (más adelante; preferencia por AWS):
+5. **Para salir a internet** (más adelante; preferencia por AWS):
    - copias externas de la base de datos, con una restauración probada;
    - migración verificada de los datos de Docker;
    - autenticación;

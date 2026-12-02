@@ -267,6 +267,7 @@ agregaría la suya igual, sin tocar `core`.
 - [0006 · Componentes con ViewComponent](docs/decisions/0006-componentes-con-viewcomponent.md)
 - [0007 · Sorbet y CI en GitHub](docs/decisions/0007-sorbet-y-ci-en-github.md)
 - [0008 · Web primero, extensible al móvil](docs/decisions/0008-web-primero-extensible-a-movil.md)
+- [0009 · El avance se organiza por lecciones](docs/decisions/0009-avance-por-lecciones.md)
 
 ## Cargar los datos iniciales
 
