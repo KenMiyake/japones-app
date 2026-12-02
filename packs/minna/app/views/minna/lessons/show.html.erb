@@ -1,5 +1,10 @@
 <% content_for :title, "#{@lesson.code} · Lecciones" %>
 <% content_for :breadcrumbs, breadcrumbs([ "Lecciones", lessons_path ], [ @lesson.code ]) %>
+<%# Al valorar una tarjeta se vuelve aquí como un refresco, sin perder la posición. %>
+<% turbo_refreshes_with scroll: :preserve %>
+<%# La sección de tarjetas va después del vocabulario. %>
+<% cards_section = Minna::LessonCardsComponent.new(cards: @lesson_cards) %>
+<% cards_after = "vocabulary" %>
 
 <%= render Ui::BackLinkComponent.new("Lecciones", lessons_path) %>
 
@@ -17,6 +22,9 @@
       <ul class="flex flex-wrap gap-x-4 gap-y-1 print:hidden">
         <% @sections.each do |section| %>
           <li><%= link_to section.title, "##{section.key}", class: "text-nezumi underline-offset-4 hover:text-sumi hover:underline" %></li>
+          <% if section.key == cards_after && @lesson_cards.any? %>
+            <li><%= link_to Minna::LessonCardsComponent::TITLE, "##{Minna::LessonCardsComponent::ANCHOR}", class: "text-nezumi underline-offset-4 hover:text-sumi hover:underline" %></li>
+          <% end %>
         <% end %>
       </ul>
     <% end %>
@@ -36,5 +44,6 @@
       <h2 class="mb-6 font-kanji text-2xl font-bold"><%= section.title %></h2>
       <%= render section.sectionable %>
     </section>
+    <%= render cards_section if section.key == cards_after %>
   <% end %>
 </div>

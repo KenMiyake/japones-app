@@ -6,6 +6,9 @@ module KanjiStudy
   # - Cada kanji del plan tiene dos tarjetas: Leer (read) y Escribir (write). Los kanji de
   #   referencia (sin semana) no tienen tarjetas propias.
   # - Cada grupo para distinguir en modo "tarjeta" tiene una tarjeta Distinguir (distinguish).
+  # - Una palabra puede tener una tarjeta Leer (read), sin new_rank: no entra en la cola de
+  #   nuevas de /review ni gasta su cupo. La crea quien la usa (las lecciones de minna, al
+  #   enlazar su vocabulario): se introduce allí y después vuelve sola como vencida.
   # - new_rank sigue el orden del plan: semana, posición del kanji y Leer antes que Escribir.
   #   Los grupos de una semana entran después de sus kanji.
   # - Un kanji sabido pasa sus tarjetas nuevas a "en repaso", repartidas en los próximos 7
@@ -16,6 +19,7 @@ module KanjiStudy
   class CardSync
     KANJI_CARD_TYPES = %w[read write].freeze
     GROUP_CARD_TYPE = "distinguish"
+    WORD_CARD_TYPE = "read"
     WEEK_SPAN = 1000      # rangos por semana: S1 = 1000…1999, S2 = 2000…2999
     GROUPS_OFFSET = 900   # los grupos van después de los kanji de su semana
     KNOWN_SPREAD_DAYS = 7 # los sabidos se reparten en una semana
@@ -30,6 +34,10 @@ module KanjiStudy
 
     def self.sync_group(group, now: Time.current)
       new(now:).sync_group(group)
+    end
+
+    def self.sync_word(word)
+      new.sync_word(word)
     end
 
     def initialize(now: Time.current, scheduler: Srs::Scheduler.new)
@@ -72,6 +80,11 @@ module KanjiStudy
       else
         remove_untouched_cards(group)
       end
+    end
+
+    # La tarjeta Leer de una palabra (la crea si falta; nunca le pone new_rank).
+    def sync_word(word)
+      Srs::Card.for(word, WORD_CARD_TYPE)
     end
 
     private

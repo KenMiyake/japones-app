@@ -8,6 +8,6 @@ scope module: :srs do
   # Responder una tarjeta: POST /review/answers (card_id, rating, return_to)
   resources :review_answers, only: :create, path: "review/answers"
 
-  # Deshacer el último repaso: POST /review/undo
+  # Deshacer el último repaso: POST /review/undo (o uno ofrecido: review firmado, return_to)
   resource :review_undo, only: :create, path: "review/undo"
 end

@@ -18,7 +18,7 @@
     <% end %>
   </nav>
   <%= link_to "Nuevo kanji", new_kanji_path(week: @filter.presence_in(@plan_weeks.map(&:code))),
-        data: { turbo_frame: "_top" }, class: ui_button_class(:primary) %>
+        data: { turbo_frame: "_top" }, class: ui_button_class(:primary, "max-lg:hidden") %>
   </div>
 
   <% if @kanjis.empty? %>

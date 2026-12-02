@@ -1,5 +1,4 @@
-<div id="<%= dom_id(card) %>" class="review-card" data-controller="reveal"
-     data-action="keydown@window->reveal#key">
+<%= tag.div(**root_attributes) do %>
   <p class="mb-3 flex items-baseline justify-between text-sm sm:mb-4">
     <span class="font-medium"><%= faces.type_label(card) %></span>
     <span class="text-nezumi"><%= state_label %></span>
@@ -16,7 +15,7 @@
     </div>
   </div>
 
-  <%# Con sticky, en el móvil la barra de acciones queda fija abajo, al alcance del pulgar. %>
+  <%# Con standalone, en el móvil la barra de acciones queda fija abajo, al alcance del pulgar. %>
   <div class="<%= action_bar_class %>">
     <button type="button" data-reveal-target="show" data-action="reveal#show"
             class="min-h-14 w-full bg-sumi px-4 py-4 text-base font-medium text-washi transition-colors hover:bg-sumi/85
@@ -27,7 +26,7 @@
     <div data-reveal-target="answers" hidden class="grid grid-cols-4 gap-2 sm:mt-6">
       <% RATINGS.each_with_index do |rating, index| %>
         <%= button_to review_answers_path, params: { card_id: card.id, rating:, return_to: },
-              form_class: "contents", data: { rating: index + 1 },
+              form_class: "contents", data: { rating: index + 1, **answer_form_data },
               class: "flex min-h-14 flex-col items-center justify-center gap-0.5 border-2 bg-white/70 px-1 py-2 transition-colors sm:px-2 sm:py-3
                       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shu/40 #{RATING_STYLES.fetch(rating)}" do %>
           <span class="text-sm font-medium"><%= t("srs.ratings.#{rating}") %></span>
@@ -37,4 +36,4 @@
       <% end %>
     </div>
   </div>
-</div>
+<% end %>

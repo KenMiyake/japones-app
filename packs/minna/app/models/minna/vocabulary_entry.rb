@@ -13,7 +13,8 @@ module Minna
     normalizes :reading, :meaning_es, :note, with: ->(value) { value.strip.presence }
 
     # Busca o crea la palabra de kanji_study si ya hay lectura. No pisa una palabra que
-    # existía: solo completa su significado y su lección si estaban vacíos.
+    # existía: solo completa su significado y su lección si estaban vacíos. Al enlazarla le
+    # crea su tarjeta Leer (KanjiStudy::CardSync.sync_word), que se estudia en la lección.
     def link_word!(lesson: nil)
       return word if word || reading.blank?
 
@@ -23,6 +24,7 @@ module Minna
       return unless found.save
 
       update!(word: found)
+      KanjiStudy::CardSync.sync_word(found)
       found
     end
   end

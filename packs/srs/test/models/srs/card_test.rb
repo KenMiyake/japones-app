@@ -44,5 +44,35 @@ module Srs
         card.destroy
       end
     end
+
+    test "leeches: olvidadas 2 veces o más, o con un again en los últimos 7 días" do
+      now = Time.zone.local(2026, 11, 24, 10)
+      olvidada = Card.create!(reviewable: lessons(:l01), card_type: "read", state: "review", lapses: 2)
+      una_vez = Card.create!(reviewable: lessons(:l01), card_type: "write", state: "review", lapses: 1)
+      reciente = Card.create!(reviewable: lessons(:l08), card_type: "read")
+      antigua = Card.create!(reviewable: lessons(:l08), card_type: "write")
+      bien = Card.create!(reviewable: lessons(:l09), card_type: "read")
+      scheduler = Scheduler.new
+      scheduler.review!(reciente, :again, now: now - 6.days)
+      scheduler.review!(antigua, :again, now: now - 8.days)
+      scheduler.review!(bien, :good, now: now - 1.day)
+
+      leeches = Card.leeches(now)
+
+      assert_equal [ olvidada, reciente ].sort_by(&:id), leeches.order(:id).to_a
+      assert_not_includes leeches, una_vez
+      assert_not_includes leeches, antigua
+      assert_not_includes leeches, bien
+    end
+
+    test "leeches: la ventana de 7 días se mueve con now" do
+      now = Time.zone.local(2026, 11, 24, 10)
+      card = Card.create!(reviewable: lessons(:l01), card_type: "read")
+      Scheduler.new.review!(card, :again, now:)
+
+      assert_includes Card.leeches(now + 7.days), card
+      assert_not_includes Card.leeches(now + 7.days + 1.minute), card
+      assert_not_includes Card.leeches(now - 1.minute), card, "un repaso futuro no cuenta"
+    end
   end
 end

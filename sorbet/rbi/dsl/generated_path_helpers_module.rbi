@@ -28,6 +28,9 @@ module GeneratedPathHelpersModule
   def confusable_groups_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def difficult_kanjis_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def edit_component_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -61,6 +64,9 @@ module GeneratedPathHelpersModule
   def known_kanjis_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def leeches_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def lesson_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -83,6 +89,9 @@ module GeneratedPathHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def pending_kanjis_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
+  def plan_shift_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def plan_week_known_marks_path(*args); end

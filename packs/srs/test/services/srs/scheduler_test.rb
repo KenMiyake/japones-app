@@ -100,8 +100,18 @@ module Srs
       assert_equal @now, @card.last_reviewed_at
     end
 
+    test "deshacer un repaso concreto dos veces seguidas no deshace el anterior" do
+      @scheduler.review!(@card, :again, now: @now)
+      @scheduler.review!(@card, :good, now: @now + 1.minute)
+      last = @card.reviews.last
+
+      assert_equal @card, @scheduler.undo!(@card, review: last)
+      assert_nil @scheduler.undo!(@card, review: last)
+      assert_equal 1, @card.reviews.reload.count, "el repaso anterior sigue ahí"
+    end
+
     test "deshacer sin repasos no hace nada" do
-      assert_nothing_raised { @scheduler.undo!(@card) }
+      assert_nil @scheduler.undo!(@card)
       assert @card.reload.state_new?
     end
 

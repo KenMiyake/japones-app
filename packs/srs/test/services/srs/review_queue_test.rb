@@ -74,6 +74,16 @@ module Srs
       assert_empty ReviewQueue.new(now: @now).new_cards
     end
 
+    test "las tarjetas sin new_rank, repasadas por primera vez hoy, no gastan el cupo" do
+      word_card = Card.create!(reviewable: lessons(:l10), card_type: "extra", due_at: @now)
+      Scheduler.new.review!(word_card, :good, now: @now - 1.hour)
+
+      queue = ReviewQueue.new(now: @now, new_per_day: 1)
+
+      assert_equal 0, queue.introduced_today
+      assert_equal [ [ :l01, "read" ], [ :l01, "write" ] ], queue.new_cards.map { |c| [ lesson_key(c), c.card_type ] }
+    end
+
     test "sin nada más, adelanta las tarjetas en aprendizaje que vencen pronto" do
       card = @cards[[ :l01, "read" ]]
       Card.where.not(id: card.id).delete_all

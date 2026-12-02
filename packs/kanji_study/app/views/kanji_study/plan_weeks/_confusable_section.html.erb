@@ -6,7 +6,7 @@
     <%= render Ui::SectionTitleComponent.new("Distinguir") %>
     <span class="text-xs text-nezumi"><%= groups.size %></span>
     <%= link_to "＋ Agregar", new_confusable_group_path(week: plan_week.code),
-          class: "ml-auto text-sm text-nezumi transition-colors hover:text-shu print:hidden" %>
+          class: "ml-auto text-sm text-nezumi transition-colors hover:text-shu max-lg:hidden print:hidden" %>
   </div>
 
   <% if groups.any? %>
