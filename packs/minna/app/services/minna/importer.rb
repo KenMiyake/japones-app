@@ -85,8 +85,8 @@ module Minna
     def complete_kanji(kanji, row, lesson)
       kanji.lesson ||= lesson
       kanji.meaning_es ||= row.meaning_es
-      on = readings_text(row.on_text, /\A[\p{Katakana}ー]+\z/)
-      kun = readings_text(row.kun_text, /\A[\p{Hiragana}ー]+(\.\p{Hiragana}+)?\z/)
+      on = KanjiStudy::GuideReadings.on(row.on_text)
+      kun = KanjiStudy::GuideReadings.kun(row.kun_text)
       add_readings = kanji.readings.empty? && (on.present? || kun.present?)
       if add_readings
         kanji.on_readings_text = on
@@ -99,12 +99,6 @@ module Minna
       else
         @warnings << "#{lesson.code} #{kanji.character}: #{kanji.errors.full_messages.to_sentence}"
       end
-    end
-
-    # "カ・ケ" → "カ、ケ"; "おく(る)" → "おく.る". Lo que no es una lectura limpia se ignora.
-    def readings_text(text, valid)
-      text.to_s.split(/[・、,]/).map { |token| token.strip.sub(/\((.+?)\)\z/, '.\1') }
-          .select { |token| token.match?(valid) }.join("、")
     end
 
     # Lo que va entre paréntesis en un término ("料理 (をする)") pasa a la nota.

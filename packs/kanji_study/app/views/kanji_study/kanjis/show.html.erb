@@ -32,6 +32,19 @@
     <div class="mt-6 h-px w-16 bg-sumi/20"></div>
 
     <dl class="mt-8 grid grid-cols-[6rem_1fr] gap-x-6 gap-y-5 text-sm">
+      <% if @kanji.keyword %>
+        <dt class="text-xs uppercase tracking-[0.2em] text-nezumi">Clave</dt>
+        <dd class="text-lg font-medium"><%= @kanji.keyword %></dd>
+      <% end %>
+
+      <% if @kanji.anchor_word %>
+        <dt class="text-xs uppercase tracking-[0.2em] text-nezumi">Palabra ancla</dt>
+        <dd class="flex flex-wrap items-baseline gap-x-3">
+          <span class="font-kanji text-xl" lang="ja"><%= @kanji.anchor_word %></span>
+          <% if @kanji.anchor_reading %><span class="font-kanji text-nezumi" lang="ja"><%= @kanji.anchor_reading %></span><% end %>
+        </dd>
+      <% end %>
+
       <dt class="text-xs uppercase tracking-[0.2em] text-nezumi">On</dt>
       <dd class="flex flex-wrap gap-x-4 gap-y-1 text-lg">
         <% if @kanji.on_readings.any? %>
@@ -94,6 +107,14 @@
             </li>
           <% end %>
         </ul>
+      </section>
+    <% end %>
+
+    <% if @kanji.example_sentence %>
+      <section id="example_sentence" class="mt-10">
+        <%= render Ui::SectionTitleComponent.new("Frase de ejemplo", class: "mb-3") %>
+        <p class="font-kanji text-xl leading-relaxed" lang="ja"><%= @kanji.example_sentence %></p>
+        <% if @kanji.example_translation %><p class="mt-1 text-sm text-nezumi"><%= @kanji.example_translation %></p><% end %>
       </section>
     <% end %>
 

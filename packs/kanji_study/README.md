@@ -98,12 +98,57 @@ Registra dos secciones en la página de cada semana (`config/initializers/plan_w
 | Seeder | Fuente | Qué crea |
 |---|---|---|
 | `PlanKanjiSeeder` | `db/seeds/plan.csv` (columna `kanji`) | Los 196 kanji del plan, en su semana y orden |
-| `ConfusableGroupSeeder` | `db/seeds/confusable_groups.csv` | Los 22 grupos y los 8 kanji de referencia (人 日 目 干 会 小 大 水) |
 | `MnemonicSeeder` | `db/seeds/mnemonics.csv` | Mnemotecnias (地 場 階), solo en kanji que aún no tienen. Sola: `bin/rails kanji_study:mnemonics` (no toca tarjetas) |
 
-Todos son idempotentes y no sobrescriben lo editado. Corren con `bin/rails db:seed`,
-después de `PlanSeeder` (core). Al final, `CardSync.sync_all` crea las tarjetas de repaso
-(196 kanji × 2 + los grupos en modo tarjeta).
+Todos son idempotentes y no sobrescriben lo editado. Corre con `bin/rails db:seed`, después de
+`PlanSeeder` (core). Al final, `CardSync.sync_all` crea las tarjetas de repaso (196 kanji × 2
++ los grupos en modo tarjeta).
+
+## Completar con la guía
+
+```sh
+docker compose run --rm web bin/rails minna:import kanji_study:import
+```
+
+`kanji_study:import` ([`GuideImporter`](app/services/kanji_study/guide_importer.rb)) lee la
+guía montada en `/material-japones` (o `kanji_study:import[ruta]`). La variable
+`MINNA_GUIDE_DIR` es la misma que usa `minna:import`: una sola ruta para toda la guía.
+Conviene correrlo después de `minna:import`, para que el significado venga de la tabla §4 de
+la lección y no de la clave.
+
+- **Kanji** (`kanji/anki/kanji.txt`, [`GuideKanjiParser`](app/services/kanji_study/guide_kanji_parser.rb)):
+  clave, palabra ancla y su lectura, frase de ejemplo (frase, frase con hueco, traducción),
+  historia (mnemotecnia), significado (la clave, si falta), lecturas y lección. Solo rellena
+  lo vacío y por bloques (la palabra ancla con su lectura; la frase con su hueco y su
+  traducción): nunca pisa lo escrito en la app ni toca las notas. Los kanji de la guía que
+  no están en la app (la fase 0, como 一…十, y los de L01 fuera del plan, como 本) se crean
+  como kanji de referencia, con su ficha completa pero sin semana y, por tanto, sin tarjetas.
+- **Grupos extra del repo** (`db/seeds/confusable_groups_extra.csv`, columnas
+  `semana,par,tarjeta`): los pares que la app practica y que el §5 no tiene o tiene de otra
+  forma (日/目 en tarjeta aparte de 日/目/白, 千/干 en papel, 白/百, 少/小, 泳/水, 短/知,
+  頭/題…). Se cargan antes que el §5, con su semana y su modo, y solo si ningún grupo
+  contiene ya todos sus kanji (el mismo par, o uno que ampliaste en la app: 白/百 → 白/百/首).
+  Un grupo existente nunca cambia de modo. Si la semana del archivo no existe, se usa la de
+  sus kanji y se avisa (sin semana, el grupo no tiene tarjeta). Así una base nueva sale
+  igual que la que se sembró con el antiguo `confusable_groups.csv`, sin tocar la guía.
+- **Grupos** (`kanji/metodo.md` §5, [`ConfusableFamiliesParser`](app/services/kanji_study/confusable_families_parser.rb)):
+  crea las familias que no existen, por confirmar, en la semana más tardía de sus kanji. Una
+  familia que comparte dos o más kanji con un grupo existente ya está cubierta y no se toca.
+- **Modo tarjeta:** un grupo *por confirmar* pasa a tarjeta cuando `kanji.txt` ya trae su
+  tarjeta Distinguir (cada kanji tiene a los demás en «Parecidos»). Los grupos en papel no se
+  tocan: es una decisión tomada en la app. 貸/借, que estaba en papel, pasó a tarjeta una sola
+  vez con la migración de datos `PromoteKasuKariruGroupToCard` (`bin/rails db:migrate`).
+
+La importación no recuerda lo que hizo antes. Por eso:
+
+- si borras en la app una familia que creó la importación, la siguiente la vuelve a crear
+  (para que no vuelva, deja un grupo que comparta dos de sus kanji);
+- si vacías a propósito un campo del kanji (la clave, la frase…), la siguiente lo vuelve a
+  rellenar con lo de la guía.
+
+`db/seeds/confusable_groups.csv` y `ConfusableGroupSeeder` se retiraron (quedan en el
+historial de git): los grupos salen del §5 de la guía y, lo que la guía no trae, de
+`confusable_groups_extra.csv`. Se pueden seguir creando y editando en la app.
 
 ## Tests
 

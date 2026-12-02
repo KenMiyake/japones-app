@@ -13,9 +13,8 @@ puts "Kanji creados: #{kanji.created} (ya existían: #{kanji.skipped})"
 notes = KanjiStudy::MnemonicSeeder.call
 puts "Mnemotecnias cargadas: #{notes.written} (ya tenían o no existe el kanji: #{notes.skipped})"
 
-groups = KanjiStudy::ConfusableGroupSeeder.call
-puts "Grupos para distinguir creados: #{groups.created} (ya existían: #{groups.skipped})"
-puts "Kanji de referencia creados: #{groups.reference_kanji.join(' ')}" if groups.reference_kanji.any?
+# Los grupos para distinguir, la clave y la frase de ejemplo de cada kanji salen de la guía
+# (repo Material-Japones): bin/rails minna:import kanji_study:import
 
 # Tarjetas de repaso (pack srs) para los kanji del plan, los sabidos y los grupos en modo tarjeta.
 KanjiStudy::CardSync.sync_all

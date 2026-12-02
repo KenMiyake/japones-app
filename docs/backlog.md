@@ -43,11 +43,11 @@ Con Docker encendido (`docker compose up -d`), comprobar lo que quedó sin verif
 | # | Qué | Prioridad | Estado |
 |---|---|---|---|
 | 1 | Pantalla de repaso (R3) | Alta: requisito para dejar la bitácora | ✅ Hecho (`/review`) |
-| 2 | Completar los kanji con `kanji.txt` (clave y frase de ejemplo) | Alta | En parte: `minna:import` ya llena significado, lecturas y lección |
-| 3 | Grupos para distinguir desde la guía | Media | Por hacer |
+| 2 | Completar los kanji con `kanji.txt` (clave y frase de ejemplo) | Alta | ✅ Hecho (`kanji_study:import`) |
+| 3 | Grupos para distinguir desde la guía | Media | ✅ Hecho (`kanji_study:import`) |
 | 4 | Desplazar el plan | Media | Por hacer |
 | 5 | Vista de kanji difíciles ("sanguijuelas") | Media | ✅ Hecho (`/difficult`) |
-| 6 | Pack Minna no Nihongo (fases a–f) | Media | En curso: 6a hecha (kanji, vocabulario y checklist) |
+| 6 | Pack Minna no Nihongo (fases a–g) | Media | En curso: 6a y 6b hechas (lector de lecciones y tarjetas de la lección) |
 
 ---
 
@@ -75,40 +75,62 @@ Criterios de aceptación:
 
 ## 2. Completar los kanji con `kanji.txt`
 
-**Prioridad:** alta. Ya no hace falta un JSON: se lee `kanji/anki/kanji.txt` directamente.
+**Prioridad:** alta. **Estado:** hecho. Se lee `kanji/anki/kanji.txt` directamente.
 
-Hecho por `minna:import` (pack `minna`): significado, lecturas on/kun y lección de los
-kanji que están en la tabla §4 de alguna lección, solo donde estaban vacíos.
+```sh
+docker compose run --rm web bin/rails minna:import kanji_study:import
+```
 
-Qué falta:
+`minna:import` llena significado, lecturas on/kun y lección de los kanji que están en la
+tabla §4 de alguna lección. `kanji_study:import` (pack `kanji_study`, `GuideImporter`)
+completa después con `kanji.txt` todos los kanji que ya están en la app, también los que no
+están en ninguna tabla §4:
 
-- Campos nuevos para lo que hoy no existe: **clave** (*keyword*) y **frase de ejemplo**
-  (frase, frase con hueco y traducción), tomados de `kanji.txt`.
-- La palabra ancla y la historia (mnemotecnia) de `kanji.txt`, sin pisar lo escrito.
-- Los kanji de S1–S3 que no están en ninguna tabla §4 (la fase 0 de `kanji.txt`).
+- Campos nuevos en el kanji: **clave** (`keyword`), **palabra ancla** y su lectura
+  (`anchor_word`, `anchor_reading`) y **frase de ejemplo** (`example_sentence`,
+  `example_cloze`, `example_translation`). Se ven en la ficha, se editan en el formulario y
+  la tarjeta Escribir usa la clave y la frase con hueco (si no hay frase, la palabra con hueco).
+- La historia de la guía va a la mnemotecnia; la clave, al significado si falta.
+- Solo rellena lo vacío, por bloques (la palabra ancla con su lectura; la frase con su hueco
+  y su traducción). Nunca pisa la mnemotecnia ni las notas, y no crea kanji.
 
 Criterios de aceptación:
 
 - [x] La importación es idempotente y no pisa lo editado.
-- [ ] Importa clave y frase de ejemplo (frase, frase con hueco, traducción).
-- [ ] No pisa `mnemonic` ni `notes` si el usuario ya los escribió.
-- [ ] Tras importar, `/pending?week=S1`, `S2` y `S3` salen vacíos en significado, lecturas y lección.
+- [x] Importa clave y frase de ejemplo (frase, frase con hueco, traducción).
+- [x] No pisa `mnemonic` ni `notes` si el usuario ya los escribió.
+- [x] Tras importar, `/pending?week=S1`, `S2` y `S3` salen vacíos en significado, lecturas y
+  lección. Excepción: 休 (S2) queda sin lecturas porque `kanji.txt` y la L04 no las traen.
+
+Los 31 kanji de `kanji.txt` que no estaban en la app (los de la fase 0, como 一…十, 月,
+山, y los de L01 que no están en el plan, como 本, 生, 先, 私) se crean como kanji de
+referencia: con su ficha, sin semana y sin tarjetas.
 
 ## 3. Grupos para distinguir desde la guía
 
-**Prioridad:** media.
+**Prioridad:** media. **Estado:** hecho, en el mismo `kanji_study:import`.
 
-Qué incluye:
-
-- Importar los pares de `metodo.md` §5 (leyendo el Markdown, como `minna:import`), en vez
-  de mantener `db/seeds/confusable_groups.csv` a mano.
-- Pasar 貸/借 de *papel* a *tarjeta*, porque la L07 ya está escrita en la guía.
+- Lee los pares y familias de `kanji/metodo.md` §5 y crea los que no existen, por confirmar
+  y en la semana más tardía de sus kanji. Una familia que comparte dos o más kanji con un
+  grupo existente ya está cubierta y no se toca (en la base actual, 日/目/白, 大/犬/太,
+  待/持/特/時 o 間/聞/問/開/閉 conviven con los grupos más pequeños que ya había).
+- Un grupo *por confirmar* pasa a *tarjeta* cuando `kanji.txt` ya trae su tarjeta
+  Distinguir (cada kanji tiene a los demás en «Parecidos»). Los grupos en papel no se tocan.
+- 貸/借 pasa de papel a tarjeta una sola vez, con la migración de datos
+  `PromoteKasuKariruGroupToCard` (`bin/rails db:migrate`); `CardSync` le crea su tarjeta
+  Distinguir.
+- `db/seeds/confusable_groups.csv` y `ConfusableGroupSeeder` se retiraron. Lo que el §5 no
+  trae (白/百, 少/小, 泳/水, 短/知, 頭/題…, 日/目 en tarjeta, 千/干 en papel) vive en
+  `db/seeds/confusable_groups_extra.csv`, que la importación carga antes que la guía con las
+  mismas reglas: una base nueva sale igual que la actual.
+- La importación no recuerda lo que hizo: una familia borrada en la app se vuelve a crear
+  y un campo vaciado a propósito se vuelve a rellenar (si molesta, lo decide Ken).
 
 Criterios de aceptación:
 
-- [ ] Los grupos se crean o actualizan desde la guía, sin duplicar los que ya existen.
-- [ ] `db/seeds/confusable_groups.csv` deja de ser la fuente de los grupos.
-- [ ] 貸/借 está en modo *tarjeta* y tiene su tarjeta Distinguir.
+- [x] Los grupos se crean o actualizan desde la guía, sin duplicar los que ya existen.
+- [x] `db/seeds/confusable_groups.csv` deja de ser la fuente de los grupos.
+- [x] 貸/借 está en modo *tarjeta* y tiene su tarjeta Distinguir.
 
 ## 4. Desplazar el plan
 
@@ -218,6 +240,16 @@ lección (la lección ya tiene su propio «Deshacer», que solo toca sus tarjeta
 ### 6f. Ejercicios con audio
 
 - [ ] Una sección de audio (escuchar y repetir, dictado), con los archivos en Active Storage.
+
+### 6g. Escribir las lecciones en la app
+
+Cuando se acaben las lecciones escritas en la guía (Material-Japones), las siguientes se
+escribirán en la app.
+
+- [ ] Crear una lección y sus secciones (kanji, vocabulario, checklist…) desde la interfaz.
+- [ ] Editar, reordenar y quitar secciones y sus entradas.
+- [ ] Pensado para el escritorio, donde se escribe cómodo
+      ([ADR 0008](decisions/0008-web-primero-extensible-a-movil.md)); en el móvil basta con leer.
 
 ---
 

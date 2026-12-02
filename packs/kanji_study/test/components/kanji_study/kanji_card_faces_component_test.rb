@@ -34,6 +34,23 @@ module KanjiStudy
       assert_selector "a[href^='https://www.kanshudo.com/kanji/']"
     end
 
+    test "Escribir con frase de la guía: clave, frase con hueco y lectura; la palabra ancla en el reverso" do
+      @kanji.update!(keyword: "comer (clave)", anchor_word: "食堂", anchor_reading: "しょくどう",
+                     example_sentence: "食堂で食べます。", example_cloze: "＿堂で食べます。")
+
+      render_inline KanjiCardFacesComponent.new(card: card("write"), side: :front)
+      assert_text "comer (clave)"
+      assert_text "＿堂で食べます。"
+      assert_text "しょくどう"
+      assert_no_text "＿事" # la frase de la guía reemplaza a la palabra con hueco
+
+      render_inline KanjiCardFacesComponent.new(card: card("write"), side: :back)
+      assert_text "食堂 （しょくどう）"
+
+      render_inline KanjiCardFacesComponent.new(card: card("read"), side: :back)
+      assert_text "食堂で食べます。"
+    end
+
     test "nombres para listas" do
       assert_equal "Escribir", KanjiCardFacesComponent.type_label(card("write"))
       assert_equal "食", KanjiCardFacesComponent.short_label(card("read"))

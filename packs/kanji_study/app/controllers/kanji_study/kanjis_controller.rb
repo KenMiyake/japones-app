@@ -74,7 +74,9 @@ module KanjiStudy
 
     def kanji_params
       params.expect(kanji: [
-        :character, :plan_week_id, :position, :lesson_id, :meaning_es, :mnemonic, :notes, component_tokens: [],
+        :character, :plan_week_id, :position, :lesson_id, :meaning_es, :mnemonic, :notes,
+        :keyword, :anchor_word, :anchor_reading, :example_sentence, :example_cloze, :example_translation,
+        component_tokens: [],
         readings_attributes: [ [ :id, :kind, :kana, :okurigana, :taught, :_destroy ] ]
       ])
     end

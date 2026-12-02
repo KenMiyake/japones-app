@@ -88,6 +88,37 @@
     </template>
   </fieldset>
 
+  <%# Lo que trae la guía (kanji.txt): clave, palabra ancla y frase de ejemplo %>
+  <fieldset class="mt-10 grid gap-5">
+    <legend class="mb-1 font-kanji text-lg font-bold tracking-wide">Clave y ejemplo</legend>
+    <div class="grid gap-5 sm:grid-cols-3">
+      <div>
+        <%= f.label :keyword, class: ui_label_class %>
+        <%= f.text_field :keyword, placeholder: "descansar", class: ui_input_class %>
+      </div>
+      <div>
+        <%= f.label :anchor_word, class: ui_label_class %>
+        <%= f.text_field :anchor_word, placeholder: "休み", lang: "ja", class: ui_input_class("font-kanji") %>
+      </div>
+      <div>
+        <%= f.label :anchor_reading, class: ui_label_class %>
+        <%= f.text_field :anchor_reading, placeholder: "やすみ", lang: "ja", class: ui_input_class("font-kanji") %>
+      </div>
+    </div>
+    <div>
+      <%= f.label :example_sentence, class: ui_label_class %>
+      <%= f.text_field :example_sentence, placeholder: "日曜日はうちで休みます。", lang: "ja", class: ui_input_class("font-kanji") %>
+    </div>
+    <div>
+      <%= f.label :example_cloze, class: ui_label_class %>
+      <%= f.text_field :example_cloze, placeholder: "日曜日はうちで＿みます。", lang: "ja", class: ui_input_class("font-kanji") %>
+    </div>
+    <div>
+      <%= f.label :example_translation, class: ui_label_class %>
+      <%= f.text_field :example_translation, placeholder: "El domingo descanso en casa.", class: ui_input_class %>
+    </div>
+  </fieldset>
+
   <div class="mt-10 grid gap-5">
     <div>
       <%= f.label :mnemonic, class: ui_label_class %>

@@ -45,6 +45,22 @@ module KanjiStudy
       assert_select "dd", /た·べる/
     end
 
+    test "la ficha muestra la clave, la palabra ancla y la frase de ejemplo; se editan en el formulario" do
+      kanji = kanjis(:taberu)
+      patch kanji_path(kanji), params: { kanji: {
+        keyword: "comer", anchor_word: "食事", anchor_reading: "しょくじ",
+        example_sentence: "食堂で食べます。", example_cloze: "＿堂で食べます。", example_translation: "Como en el comedor."
+      } }
+      assert_redirected_to kanji_path(kanji)
+
+      get kanji_path(kanji)
+      assert_select "dd", /食事\s+しょくじ/
+      assert_select "#example_sentence", /食堂で食べます。\s+Como en el comedor\./
+
+      get edit_kanji_path(kanji)
+      assert_select "input[name='kanji[example_cloze]'][value='＿堂で食べます。']"
+    end
+
     test "el formulario nuevo trae una fila on y una kun, y la semana pedida" do
       get new_kanji_path(week: "S5")
 
