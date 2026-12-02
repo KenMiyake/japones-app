@@ -4,10 +4,13 @@ require "test_helper"
 
 module KanjiStudy
   class GuideImporterTest < ActiveSupport::TestCase
-    GUIDE = Rails.root.join("packs/kanji_study/test/fixtures/files/guide")
+    FILES = Rails.root.join("packs/kanji_study/test/fixtures/files")
+    GUIDE = FILES.join("guide")
+    NO_EXTRAS = FILES.join("confusable_groups_extra_empty.csv")
+    EXTRAS = FILES.join("confusable_groups_extra.csv")
 
-    def import
-      GuideImporter.call(source_dir: GUIDE)
+    def import(extra_groups_csv: NO_EXTRAS)
+      GuideImporter.call(source_dir: GUIDE, extra_groups_csv:)
     end
 
     def group(label)
@@ -63,10 +66,18 @@ module KanjiStudy
       assert_equal "Una historia de la guía", kanjis(:taberu).reload.mnemonic
     end
 
-    test "no crea kanji: avisa de los que no están en la app" do
-      assert_no_difference -> { Kanji.where(character: "本").count } do
-        assert_equal [ "本" ], import.kanji_not_in_app
-      end
+    test "crea como kanji de referencia, con su ficha y sin tarjetas, los que no están en la app" do
+      result = import
+      hon = Kanji.find_by!(character: "本")
+
+      assert_equal [ "本" ], result.kanji_created
+      assert_nil hon.plan_week
+      assert_empty hon.srs_cards
+      assert_equal "origen, libro", hon.keyword
+      assert_equal [ "日本", "にほん" ], [ hon.anchor_word, hon.anchor_reading ]
+      assert_equal "ホン", hon.on_readings_text
+      assert_equal lessons(:l01), hon.lesson
+      assert_empty import.kanji_created, "la segunda vez ya existe"
     end
 
     test "crea las familias nuevas sin duplicar las que ya existen" do
@@ -119,7 +130,7 @@ module KanjiStudy
         FileUtils.cp_r(GUIDE.join("kanji"), dir)
         File.open(File.join(dir, "kanji/anki/kanji.txt"), "a") { |file| file.write("人々\tgente\n") }
 
-        warnings = GuideImporter.call(source_dir: dir).warnings
+        warnings = GuideImporter.call(source_dir: dir, extra_groups_csv: NO_EXTRAS).warnings
 
         assert_equal 1, warnings.size
         assert_match "«人々» no es un solo kanji", warnings.first
@@ -127,15 +138,68 @@ module KanjiStudy
     end
 
     test "es idempotente" do
-      import
+      import(extra_groups_csv: EXTRAS)
       snapshot = Kanji.order(:id).map(&:attributes)
+      groups = ConfusableGroup.order(:id).map(&:attributes)
 
-      again = import
+      again = import(extra_groups_csv: EXTRAS)
 
       assert_equal 0, again.kanji_completed
+      assert_empty again.kanji_created
       assert_empty again.groups_created
       assert_empty again.groups_to_card
       assert_equal snapshot, Kanji.order(:id).map(&:attributes)
+      assert_equal groups, ConfusableGroup.order(:id).map(&:attributes)
+    end
+
+    test "los grupos extra del repo se crean con su semana y su modo, antes que las familias de la guía" do
+      result = import(extra_groups_csv: EXTRAS)
+
+      assert_equal %w[間/聞 飯/魚], result.groups_created.first(2)
+      assert group("間/聞").practice_card?
+      assert_equal plan_weeks(:s5), group("間/聞").plan_week
+      assert Srs::Card.exists?(reviewable: group("間/聞"), card_type: "distinguish")
+      assert_includes result.groups_covered, "間/人/聞"
+    end
+
+    test "un grupo extra que ya existe no se duplica ni cambia de modo" do
+      result = import(extra_groups_csv: EXTRAS)
+
+      assert confusable_groups(:hito_taberu).reload.practice_card?, "el CSV dice papel, pero manda la app"
+      assert_equal 1, ConfusableGroup.includes(:kanjis).count { |g| g.kanjis.map(&:character).sort == %w[人 食].sort }
+      assert_not_includes result.groups_created, "人/食"
+    end
+
+    test "un grupo extra no se crea si otro grupo ya contiene todos sus kanji (ampliado en la app)" do
+      wider = ConfusableGroup.create!(characters: "間/聞/食", plan_week: plan_weeks(:s5), practice_mode: :paper)
+
+      2.times { import(extra_groups_csv: EXTRAS) }
+
+      assert_nil group("間/聞")
+      assert wider.reload.practice_paper?
+    end
+
+    test "un par extra se carga antes que la familia del §5 que lo contiene, que queda cubierta" do
+      result = import(extra_groups_csv: EXTRAS)
+
+      assert group("間/聞"), "como 日/目 frente a 日/目/白 en una base nueva"
+      assert_includes result.groups_covered, "間/人/聞"
+      assert_nil group("間/人/聞")
+    end
+
+    test "si la semana de un grupo extra no existe, avisa y usa la de sus kanji" do
+      result = import(extra_groups_csv: EXTRAS)
+
+      assert_includes result.warnings, "飯/魚: la semana S9 no existe; queda sin semana y, por tanto, sin tarjeta"
+      assert group("飯/魚").practice_pending?
+    end
+
+    test "el archivo de grupos extra del repo es válido" do
+      rows = CSV.read(GuideImporter::EXTRA_GROUPS_CSV, headers: true, encoding: "UTF-8")
+
+      assert rows.all? { |row| row["semana"].match?(/\AS\d\z/) }
+      assert rows.all? { |row| row["par"].scan(/\p{Han}/).uniq.size >= 2 }
+      assert rows.all? { |row| GuideImporter::PRACTICE_MODES.key?(row["tarjeta"]) }
     end
 
     test "falla si falta un archivo de la guía" do

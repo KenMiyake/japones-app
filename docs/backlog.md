@@ -47,7 +47,7 @@ Con Docker encendido (`docker compose up -d`), comprobar lo que quedó sin verif
 | 3 | Grupos para distinguir desde la guía | Media | ✅ Hecho (`kanji_study:import`) |
 | 4 | Desplazar el plan | Media | Por hacer |
 | 5 | Vista de "sanguijuelas" | Media | Por hacer |
-| 6 | Pack Minna no Nihongo (fases a–f) | Media | En curso: 6a hecha (kanji, vocabulario y checklist) |
+| 6 | Pack Minna no Nihongo (fases a–g) | Media | En curso: 6a hecha (kanji, vocabulario y checklist) |
 
 ---
 
@@ -102,9 +102,9 @@ Criterios de aceptación:
 - [x] Tras importar, `/pending?week=S1`, `S2` y `S3` salen vacíos en significado, lecturas y
   lección. Excepción: 休 (S2) queda sin lecturas porque `kanji.txt` y la L04 no las traen.
 
-Pendiente: los 31 kanji de `kanji.txt` que no están en la app (los de la fase 0, como
-一…十, 月, 山, y los de L01 que no están en el plan, como 本, 生, 先, 私) no se crean. Se
-listan al importar.
+Los 31 kanji de `kanji.txt` que no estaban en la app (los de la fase 0, como 一…十, 月,
+山, y los de L01 que no están en el plan, como 本, 生, 先, 私) se crean como kanji de
+referencia: con su ficha, sin semana y sin tarjetas.
 
 ## 3. Grupos para distinguir desde la guía
 
@@ -119,9 +119,10 @@ listan al importar.
 - 貸/借 pasa de papel a tarjeta una sola vez, con la migración de datos
   `PromoteKasuKariruGroupToCard` (`bin/rails db:migrate`); `CardSync` le crea su tarjeta
   Distinguir.
-- `db/seeds/confusable_groups.csv` y `ConfusableGroupSeeder` se retiraron: los grupos
-  existentes se quedan como están y los nuevos vienen de la guía. Una base nueva ya no
-  tiene los grupos del CSV que no están en el §5 (白/百, 少/小, 泳/水, 短/知, 頭/題…).
+- `db/seeds/confusable_groups.csv` y `ConfusableGroupSeeder` se retiraron. Lo que el §5 no
+  trae (白/百, 少/小, 泳/水, 短/知, 頭/題…, 日/目 en tarjeta, 千/干 en papel) vive en
+  `db/seeds/confusable_groups_extra.csv`, que la importación carga antes que la guía con las
+  mismas reglas: una base nueva sale igual que la actual.
 - La importación no recuerda lo que hizo: una familia borrada en la app se vuelve a crear
   y un campo vaciado a propósito se vuelve a rellenar (si molesta, lo decide Ken).
 
@@ -219,6 +220,16 @@ Estudiar la lección hace avanzar el repaso real, casi sin darse cuenta.
 ### 6f. Ejercicios con audio
 
 - [ ] Una sección de audio (escuchar y repetir, dictado), con los archivos en Active Storage.
+
+### 6g. Escribir las lecciones en la app
+
+Cuando se acaben las lecciones escritas en la guía (Material-Japones), las siguientes se
+escribirán en la app.
+
+- [ ] Crear una lección y sus secciones (kanji, vocabulario, checklist…) desde la interfaz.
+- [ ] Editar, reordenar y quitar secciones y sus entradas.
+- [ ] Pensado para el escritorio, donde se escribe cómodo
+      ([ADR 0008](decisions/0008-web-primero-extensible-a-movil.md)); en el móvil basta con leer.
 
 ---
 

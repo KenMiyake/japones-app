@@ -61,6 +61,9 @@ lectura) y `example_sentence`, `example_cloze`, `example_translation` (frase de 
 hueco y traducida), que vienen de `kanji/anki/kanji.txt` de la guía (`kanji_study:import`).
 Son columnas del kanji y no tablas aparte porque hay una sola de cada por kanji. La palabra
 ancla es texto y no un enlace a `Word`: se edita junto a la frase y no obliga a crear la
-palabra. Los grupos para distinguir salen de `metodo.md` §5 en vez de un CSV propio: una
-base nueva ya no tiene los grupos del CSV que no están en el §5 (白/百, 少/小, 泳/水, 短/知,
-頭/題…); la base actual no se ve afectada, porque la importación no borra grupos.
+palabra. Los grupos para distinguir salen de `metodo.md` §5 y, lo que el §5 no trae
+(白/百, 少/小, 泳/水, 短/知, 頭/題…, y 日/目 en tarjeta o 千/干 en papel), de
+`db/seeds/confusable_groups_extra.csv`, que la importación carga antes que la guía: una base
+nueva sale igual que la actual, y la actual no se ve afectada porque no se duplican ni se
+cambian grupos existentes. Los kanji de la guía que no están en la app se crean como kanji
+de referencia (sin semana ni tarjetas).

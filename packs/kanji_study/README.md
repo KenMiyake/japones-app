@@ -118,8 +118,17 @@ la lección y no de la clave.
   clave, palabra ancla y su lectura, frase de ejemplo (frase, frase con hueco, traducción),
   historia (mnemotecnia), significado (la clave, si falta), lecturas y lección. Solo rellena
   lo vacío y por bloques (la palabra ancla con su lectura; la frase con su hueco y su
-  traducción): nunca pisa lo escrito en la app ni toca las notas. No crea kanji: los que no
-  están en la app se listan.
+  traducción): nunca pisa lo escrito en la app ni toca las notas. Los kanji de la guía que
+  no están en la app (la fase 0, como 一…十, y los de L01 fuera del plan, como 本) se crean
+  como kanji de referencia, con su ficha completa pero sin semana y, por tanto, sin tarjetas.
+- **Grupos extra del repo** (`db/seeds/confusable_groups_extra.csv`, columnas
+  `semana,par,tarjeta`): los pares que la app practica y que el §5 no tiene o tiene de otra
+  forma (日/目 en tarjeta aparte de 日/目/白, 千/干 en papel, 白/百, 少/小, 泳/水, 短/知,
+  頭/題…). Se cargan antes que el §5, con su semana y su modo, y solo si ningún grupo
+  contiene ya todos sus kanji (el mismo par, o uno que ampliaste en la app: 白/百 → 白/百/首).
+  Un grupo existente nunca cambia de modo. Si la semana del archivo no existe, se usa la de
+  sus kanji y se avisa (sin semana, el grupo no tiene tarjeta). Así una base nueva sale
+  igual que la que se sembró con el antiguo `confusable_groups.csv`, sin tocar la guía.
 - **Grupos** (`kanji/metodo.md` §5, [`ConfusableFamiliesParser`](app/services/kanji_study/confusable_families_parser.rb)):
   crea las familias que no existen, por confirmar, en la semana más tardía de sus kanji. Una
   familia que comparte dos o más kanji con un grupo existente ya está cubierta y no se toca.
@@ -135,10 +144,9 @@ La importación no recuerda lo que hizo antes. Por eso:
 - si vacías a propósito un campo del kanji (la clave, la frase…), la siguiente lo vuelve a
   rellenar con lo de la guía.
 
-Los grupos ya no salen de un CSV propio (`db/seeds/confusable_groups.csv` se retiró; queda en
-el historial de git). Se pueden seguir creando y editando en la app. Una base nueva ya no
-tiene los grupos del CSV que no están en `metodo.md` §5 (白/百, 少/小, 泳/水, 短/知, 頭/題…);
-la base actual los conserva.
+`db/seeds/confusable_groups.csv` y `ConfusableGroupSeeder` se retiraron (quedan en el
+historial de git): los grupos salen del §5 de la guía y, lo que la guía no trae, de
+`confusable_groups_extra.csv`. Se pueden seguir creando y editando en la app.
 
 ## Tests
 
