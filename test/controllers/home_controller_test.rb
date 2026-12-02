@@ -24,6 +24,16 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "ol li:nth-child(3)[aria-current=date] .hanko", "今日"
   end
 
+  test "una semana larga muestra todos sus días, en filas de siete" do
+    travel_to Date.new(2026, 12, 1) do # S1 dura del 16-11 al 06-12: la siguiente es S4
+      get root_path
+    end
+
+    assert_select "p", /día 16 de 21 · L/
+    assert_select "ol.grid-cols-7 li", 21
+    assert_select "ol li:nth-child(16)[aria-current=date] .hanko", "今日"
+  end
+
   test "antes del plan indica cuándo empieza" do
     travel_to Date.new(2026, 11, 1) do
       get root_path

@@ -50,19 +50,20 @@
 
     <% if @current_week %>
       <% today_index = (Date.current - @current_week.starts_on).to_i %>
+      <% week_length = @current_week.length_in_days %>
       <div class="flex items-end justify-between gap-6 border-t-2 border-sumi pt-5">
         <div>
           <p class="font-kanji text-3xl font-bold leading-none">
             <span class="sr-only">Semana </span><%= @current_week.code %>
           </p>
-          <p class="mt-2 text-sm text-sumi">día <%= today_index + 1 %> de 7 · <%= @current_week.lessons_label %></p>
+          <p class="mt-2 text-sm text-sumi">día <%= today_index + 1 %> de <%= week_length %> · <%= @current_week.lessons_label %></p>
         </div>
         <%= link_to "Continuar con #{@current_week.code}", plan_week_path(@current_week), class: ui_button_class(:primary, "shrink-0") %>
       </div>
 
-      <%# Los siete días de la semana; hoy lleva el sello (判子) bermellón. %>
+      <%# Los días de la semana (siete, o más si se alarga: filas de siete); hoy lleva el sello (判子) bermellón. %>
       <ol class="mt-6 grid grid-cols-7 gap-2" aria-label="Días de la semana">
-        <% 7.times do |offset| %>
+        <% week_length.times do |offset| %>
           <% day = @current_week.starts_on + offset %>
           <% kanji = %w[日 月 火 水 木 金 土][day.wday] %>
           <li class="relative grid aspect-square place-items-center border border-sumi/25

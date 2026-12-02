@@ -91,6 +91,9 @@ module GeneratedUrlHelpersModule
   def pending_kanjis_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def plan_shift_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def plan_week_known_marks_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }

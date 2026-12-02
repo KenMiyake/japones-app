@@ -28,18 +28,45 @@ class PlanWeekTest < ActiveSupport::TestCase
     assert week.errors.added?(:last_lesson, :greater_than_or_equal_to, count: 19)
   end
 
-  test "la semana dura de lunes a domingo" do
-    week = plan_weeks(:s1)
+  test "una semana dura hasta la víspera de la siguiente" do
+    week = plan_weeks(:s1) # la siguiente en los fixtures es S4, el 07-12
 
-    assert_equal Date.new(2026, 11, 22), week.ends_on
+    assert_equal Date.new(2026, 12, 6), week.ends_on
     assert week.current?(Date.new(2026, 11, 16))
-    assert week.current?(Date.new(2026, 11, 22))
-    assert_not week.current?(Date.new(2026, 11, 23))
+    assert week.current?(Date.new(2026, 12, 6))
+    assert_not week.current?(Date.new(2026, 12, 7))
+  end
+
+  test "la última semana dura siete días" do
+    week = plan_weeks(:s5)
+
+    assert_equal Date.new(2026, 12, 20), week.ends_on
+  end
+
+  test "ordered_with_ends calcula el fin sin consultar por semana" do
+    weeks = PlanWeek.ordered_with_ends
+
+    assert_queries_count(0) { weeks.each(&:ends_on) }
+    assert_equal [ 21, 7, 7 ], weeks.map(&:length_in_days)
   end
 
   test "current encuentra la semana que contiene la fecha" do
     assert_equal plan_weeks(:s4), PlanWeek.current(Date.new(2026, 12, 10))
-    assert_nil PlanWeek.current(Date.new(2026, 11, 1))
+    assert_equal plan_weeks(:s1), PlanWeek.current(Date.new(2026, 12, 1))
+    assert_equal plan_weeks(:s5), PlanWeek.current(Date.new(2026, 12, 20))
+    assert_nil PlanWeek.current(Date.new(2026, 11, 15))
+    assert_nil PlanWeek.current(Date.new(2026, 12, 21))
+  end
+
+  test "una semana no puede empezar antes o a la vez que la anterior, ni después de la siguiente" do
+    s4 = plan_weeks(:s4)
+
+    s4.starts_on = plan_weeks(:s1).starts_on
+    assert_not s4.valid?
+    s4.starts_on = plan_weeks(:s5).starts_on
+    assert_not s4.valid?
+    s4.starts_on = Date.new(2026, 12, 13)
+    assert s4.valid?
   end
 
   test "lessons_label muestra el rango o una sola lección" do
