@@ -1,0 +1,51 @@
+<% content_for :title, "Difíciles · Japonés" %>
+<% content_for :breadcrumbs, breadcrumbs([ "Difíciles" ]) %>
+
+<%= render Ui::PageHeaderComponent.new(kanji: "苦手", reading: "にがて", title: "Difíciles",
+           subtitle: "Los kanji que se te resisten: olvidados dos veces o más, o fallados en los últimos 7 días. " \
+                     "Suele ayudar reescribir la mnemotecnia.") %>
+
+<% if @rows.empty? %>
+  <%= render Ui::EmptyStateComponent.new(class: "text-center") do %>
+    Ningún kanji se te resiste ahora mismo. Los que falles a menudo aparecerán aquí.
+  <% end %>
+<% else %>
+  <ul id="difficult_kanjis" class="divide-y divide-sumi/10 border-y border-sumi/10">
+    <% @rows.each do |row| %>
+      <% kanji = row.kanji %>
+      <li id="<%= dom_id(kanji, :difficult) %>" class="flex gap-4 py-5 sm:gap-6">
+        <%= link_to kanji.character, kanji_path(kanji), title: "Ver la ficha de #{kanji.character}",
+              class: "grid size-16 shrink-0 place-items-center rounded-md border border-sumi/15 bg-white/70 font-kanji text-4xl transition-colors hover:border-shu/40" %>
+
+        <div class="min-w-0 flex-1">
+          <p class="flex flex-wrap items-baseline gap-x-3">
+            <span class="font-medium <%= "text-sumi/30" unless kanji.meaning_es %>"><%= kanji.meaning_es || "Sin significado" %></span>
+            <% if kanji.plan_week %><span class="text-sm text-nezumi"><%= kanji.plan_week.code %></span><% end %>
+          </p>
+
+          <ul class="mt-1 space-y-0.5 text-sm text-nezumi">
+            <% row.cards.each do |card| %>
+              <li id="<%= dom_id(card, :difficult) %>">
+                <span class="font-medium text-sumi"><%= card_type_label(card) %></span>
+                <% if card.lapses.positive? %>· olvidada <%= pluralize(card.lapses, "vez", plural: "veces") %><% end %>
+                <% if (agains = row.recent_agains(card)).positive? %>
+                  · <span class="text-kincha"><%= pluralize(agains, "fallo", plural: "fallos") %> en los últimos 7 días</span>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+
+          <% if kanji.mnemonic %>
+            <p class="mnemonic mt-3 whitespace-pre-line border-l-2 border-shu/40 pl-3 leading-relaxed"><%= kanji.mnemonic %></p>
+          <% else %>
+            <p class="mnemonic mt-3 text-sm text-sumi/30">Todavía no hay mnemotecnia.</p>
+          <% end %>
+
+          <%= link_to kanji.mnemonic ? "Reescribir la mnemotecnia" : "Escribir una mnemotecnia",
+                edit_kanji_path(kanji, anchor: "kanji_mnemonic"),
+                class: "-ml-2 mt-1 inline-flex min-h-11 items-center px-2 text-sm text-shu transition-colors hover:text-sumi" %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

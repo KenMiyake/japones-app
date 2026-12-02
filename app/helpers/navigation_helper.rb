@@ -31,7 +31,8 @@ module NavigationHelper
       NavItem.new("部品", "Piezas", components_path, :components),
       NavItem.new("区別", "Distinguir", confusable_groups_path, :distinguish),
       NavItem.new("既知", "Sabidos", known_kanjis_path, :known),
-      NavItem.new("未完", "Pendientes", pending_kanjis_path, :pending, true)
+      NavItem.new("未完", "Pendientes", pending_kanjis_path, :pending, true),
+      NavItem.new("苦手", "Difíciles", difficult_kanjis_path, :difficult)
     ]
   end
 

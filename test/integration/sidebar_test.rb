@@ -26,12 +26,13 @@ class SidebarTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "el menú Kanji agrupa sus secciones, con Pendientes solo en el escritorio" do
+  test "el menú Kanji agrupa sus secciones (con Difíciles), con Pendientes solo en el escritorio" do
     get plan_weeks_path
 
     assert_select "#nav-group-kanji_menu" do
-      assert_select "a", 6
-      [ kanjis_path, words_path, components_path, confusable_groups_path, known_kanjis_path ].each do |path|
+      assert_select "a", 7
+      [ kanjis_path, words_path, components_path, confusable_groups_path, known_kanjis_path,
+        difficult_kanjis_path ].each do |path|
         assert_select "li:not([class~='max-lg:hidden']) > a[href=?]", path
       end
       assert_select "li[class~='max-lg:hidden'] > a[href=?]", pending_kanjis_path
