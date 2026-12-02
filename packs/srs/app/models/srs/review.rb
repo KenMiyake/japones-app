@@ -18,5 +18,7 @@ module Srs
 
     scope :since, ->(time) { where(reviewed_at: time..) }
     scope :lapses, -> { rated_again }
+    # Los "again" de la ventana de leeches (Card::LEECH_WINDOW) hasta `now`.
+    scope :recent_agains, ->(now = Time.current) { rated_again.where(reviewed_at: (now - Card::LEECH_WINDOW)..now) }
   end
 end

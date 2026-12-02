@@ -16,6 +16,11 @@ module Minna
     scope :ordered, -> { order(:position, :id) }
     scope :of_lesson, ->(lesson) { where(lesson:) }
 
+    # Lecciones que tienen alguna sección, en orden (una sola consulta, con subconsulta).
+    def self.lessons_with_content
+      ::Lesson.where(id: select(:lesson_id)).ordered.select(:id, :number, :title)
+    end
+
     # Vuelve a pedir la sección de una lección, o la crea con su contenido vacío.
     def self.ensure!(lesson:, key:, title:, position:, type:)
       find_by(lesson:, key:) ||

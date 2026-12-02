@@ -14,7 +14,7 @@ module Minna
       assert_response :success
       assert_select "a[href=?]", lesson_path(lessons(:l08)), /Prueba de importación/
       assert_select "a[href=?]", lesson_path(lessons(:l01)), count: 0
-      assert_select "aside#sidebar nav a[aria-current=page]", /Lecciones/
+      assert_select "aside#sidebar nav a[aria-current=page][href=?]", lessons_path, /Todas las lecciones/
     end
 
     test "la lección muestra sus secciones" do

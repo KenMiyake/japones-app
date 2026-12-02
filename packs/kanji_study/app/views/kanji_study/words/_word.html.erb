@@ -10,5 +10,5 @@
     <% if word.lesson %><span class="ml-2 text-xs text-nezumi"><%= word.lesson.code %></span><% end %>
   </span>
   <%= link_to "Editar", edit_word_path(word), data: { turbo_frame: "_top" },
-        class: "row-start-1 col-start-3 text-xs text-nezumi opacity-60 transition hover:text-sumi group-hover/row:opacity-100 sm:col-start-4" %>
+        class: "row-start-1 col-start-3 text-xs text-nezumi opacity-60 transition hover:text-sumi group-hover/row:opacity-100 sm:col-start-4 max-lg:hidden" %>
 </li>

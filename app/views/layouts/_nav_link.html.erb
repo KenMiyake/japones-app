@@ -1,0 +1,24 @@
+<%# Una sección del sidebar (NavItem). path: nil = todavía no implementada ("pronto"). %>
+<% active = nav_item_active?(item) %>
+<%= content_tag(item.path ? :a : :span,
+      href: item.path,
+      title: item.label,
+      data: { tour: item.key },
+      "aria-current": (active ? "page" : nil),
+      "aria-disabled": (item.path ? nil : "true"),
+      class: ["group/item relative flex items-center gap-3 rounded-md py-2 pl-1.5 pr-2 transition-colors duration-200",
+              "before:absolute before:left-0 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-shu",
+              "before:origin-center before:scale-y-0 before:transition-transform before:duration-300 motion-reduce:before:transition-none",
+              active ? "bg-sumi/[0.06] text-sumi before:scale-y-100" : "",
+              item.path && !active ? "text-sumi/75 hover:bg-sumi/[0.04] hover:text-sumi" : "",
+              item.path ? "" : "cursor-default text-sumi/35"]) do %>
+  <span class="grid size-9 shrink-0 place-items-center font-kanji text-[15px] tracking-tight
+               <%= active ? "text-shu" : "" %>"><%= item.kanji %></span>
+  <span class="flex min-w-0 flex-1 items-center justify-between gap-2 whitespace-nowrap text-sm transition-opacity duration-200 motion-reduce:transition-none
+               lg:group-data-collapsed/sidebar:opacity-0">
+    <span class="truncate"><%= item.label %></span>
+    <% unless item.path %>
+      <span class="text-[10px] uppercase tracking-widest text-sumi/30">pronto</span>
+    <% end %>
+  </span>
+<% end %>
