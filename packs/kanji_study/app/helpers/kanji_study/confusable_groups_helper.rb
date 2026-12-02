@@ -16,6 +16,17 @@ module KanjiStudy
       ConfusableGroup.practice_modes.keys.map { |mode| [ practice_mode_label(mode), mode ] }
     end
 
+    # Filtro del listado de Distinguir (?practice=pending). Viaja también en los botones del
+    # control segmentado, para que el resumen siga marcado tras cambiar un modo.
+    def practice_filter
+      params[:practice].presence_in(ConfusableGroup.practice_modes.keys)
+    end
+
+    # Primero lo que falta decidir.
+    def practice_modes_pending_first
+      ConfusableGroup.practice_modes.keys.sort_by { |mode| mode == "pending" ? 0 : 1 }
+    end
+
     # { "card" => 6, "paper" => 2, "pending" => 14 }
     def practice_mode_counts
       ConfusableGroup.group(:practice_mode).count

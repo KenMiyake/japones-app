@@ -1,10 +1,15 @@
-<%# Resumen por modo de práctica. %>
+<%# Resumen por modo de práctica; cada cifra filtra el listado (primero, lo que falta confirmar). %>
 <% counts = practice_mode_counts %>
-<p id="confusable_summary" class="mb-10 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-nezumi">
-  <span><span class="font-kanji text-2xl font-bold text-sumi"><%= counts.values.sum %></span> grupos</span>
-  <% KanjiStudy::ConfusableGroup.practice_modes.each_key do |mode| %>
-    <span class="flex items-center gap-1.5">
-      <span class="font-medium text-sumi"><%= counts.fetch(mode, 0) %></span> <%= practice_mode_label(mode) %>
-    </span>
+<% current = practice_filter %>
+<nav id="confusable_summary" aria-label="Filtrar por modo de práctica"
+     class="mb-10 flex flex-wrap items-center gap-x-1 gap-y-2 text-sm text-nezumi">
+  <% items = [ [ nil, counts.values.sum, "grupos" ] ] + practice_modes_pending_first.map { |mode| [ mode, counts.fetch(mode, 0), practice_mode_label(mode) ] } %>
+  <% items.each do |mode, count, label| %>
+    <% active = current == mode %>
+    <%= link_to confusable_groups_path(practice: mode), "aria-current": (active ? "page" : nil),
+          class: [ "flex items-baseline gap-1.5 rounded-md px-2.5 py-1 transition-colors",
+                   active ? "bg-sumi/10 text-sumi" : "hover:bg-sumi/[0.06] hover:text-sumi" ] do %>
+      <span class="<%= mode ? "font-medium" : "font-kanji text-2xl font-bold" %> text-sumi"><%= count %></span> <%= label %>
+    <% end %>
   <% end %>
-</p>
+</nav>

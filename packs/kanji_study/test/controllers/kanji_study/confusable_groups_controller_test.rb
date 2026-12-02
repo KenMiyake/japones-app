@@ -17,6 +17,34 @@ module KanjiStudy
       assert_select "aside#sidebar nav a[aria-current=page]", /Distinguir/
     end
 
+    test "el resumen filtra por modo de práctica, primero los por confirmar" do
+      get confusable_groups_path(practice: "pending")
+
+      assert_select "article##{dom_id(confusable_groups(:aida_hito))}"
+      assert_select "article##{dom_id(confusable_groups(:hito_taberu))}", count: 0
+      assert_select "#confusable_summary a[aria-current=page][href=?]", confusable_groups_path(practice: "pending"), /1\s+por confirmar/
+      assert_select "#confusable_summary a:nth-of-type(2)", /por confirmar/
+      # El filtro viaja en los botones del modo, para que el resumen siga marcado tras cambiarlo.
+      assert_select "article form input[name=practice][value=pending]", 3
+    end
+
+    test "un filtro desconocido muestra todos los grupos" do
+      get confusable_groups_path(practice: "quizás")
+
+      assert_select "article", 2
+      assert_select "#confusable_summary a[aria-current=page][href=?]", confusable_groups_path
+    end
+
+    test "con return_to externo no redirige fuera de la app" do
+      group = confusable_groups(:aida_hito)
+
+      patch confusable_group_practice_mode_path(group), params: { practice_mode: "paper", return_to: "https://example.com/x" },
+                                                        as: :turbo_stream
+
+      assert_response :success
+      assert_select "turbo-stream[target=?]", dom_id(group)
+    end
+
     test "crea un grupo y avisa los kanji de referencia creados" do
       assert_difference -> { ConfusableGroup.count } => 1, -> { Kanji.count } => 1 do
         post confusable_groups_path, params: { confusable_group: {

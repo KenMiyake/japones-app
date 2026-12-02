@@ -4,8 +4,11 @@ module KanjiStudy
   class ConfusableGroupsController < ApplicationController
     before_action :set_group, only: %i[edit update destroy]
 
+    # ?practice=pending muestra solo los grupos por confirmar (o card / paper).
     def index
-      @groups_by_week = ConfusableGroup.includes(:plan_week, :kanjis).in_plan_order.group_by(&:plan_week)
+      groups = ConfusableGroup.includes(:plan_week, :kanjis).in_plan_order
+      groups = groups.where(practice_mode: helpers.practice_filter) if helpers.practice_filter
+      @groups_by_week = groups.group_by(&:plan_week)
     end
 
     def new

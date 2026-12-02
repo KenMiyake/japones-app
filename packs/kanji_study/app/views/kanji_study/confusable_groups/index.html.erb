@@ -4,13 +4,15 @@
 <div class="flex flex-wrap items-start justify-between gap-4">
   <%= render Ui::PageHeaderComponent.new(kanji: "区別", reading: "くべつ", title: "Distinguir",
              subtitle: "Kanji que se confunden y se practican juntos.") %>
-  <%= link_to "Nuevo grupo", new_confusable_group_path, class: ui_button_class(:primary, "mt-8 max-lg:hidden") %>
+  <%= link_to "Nuevo grupo", new_confusable_group_path, data: { edit_only: true }, class: ui_button_class(:primary, "mt-8 max-lg:hidden") %>
 </div>
 
 <%= render "kanji_study/confusable_groups/summary" %>
 
 <% if @groups_by_week.empty? %>
-  <%= render Ui::EmptyStateComponent.new do %>Todavía no hay grupos.<% end %>
+  <%= render Ui::EmptyStateComponent.new do %>
+    <%= practice_filter ? "No hay grupos #{practice_mode_label(practice_filter)}." : "Todavía no hay grupos." %>
+  <% end %>
 <% else %>
   <% @groups_by_week.each do |week, groups| %>
     <section class="mb-10">
