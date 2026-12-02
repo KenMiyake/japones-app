@@ -1,5 +1,6 @@
 <% content_for :title, "Repaso · Japonés" %>
 <% content_for :breadcrumbs, breadcrumbs([ "Repaso" ]) %>
+<% content_for :focus_mode, "1" %>
 
 <div class="mx-auto max-w-xl">
   <header class="mb-4 flex items-end justify-between gap-4 border-b-2 border-sumi pb-3 sm:mb-8 sm:gap-6 sm:pb-4">
@@ -15,7 +16,7 @@
   </header>
 
   <% if @card %>
-    <%= render Srs::ReviewCardComponent.new(card: @card, sticky: true) %>
+    <%= render Srs::ReviewCardComponent.new(card: @card, standalone: true) %>
   <% else %>
     <div class="border-2 border-dashed border-sumi/25 px-6 py-14 text-center">
       <p class="font-kanji text-5xl" lang="ja">お疲れ様</p>

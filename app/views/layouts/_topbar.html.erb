@@ -1,11 +1,7 @@
-<header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-sumi/10 bg-washi/85 px-4 backdrop-blur lg:px-12 print:hidden">
-  <%# Izquierda (móvil): menú + logo %>
-  <button type="button" data-action="sidebar#open" aria-label="Abrir menú"
-          class="rounded-md p-2 text-sumi/70 transition hover:bg-sumi/5 hover:text-sumi lg:hidden">
-    <svg class="size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-      <path d="M3 6h14M3 10h14M3 14h14" stroke-linecap="round" />
-    </svg>
-  </button>
+<%# En el modo enfocado se oculta en el móvil (ver layouts/application). %>
+<header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-sumi/10 bg-washi/85 px-4 backdrop-blur lg:px-12 print:hidden
+               <%= "max-lg:hidden" if focus_mode? %>">
+  <%# Izquierda (móvil): logo. El resto de secciones está en «Más», en la barra inferior. %>
   <div class="lg:hidden"><%= render "layouts/brand" %></div>
 
   <%# Izquierda (escritorio): ruta de navegación %>

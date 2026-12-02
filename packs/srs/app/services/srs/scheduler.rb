@@ -9,6 +9,7 @@ module Srs
   #   scheduler.preview(card)          # => { "again" => <fecha>, "hard" => …, "good" => …, "easy" => … }
   #   scheduler.review!(card, :good)   # guarda el repaso y actualiza la tarjeta
   #   scheduler.undo!(card)            # deshace el último repaso
+  #   scheduler.undo!(card, review:)   # …solo si el último sigue siendo ese
   class Scheduler
     RATINGS = { "again" => 1, "hard" => 2, "good" => 3, "easy" => 4 }.freeze
     STATES = %w[new learning review relearning].freeze # índice = valor numérico de FSRS
@@ -47,16 +48,20 @@ module Srs
       card
     end
 
-    # Deshace el último repaso: la tarjeta vuelve al estado en que estaba antes.
-    def undo!(card)
-      review = card.reviews.last or return card
-      previous = @fsrs.rollback(to_fsrs(card), to_fsrs_log(review))
+    # Deshace el último repaso: la tarjeta vuelve al estado en que estaba antes. Con
+    # `review:`, solo si el último repaso sigue siendo ese. Bloquea la tarjeta y lee el último
+    # repaso dentro del bloqueo: dos peticiones a la vez no deshacen dos repasos. Devuelve la
+    # tarjeta, o nil si no deshizo nada.
+    def undo!(card, review: nil)
+      card.with_lock do
+        last = card.reviews.reload.last
+        next nil if last.nil? || (review && last != review)
 
-      Card.transaction do
-        review.destroy!
+        previous = @fsrs.rollback(to_fsrs(card), to_fsrs_log(last))
+        last.destroy!
         card.update!(card_attributes(previous).merge(last_reviewed_at: card.reviews.reload.last&.reviewed_at))
+        card
       end
-      card
     end
 
     # Gradúa directo a repaso una tarjeta nueva de algo que ya se sabe (p. ej. un kanji marcado

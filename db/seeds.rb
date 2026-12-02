@@ -10,6 +10,9 @@ puts "Semanas del plan creadas: #{plan.weeks_created}"
 kanji = KanjiStudy::PlanKanjiSeeder.call
 puts "Kanji creados: #{kanji.created} (ya existían: #{kanji.skipped})"
 
+notes = KanjiStudy::MnemonicSeeder.call
+puts "Mnemotecnias cargadas: #{notes.written} (ya tenían o no existe el kanji: #{notes.skipped})"
+
 # Los grupos para distinguir, la clave y la frase de ejemplo de cada kanji salen de la guía
 # (repo Material-Japones): bin/rails minna:import kanji_study:import
 

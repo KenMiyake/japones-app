@@ -18,6 +18,6 @@
   <div class="mt-auto flex items-center justify-between gap-2 pt-5">
     <%= render "kanji_study/confusable_groups/practice_mode_control", group: %>
     <%= link_to "Editar", edit_confusable_group_path(group), data: { turbo_frame: "_top" },
-          class: "text-xs text-nezumi transition-colors hover:text-sumi" %>
+          class: "text-xs text-nezumi transition-colors hover:text-sumi max-lg:hidden" %>
   </div>
 </article>
