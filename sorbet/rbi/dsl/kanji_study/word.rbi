@@ -458,6 +458,20 @@ class KanjiStudy::Word
     def reset_lesson; end
 
     sig { returns(T::Array[T.untyped]) }
+    def srs_card_ids; end
+
+    sig { params(ids: T::Array[T.untyped]).returns(T::Array[T.untyped]) }
+    def srs_card_ids=(ids); end
+
+    # This method is created by ActiveRecord on the `KanjiStudy::Word` class because it declared `has_many :srs_cards`.
+    # 🔗 [Rails guide for `has_many` association](https://guides.rubyonrails.org/association_basics.html#the-has-many-association)
+    sig { returns(::Srs::Card::PrivateCollectionProxy) }
+    def srs_cards; end
+
+    sig { params(value: T::Enumerable[::Srs::Card]).void }
+    def srs_cards=(value); end
+
+    sig { returns(T::Array[T.untyped]) }
     def word_kanji_ids; end
 
     sig { params(ids: T::Array[T.untyped]).returns(T::Array[T.untyped]) }

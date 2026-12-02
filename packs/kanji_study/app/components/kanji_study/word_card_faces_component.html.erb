@@ -1,0 +1,22 @@
+<% if front? %>
+  <p class="font-kanji text-5xl leading-tight sm:text-6xl" lang="ja"><%= word.text %></p>
+  <p class="mt-6 text-sm text-nezumi"><%= kana_only? ? "¿Qué significa?" : "¿Cómo se lee y qué significa?" %></p>
+<% else %>
+  <% unless kana_only? %>
+    <p class="font-kanji text-2xl" lang="ja"><%= word.reading %></p>
+  <% end %>
+  <p class="mt-2 text-xl font-medium"><%= word.meaning_es || "Sin significado" %></p>
+  <% if kanjis.any? %>
+    <ul class="mt-6 flex flex-wrap justify-center gap-3">
+      <% kanjis.each do |kanji| %>
+        <li>
+          <%= link_to helpers.kanji_path(kanji), title: "Ver ficha de #{kanji.character}",
+                class: "flex min-h-11 items-center gap-2 border border-sumi/20 bg-white px-3 py-1.5 hover:border-shu/50 hover:text-shu" do %>
+            <span class="font-kanji text-2xl" lang="ja"><%= kanji.character %></span>
+            <span class="text-sm text-nezumi"><%= kanji.meaning_es %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

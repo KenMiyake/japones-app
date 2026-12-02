@@ -5,3 +5,4 @@ enforce_dependencies: false
 dependencies:
   - packs/core          # Lesson
   - packs/kanji_study   # el vocabulario son KanjiStudy::Word; los kanji, KanjiStudy::Kanji
+  - packs/srs           # la sección Tarjetas: Srs::Card, Srs::ReviewCardComponent y LEARN_AHEAD

@@ -10,6 +10,7 @@ module Minna
     def show
       @lesson = ::Lesson.find_by_code!(params[:id])
       @sections = LessonSection.of_lesson(@lesson).ordered.includes(:sectionable)
+      @lesson_cards = LessonCards.new(@lesson)
     end
   end
 end

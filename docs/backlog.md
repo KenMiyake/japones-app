@@ -192,10 +192,14 @@ palabras de `kanji_study` y las tarjetas serán las mismas de `srs`.
 
 Estudiar la lección hace avanzar el repaso real, casi sin darse cuenta.
 
-- [ ] Una sección "Tarjetas" con las `Srs::Card` de los kanji y palabras de la lección,
+- [x] Una sección "Tarjetas" con las `Srs::Card` de los kanji y palabras de la lección,
       que se valoran ahí mismo con el componente de repaso del punto 1 (no son tarjetas nuevas).
-- [ ] Tarjetas de lectura para el vocabulario de la lección (hoy solo los kanji tienen tarjetas).
+- [x] Tarjetas de lectura para el vocabulario de la lección (hoy solo los kanji tienen tarjetas).
 - [ ] Los ejemplos numerados de §2 como tarjetas español → japonés en el mismo FSRS.
+
+Deuda: «Deshacer» de /review deshace el último repaso global, también uno hecho en una
+lección (la lección ya tiene su propio «Deshacer», que solo toca sus tarjetas). Para que
+/review deshaga solo lo suyo haría falta guardar el origen del repaso.
 
 ### 6c. Ejercicios
 

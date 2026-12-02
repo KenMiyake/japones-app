@@ -15,6 +15,7 @@ module Srs
 
       assert_equal KanjiStudy::KanjiCardFacesComponent, CardFaces.component_for(card)
       assert_includes CardFaces.registered.keys, "KanjiStudy::ConfusableGroup"
+      assert_includes CardFaces.registered.keys, "KanjiStudy::Word"
     end
   end
 end

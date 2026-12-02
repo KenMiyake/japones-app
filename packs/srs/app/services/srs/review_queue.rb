@@ -79,10 +79,12 @@ module Srs
 
     private
 
-    # [[reviewable_type, reviewable_id], …] de lo que tuvo hoy su primer repaso.
+    # [[reviewable_type, reviewable_id], …] de lo que tuvo hoy su primer repaso. Las tarjetas
+    # sin new_rank (las que se introducen fuera de esta cola, como las palabras de una
+    # lección) no gastan cupo.
     def introduced_today_pairs
       @introduced_today_pairs ||=
-        Review.joins(:card).merge(Card.of_types(card_types))
+        Review.joins(:card).merge(Card.of_types(card_types)).where.not(srs_cards: { new_rank: nil })
               .where(state: "new", reviewed_at: now.beginning_of_day..now.end_of_day)
               .distinct.pluck("srs_cards.reviewable_type", "srs_cards.reviewable_id")
     end

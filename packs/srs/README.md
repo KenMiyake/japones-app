@@ -70,7 +70,8 @@ Reglas:
 - **Un repasable empezado hoy no gasta otro cupo**: si ya viste la tarjeta Leer de 場, su
   tarjeta Escribir sigue en la cola y los cupos restantes se llenan con los siguientes.
 - **El orden lo fija cada dominio** con `new_rank` (en kanji, el del plan). Las tarjetas sin
-  `new_rank` nunca entran como nuevas.
+  `new_rank` nunca entran como nuevas ni gastan cupo: se introducen en otra página (p. ej. las
+  palabras de una lección) y después vuelven solas como vencidas.
 - **El día** va de medianoche a medianoche en la zona horaria de la app (Santiago).
 - `card_types:` filtra por tipo (p. ej. solo `:read`).
 
@@ -85,12 +86,20 @@ Reglas:
 |---|---|
 | `GET /review` | La próxima tarjeta de la cola de hoy, con los contadores (vencidas, nuevas, hechas) y "Deshacer" el último repaso. Sin nada pendiente: "Listo por hoy" y cuándo vuelve la próxima. |
 | `POST /review/answers` | Responde una tarjeta (`card_id`, `rating`) y vuelve a la sesión, o a `return_to` si es una ruta de esta app. |
-| `POST /review/undo` | Deshace el último repaso (`Srs::Scheduler#undo!`). |
+| `POST /review/undo` | Deshace el último repaso (`Srs::Scheduler#undo!`). Con `review` (id firmado, lo pone `Srs::LastReviewComponent`) deshace ese repaso si sigue siendo el último de su tarjeta, y vuelve a `return_to`: así otra página (una lección) deshace solo lo suyo. Con dos pestañas, la lección deshace el repaso que ofreció aunque ya no sea el último de la lección (sí lo es de su tarjeta). |
 
 **`Srs::ReviewCardComponent`** es la tarjeta: el anverso, "Mostrar respuesta" y, al girarla, el
 reverso y las cuatro respuestas con el intervalo que daría cada una. Se puede usar en
-cualquier página (`return_to:` para volver a ella). Teclado: **espacio** gira, **1–4** responde
-(controlador de Stimulus `reveal`).
+cualquier página (`return_to:` para volver a ella, con su ancla). Teclado: **espacio** gira, **1–4**
+responde (controlador de Stimulus `reveal`).
+
+- `standalone: true` (solo /review): la tarjeta es lo único de la página. En el móvil la barra
+  de acciones queda fija abajo y el teclado actúa en toda la ventana.
+- Sin `standalone` (dentro de otra página, como una lección): barra en línea y la tarjeta es
+  enfocable (tabindex); el teclado solo actúa con el foco dentro, así la barra espaciadora
+  sigue desplazando la página. Las respuestas vuelven como un refresco de Turbo (visita
+  `replace`): con `<% turbo_refreshes_with scroll: :preserve %>` en la página no se pierde
+  la posición.
 
 ### Las caras de cada tarjeta: `Srs::CardFaces`
 
