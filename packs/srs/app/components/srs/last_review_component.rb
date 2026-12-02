@@ -35,7 +35,7 @@ module Srs
       button_to "Deshacer", helpers.review_undo_path,
                 params: { review: @review.signed_id(purpose: Review::UNDO_PURPOSE, expires_in: Review::UNDO_EXPIRES_IN),
                           return_to: @return_to },
-                data: { turbo_action: "replace" }, class: helpers.ui_button_class(:ghost, "min-h-11")
+                data: { turbo_action: "replace", turbo_submits_with: "Deshaciendo…" }, class: helpers.ui_button_class(:ghost, "min-h-11")
     end
 
     def card

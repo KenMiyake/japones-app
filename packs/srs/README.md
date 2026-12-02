@@ -81,7 +81,7 @@ Reglas:
 |---|---|
 | `GET /review` | La próxima tarjeta de la cola de hoy, con los contadores (vencidas, nuevas, hechas) y "Deshacer" el último repaso. Sin nada pendiente: "Listo por hoy" y cuándo vuelve la próxima. |
 | `POST /review/answers` | Responde una tarjeta (`card_id`, `rating`) y vuelve a la sesión, o a `return_to` si es una ruta de esta app. |
-| `POST /review/undo` | Deshace el último repaso (`Srs::Scheduler#undo!`). Con `review` (id firmado, lo pone `Srs::LastReviewComponent`) deshace ese repaso si sigue siendo el último de su tarjeta, y vuelve a `return_to`: así otra página (una lección) deshace solo lo suyo. |
+| `POST /review/undo` | Deshace el último repaso (`Srs::Scheduler#undo!`). Con `review` (id firmado, lo pone `Srs::LastReviewComponent`) deshace ese repaso si sigue siendo el último de su tarjeta, y vuelve a `return_to`: así otra página (una lección) deshace solo lo suyo. Con dos pestañas, la lección deshace el repaso que ofreció aunque ya no sea el último de la lección (sí lo es de su tarjeta). |
 
 **`Srs::ReviewCardComponent`** es la tarjeta: el anverso, "Mostrar respuesta" y, al girarla, el
 reverso y las cuatro respuestas con el intervalo que daría cada una. Se puede usar en
