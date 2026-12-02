@@ -50,5 +50,21 @@ class PlanShiftsControllerTest < ActionDispatch::IntegrationTest
 
     shift(days: "2.5")
     assert_equal "Indica un número de días distinto de cero.", flash[:alert]
+
+    shift(days: "0x10")
+    assert_equal "Indica un número de días distinto de cero.", flash[:alert]
+  end
+
+  test "los días se leen en base 10" do
+    shift(days: "010")
+
+    assert_equal Date.new(2026, 12, 24), plan_weeks(:s5).reload.starts_on
+  end
+
+  test "rechaza una dirección desconocida" do
+    shift(direction: "sideways")
+
+    assert_equal "Indica si te atrasaste o te adelantaste.", flash[:alert]
+    assert_equal Date.new(2026, 12, 14), plan_weeks(:s5).reload.starts_on
   end
 end
