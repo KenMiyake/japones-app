@@ -33,6 +33,71 @@ module KanjiStudy
       assert_response :not_found
     end
 
+    test "la ficha pasa al kanji anterior y al siguiente de la misma lección, en el orden del plan" do
+      kanjis(:taberu).update!(position: 2)
+      first = Kanji.create!(character: "飲", plan_week: plan_weeks(:s1), position: 1, lesson: lessons(:l01))
+      reference = Kanji.create!(character: "茶", lesson: lessons(:l01)) # sin semana: al final
+
+      get kanji_path(kanjis(:taberu))
+
+      assert_select "nav[data-controller=pager]" do
+        assert_select "a[rel=prev][data-pager-target=previous][href=?]", kanji_path(first), /飲/
+        assert_select "a[rel=next][data-pager-target=next][href=?]", kanji_path(reference), /茶/
+        assert_select "span", %r{L01 · 2/3}
+      end
+
+      get kanji_path(first)
+      assert_select "nav[data-controller=pager] a[rel=prev]", count: 0
+      assert_select "nav[data-controller=pager] a[rel=next][href=?]", kanji_path(kanjis(:taberu))
+    end
+
+    test "sin lección pasa por la semana; sin compañeros no hay navegación" do
+      Kanji.create!(character: "飲", plan_week: plan_weeks(:s5), position: 2)
+
+      get kanji_path("飲")
+      assert_select "nav[data-controller=pager] a[rel=prev][href=?]", kanji_path("間") # 間 tiene L08: no comparte lección
+      get kanji_path(kanjis(:hito))
+      assert_select "nav[data-controller=pager]", count: 0
+    end
+
+    test "la ficha no ofrece eliminar; la pantalla de edición sí, con confirmación" do
+      get kanji_path(kanjis(:taberu))
+      assert_select "form[action=?] input[name=_method][value=delete]", kanji_path(kanjis(:taberu)), count: 0
+      assert_select "a[data-edit-only][href=?]", edit_kanji_path(kanjis(:taberu)), "Editar"
+
+      get edit_kanji_path(kanjis(:taberu))
+      assert_select "form[action=?] button[data-turbo-confirm]", kanji_path(kanjis(:taberu)), "Eliminar kanji"
+    end
+
+    test "la clave solo aparece si dice algo distinto del significado" do
+      kanjis(:taberu).update!(keyword: "Comer")
+      get kanji_path(kanjis(:taberu))
+      assert_select "dt", text: "Clave", count: 0
+
+      kanjis(:taberu).update!(keyword: "alimento")
+      get kanji_path(kanjis(:taberu))
+      assert_select "dt", "Clave"
+      assert_select "dd", "alimento"
+    end
+
+    test "un grupo por confirmar se decide desde la ficha y vuelve a ella" do
+      group = confusable_groups(:aida_hito)
+      get kanji_path("間")
+
+      assert_select "##{dom_id(group, :kanji)}", /por confirmar/ do
+        assert_select "form[action=?] button", confusable_group_practice_mode_path(group), 2
+        assert_select "input[name=return_to][value=?]", kanji_path("間")
+      end
+      assert_select "##{dom_id(confusable_groups(:hito_taberu), :kanji)}", count: 0 # 間 no está en ese grupo
+
+      patch confusable_group_practice_mode_path(group), params: { practice_mode: "card", return_to: kanji_path("間") },
+                                                        as: :turbo_stream
+      assert_redirected_to kanji_path("間")
+      assert group.reload.practice_card?
+      follow_redirect!
+      assert_select "##{dom_id(group, :kanji)} form", count: 0
+    end
+
     test "la ficha se encuentra por el carácter y muestra lecturas y avisos" do
       get kanji_path("間")
       assert_response :success
