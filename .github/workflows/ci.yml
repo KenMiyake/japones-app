@@ -76,4 +76,4 @@ jobs:
       - name: Seeds
         run: bin/rails db:seed:replant
       - name: RBI de Rails al día (bin/tapioca dsl)
-        run: bin/tapioca dsl --verify
+        run: bin/tapioca dsl --verify --environment test
