@@ -24,11 +24,13 @@ class PlanShift
     validate_days!
 
     ApplicationRecord.transaction do
-      weeks = PlanWeek.where("starts_on > ?", @after).ordered.lock.to_a
+      # Se bloquean todas (son pocas): también la anterior, que decide si el orden se mantiene.
+      all_weeks = PlanWeek.ordered.lock.to_a
+      weeks = all_weeks.select { |week| week.starts_on > @after }
       first = weeks.first
-      raise Invalid, "No hay semanas que empiecen después del #{day(@after)}." if first.nil?
+      raise Invalid, nothing_to_move_message(all_weeks) if first.nil?
 
-      check_order!(first)
+      check_order!(first, all_weeks)
 
       # Mover todo el bloque a la vez conserva el orden interno; solo hay que vigilar el borde.
       PlanWeek.where(id: weeks.map(&:id))
@@ -45,12 +47,23 @@ class PlanShift
   end
 
   # La semana en curso no puede quedarse sin días: la movida debe seguir empezando después.
-  def check_order!(first)
+  def check_order!(first, all_weeks)
     new_start = first.starts_on + @days
-    previous = PlanWeek.where(position: ...first.position).ordered.last
+    previous = all_weeks.select { |week| T.must(week.position) < T.must(first.position) }.last
     return if previous.nil? || new_start > previous.starts_on
 
     raise Invalid, "#{first.code} no puede empezar el #{day(new_start)}: #{previous.code} empieza el #{day(previous.starts_on)}."
+  end
+
+  # Si la fecha cae en la última semana, no hay nada detrás que correr: la última dura siete
+  # días y no se puede alargar.
+  def nothing_to_move_message(all_weeks)
+    last = all_weeks.last
+    if last && @after <= last.ends_on
+      "#{last.code} es la última semana del plan y no se puede alargar."
+    else
+      "No hay semanas que empiecen después del #{day(@after)}."
+    end
   end
 
   def day(date)

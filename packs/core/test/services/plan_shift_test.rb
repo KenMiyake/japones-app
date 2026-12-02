@@ -43,10 +43,16 @@ class PlanShiftTest < ActiveSupport::TestCase
     assert_equal Date.new(2026, 12, 14), plan_weeks(:s5).reload.starts_on
   end
 
-  test "después del plan no hay nada que mover" do
-    error = assert_raises(PlanShift::Invalid) { PlanShift.call(after: Date.new(2026, 12, 14), days: 3) }
+  test "en la última semana avisa de que no se puede alargar" do
+    error = assert_raises(PlanShift::Invalid) { PlanShift.call(after: Date.new(2026, 12, 16), days: 3) }
 
-    assert_match(/No hay semanas/, error.message)
+    assert_equal "S5 es la última semana del plan y no se puede alargar.", error.message
+  end
+
+  test "después del plan no hay nada que mover" do
+    error = assert_raises(PlanShift::Invalid) { PlanShift.call(after: Date.new(2026, 12, 21), days: 3) }
+
+    assert_match(/No hay semanas que empiecen después del 21 dic/, error.message)
   end
 
   test "rechaza cero, lo que no es un número entero y más de un año" do
