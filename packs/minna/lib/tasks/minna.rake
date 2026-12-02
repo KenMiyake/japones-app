@@ -8,6 +8,7 @@ namespace :minna do
     puts "Entradas creadas: #{result.entries_created}"
     puts "Palabras creadas en kanji_study: #{result.words_created}"
     puts "Kanji completados en kanji_study: #{result.kanji_completed}"
+    puts "Tarjetas de vocabulario creadas: #{result.word_cards_created}"
     if result.warnings.any?
       puts "Avisos (#{result.warnings.size}):"
       result.warnings.each { |warning| puts "  - #{warning}" }

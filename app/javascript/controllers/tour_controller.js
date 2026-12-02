@@ -146,6 +146,8 @@ export default class extends Controller {
     if (!this.root) return
     const step = this.steps[this.index]
     const target = step?.target && document.querySelector(`[data-tour="${step.target}"]`)
+    // Si está dentro de un menú cerrado del sidebar, que lo abra (controlador sidebar).
+    target?.dispatchEvent(new CustomEvent("tour:reveal", { bubbles: true }))
     const rect = target?.getBoundingClientRect()
     const visible = rect && rect.width > 0 && rect.height > 0 && target.offsetParent !== null
 

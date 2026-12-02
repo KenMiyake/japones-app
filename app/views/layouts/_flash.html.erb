@@ -1,5 +1,8 @@
 <%# Avisos tras una acción. Se ocultan solos (controlador flash) o con ✕. %>
-<div class="pointer-events-none fixed right-4 top-20 z-50 flex w-80 flex-col gap-2 lg:right-12">
+<%# En el móvil ocupa el ancho (con margen); desde sm, 20rem arriba a la derecha.
+    En el modo enfocado no hay cabecera en el móvil, así que sube. %>
+<div class="pointer-events-none fixed inset-x-4 z-50 flex flex-col gap-2 sm:left-auto sm:w-80 lg:right-12
+            <%= focus_mode? ? "top-16 lg:top-20" : "top-20" %>">
   <% { notice: "border-matcha/30 text-matcha", alert: "border-shu/30 text-shu" }.each do |type, tone| %>
     <% if flash[type].present? %>
       <div role="status" data-controller="flash"

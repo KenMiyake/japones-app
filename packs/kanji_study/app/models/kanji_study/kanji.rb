@@ -29,7 +29,8 @@ module KanjiStudy
     validates :position, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
 
     normalizes :character, with: ->(value) { value.strip }
-    normalizes :meaning_es, :mnemonic, :notes, with: ->(value) { value.strip.presence }
+    normalizes :meaning_es, :mnemonic, :notes, :keyword, :anchor_word, :anchor_reading,
+               :example_sentence, :example_cloze, :example_translation, with: ->(value) { value.strip.presence }
 
     before_validation :apply_readings_text, if: -> { @readings_text }
     before_validation :number_readings, unless: -> { @readings_text }

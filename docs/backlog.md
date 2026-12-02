@@ -43,11 +43,11 @@ Con Docker encendido (`docker compose up -d`), comprobar lo que quedó sin verif
 | # | Qué | Prioridad | Estado |
 |---|---|---|---|
 | 1 | Pantalla de repaso (R3) | Alta: requisito para dejar la bitácora | ✅ Hecho (`/review`) |
-| 2 | Completar los kanji con `kanji.txt` (clave y frase de ejemplo) | Alta | En parte: `minna:import` ya llena significado, lecturas y lección |
-| 3 | Grupos para distinguir desde la guía | Media | Por hacer |
+| 2 | Completar los kanji con `kanji.txt` (clave y frase de ejemplo) | Alta | ✅ Hecho (`kanji_study:import`) |
+| 3 | Grupos para distinguir desde la guía | Media | ✅ Hecho (`kanji_study:import`) |
 | 4 | Desplazar el plan | Media | Por hacer |
-| 5 | Vista de "sanguijuelas" | Media | Por hacer |
-| 6 | Pack Minna no Nihongo (fases a–f) | Media | En curso: 6a hecha (kanji, vocabulario y checklist) |
+| 5 | Vista de kanji difíciles ("sanguijuelas") | Media | ✅ Hecho (`/difficult`) |
+| 6 | Pack Minna no Nihongo (fases a–g) | Media | En curso: 6a y 6b hechas (lector de lecciones y tarjetas de la lección) |
 
 ---
 
@@ -75,52 +75,80 @@ Criterios de aceptación:
 
 ## 2. Completar los kanji con `kanji.txt`
 
-**Prioridad:** alta. Ya no hace falta un JSON: se lee `kanji/anki/kanji.txt` directamente.
+**Prioridad:** alta. **Estado:** hecho. Se lee `kanji/anki/kanji.txt` directamente.
 
-Hecho por `minna:import` (pack `minna`): significado, lecturas on/kun y lección de los
-kanji que están en la tabla §4 de alguna lección, solo donde estaban vacíos.
+```sh
+docker compose run --rm web bin/rails minna:import kanji_study:import
+```
 
-Qué falta:
+`minna:import` llena significado, lecturas on/kun y lección de los kanji que están en la
+tabla §4 de alguna lección. `kanji_study:import` (pack `kanji_study`, `GuideImporter`)
+completa después con `kanji.txt` todos los kanji que ya están en la app, también los que no
+están en ninguna tabla §4:
 
-- Campos nuevos para lo que hoy no existe: **clave** (*keyword*) y **frase de ejemplo**
-  (frase, frase con hueco y traducción), tomados de `kanji.txt`.
-- La palabra ancla y la historia (mnemotecnia) de `kanji.txt`, sin pisar lo escrito.
-- Los kanji de S1–S3 que no están en ninguna tabla §4 (la fase 0 de `kanji.txt`).
+- Campos nuevos en el kanji: **clave** (`keyword`), **palabra ancla** y su lectura
+  (`anchor_word`, `anchor_reading`) y **frase de ejemplo** (`example_sentence`,
+  `example_cloze`, `example_translation`). Se ven en la ficha, se editan en el formulario y
+  la tarjeta Escribir usa la clave y la frase con hueco (si no hay frase, la palabra con hueco).
+- La historia de la guía va a la mnemotecnia; la clave, al significado si falta.
+- Solo rellena lo vacío, por bloques (la palabra ancla con su lectura; la frase con su hueco
+  y su traducción). Nunca pisa la mnemotecnia ni las notas, y no crea kanji.
 
 Criterios de aceptación:
 
 - [x] La importación es idempotente y no pisa lo editado.
-- [ ] Importa clave y frase de ejemplo (frase, frase con hueco, traducción).
-- [ ] No pisa `mnemonic` ni `notes` si el usuario ya los escribió.
-- [ ] Tras importar, `/pending?week=S1`, `S2` y `S3` salen vacíos en significado, lecturas y lección.
+- [x] Importa clave y frase de ejemplo (frase, frase con hueco, traducción).
+- [x] No pisa `mnemonic` ni `notes` si el usuario ya los escribió.
+- [x] Tras importar, `/pending?week=S1`, `S2` y `S3` salen vacíos en significado, lecturas y
+  lección. Excepción: 休 (S2) queda sin lecturas porque `kanji.txt` y la L04 no las traen.
+
+Los 31 kanji de `kanji.txt` que no estaban en la app (los de la fase 0, como 一…十, 月,
+山, y los de L01 que no están en el plan, como 本, 生, 先, 私) se crean como kanji de
+referencia: con su ficha, sin semana y sin tarjetas.
 
 ## 3. Grupos para distinguir desde la guía
 
-**Prioridad:** media.
+**Prioridad:** media. **Estado:** hecho, en el mismo `kanji_study:import`.
 
-Qué incluye:
-
-- Importar los pares de `metodo.md` §5 (leyendo el Markdown, como `minna:import`), en vez
-  de mantener `db/seeds/confusable_groups.csv` a mano.
-- Pasar 貸/借 de *papel* a *tarjeta*, porque la L07 ya está escrita en la guía.
+- Lee los pares y familias de `kanji/metodo.md` §5 y crea los que no existen, por confirmar
+  y en la semana más tardía de sus kanji. Una familia que comparte dos o más kanji con un
+  grupo existente ya está cubierta y no se toca (en la base actual, 日/目/白, 大/犬/太,
+  待/持/特/時 o 間/聞/問/開/閉 conviven con los grupos más pequeños que ya había).
+- Un grupo *por confirmar* pasa a *tarjeta* cuando `kanji.txt` ya trae su tarjeta
+  Distinguir (cada kanji tiene a los demás en «Parecidos»). Los grupos en papel no se tocan.
+- 貸/借 pasa de papel a tarjeta una sola vez, con la migración de datos
+  `PromoteKasuKariruGroupToCard` (`bin/rails db:migrate`); `CardSync` le crea su tarjeta
+  Distinguir.
+- `db/seeds/confusable_groups.csv` y `ConfusableGroupSeeder` se retiraron. Lo que el §5 no
+  trae (白/百, 少/小, 泳/水, 短/知, 頭/題…, 日/目 en tarjeta, 千/干 en papel) vive en
+  `db/seeds/confusable_groups_extra.csv`, que la importación carga antes que la guía con las
+  mismas reglas: una base nueva sale igual que la actual.
+- La importación no recuerda lo que hizo: una familia borrada en la app se vuelve a crear
+  y un campo vaciado a propósito se vuelve a rellenar (si molesta, lo decide Ken).
 
 Criterios de aceptación:
 
-- [ ] Los grupos se crean o actualizan desde la guía, sin duplicar los que ya existen.
-- [ ] `db/seeds/confusable_groups.csv` deja de ser la fuente de los grupos.
-- [ ] 貸/借 está en modo *tarjeta* y tiene su tarjeta Distinguir.
+- [x] Los grupos se crean o actualizan desde la guía, sin duplicar los que ya existen.
+- [x] `db/seeds/confusable_groups.csv` deja de ser la fuente de los grupos.
+- [x] 貸/借 está en modo *tarjeta* y tiene su tarjeta Distinguir.
 
 ## 4. Desplazar el plan
 
-**Prioridad:** media. Hoy `plan_weeks.starts_on` es fijo: lo pone `PlanSeeder`
-(`DEFAULT_STARTS_ON`, S1 el 23-11-2026), que no sobrescribe, y no hay forma de moverlo
-desde la app.
+**Prioridad:** media. `plan_weeks.starts_on` lo pone `PlanSeeder` (`DEFAULT_STARTS_ON`,
+S1 el 23-11-2026), que no sobrescribe. Ahora se puede mover desde la app.
 
-Qué incluye:
+Hecho:
 
-- Una acción "desplazar desde la semana X, N días" que mueve `plan_weeks.starts_on` de esa
-  semana y de las siguientes, sin tocar las anteriores.
-- Ajustar al calendario real del usuario:
+- Cada semana guarda solo su inicio y dura hasta la víspera de la siguiente (la última, siete
+  días). Así la S1 puede durar dos semanas sin columnas nuevas, y `PlanWeek.current` es la
+  última semana que ya empezó y no ha terminado.
+- `PlanShift`: "me atrasé / adelanté N días a fecha de D" corre N días, en una transacción,
+  todo lo que empieza después de D; la semana en curso ese día se alarga o se acorta.
+  No deja esa semana sin días y limita N a ±365. El modelo valida que las semanas no se
+  solapen ni se desordenen.
+- En `/plan_weeks`, "Me atrasé o me adelanté" (solo escritorio, ADR 0008; fecha de hoy por
+  defecto) con vista previa de las nuevas fechas.
+- `bin/rails plan:calendario_real` (idempotente) deja el calendario real:
   - S1: del 15-11 al 29-11-2026 (dos semanas).
   - S2: desde el lunes 30-11.
   - S3: desde el lunes 07-12.
@@ -128,11 +156,13 @@ Qué incluye:
 
 Criterios de aceptación:
 
-- [ ] Desplazar desde la semana X mueve X y las siguientes, y deja igual las anteriores.
-- [ ] Las fechas reflejan el calendario real del usuario (S1 empieza el 15-11-2026).
-- [ ] `PlanWeek.current(hoy)` coincide con la bitácora del usuario.
+- [x] Desplazar a partir de una fecha corre lo que empieza después y deja igual lo anterior.
+- [ ] Las fechas reflejan el calendario real del usuario (S1 empieza el 15-11-2026): falta
+      correr `bin/rails plan:calendario_real` en la base de desarrollo.
+- [x] `PlanWeek.current(hoy)` coincide con la bitácora del usuario (tras correr la tarea, el
+      01-12-2026 es la S2).
 
-## 5. Vista de "sanguijuelas" en lugar de un estado "difícil"
+## 5. Vista de kanji difíciles ("sanguijuelas") en lugar de un estado "difícil"
 
 **Prioridad:** media. No se agrega un estado "difícil": las sanguijuelas se calculan a
 partir del historial de repaso.
@@ -142,6 +172,13 @@ Qué incluye:
 - Listar los kanji con `lapses ≥ 2` o con un *again* en los últimos 7 días.
 - Mostrar su mnemotecnia y un enlace para reescribirla.
 
+Hecho: `/difficult` (苦手 Difíciles en el menú; Ken prefirió ese nombre a "sanguijuelas").
+La consulta genérica está en srs (`Srs::Card.leeches`, el término de Anki) y la vista en
+kanji_study (`KanjiStudy::DifficultKanjis`, una fila por kanji con Leer y Escribir
+juntas). El inicio avisa "N kanji que se te resisten" si hay. `/leeches` redirige.
+Las notas se cargan con `bin/rails kanji_study:mnemonics` (`MnemonicSeeder`, solo si el
+kanji no tiene mnemotecnia; también corre dentro de `db:seed`).
+
 Primeros casos reales, con su nota:
 
 - **地**: 土 a secas, la tierra.
@@ -150,9 +187,10 @@ Primeros casos reales, con su nota:
 
 Criterios de aceptación:
 
-- [ ] La vista lista los kanji con `lapses ≥ 2` o con un *again* en los últimos 7 días.
-- [ ] Cada uno muestra su mnemotecnia y enlaza a editarla.
-- [ ] 場, 地 y 階 tienen cargada la nota de arriba.
+- [x] La vista lista los kanji con `lapses ≥ 2` o con un *again* en los últimos 7 días.
+- [x] Cada uno muestra su mnemotecnia y enlaza a editarla.
+- [ ] 場, 地 y 階 tienen cargada la nota de arriba (en `db/seeds/mnemonics.csv`; falta
+  correr `docker compose run --rm web bin/rails kanji_study:mnemonics` en la base de desarrollo).
 
 ## 6. Pack Minna no Nihongo
 
@@ -176,15 +214,19 @@ palabras de `kanji_study` y las tarjetas serán las mismas de `srs`.
 
 Estudiar la lección hace avanzar el repaso real, casi sin darse cuenta.
 
-- [ ] Una sección "Tarjetas" con las `Srs::Card` de los kanji y palabras de la lección,
+- [x] Una sección "Tarjetas" con las `Srs::Card` de los kanji y palabras de la lección,
       que se valoran ahí mismo con el componente de repaso del punto 1 (no son tarjetas nuevas).
-- [ ] Tarjetas de lectura para el vocabulario de la lección (hoy solo los kanji tienen tarjetas).
+- [x] Tarjetas de lectura para el vocabulario de la lección (hoy solo los kanji tienen tarjetas).
 - [ ] Los ejemplos numerados de §2 como tarjetas español → japonés en el mismo FSRS.
+
+Deuda: «Deshacer» de /review deshace el último repaso global, también uno hecho en una
+lección (la lección ya tiene su propio «Deshacer», que solo toca sus tarjetas). Para que
+/review deshaga solo lo suyo haría falta guardar el origen del repaso.
 
 ### 6c. Ejercicios
 
 - [ ] Los ejercicios de §8 muestran la solución solo después de responder.
-- [ ] Los fallos alimentan la vista de sanguijuelas (punto 5).
+- [ ] Los fallos alimentan la vista de difíciles (punto 5).
 
 ### 6d. Repaso de la lección
 
@@ -198,6 +240,16 @@ Estudiar la lección hace avanzar el repaso real, casi sin darse cuenta.
 ### 6f. Ejercicios con audio
 
 - [ ] Una sección de audio (escuchar y repetir, dictado), con los archivos en Active Storage.
+
+### 6g. Escribir las lecciones en la app
+
+Cuando se acaben las lecciones escritas en la guía (Material-Japones), las siguientes se
+escribirán en la app.
+
+- [ ] Crear una lección y sus secciones (kanji, vocabulario, checklist…) desde la interfaz.
+- [ ] Editar, reordenar y quitar secciones y sus entradas.
+- [ ] Pensado para el escritorio, donde se escribe cómodo
+      ([ADR 0008](decisions/0008-web-primero-extensible-a-movil.md)); en el móvil basta con leer.
 
 ---
 

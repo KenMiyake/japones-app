@@ -35,6 +35,12 @@ es:
         mnemonic: Mnemotecnia
         notes: Notas
         readings: Lecturas
+        keyword: Clave
+        anchor_word: Palabra ancla
+        anchor_reading: Lectura de la palabra
+        example_sentence: Frase de ejemplo
+        example_cloze: Frase con hueco
+        example_translation: Traducción
       kanji_study/kanji/readings:
         kind: Tipo
         kana: Lectura

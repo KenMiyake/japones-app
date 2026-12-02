@@ -2,7 +2,7 @@
 <html lang="es">
   <head>
     <title><%= content_for(:title) || "Japonés" %></title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="application-name" content="Japonés">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -22,7 +22,7 @@
 
   <%# Estado del sidebar en el body: data-collapsed (escritorio) y data-open (móvil). %>
   <%= tag.body class: "group/sidebar min-h-screen bg-washi font-sans text-sumi antialiased",
-               data: { controller: "sidebar tour", action: "keydown.esc@window->sidebar#close",
+               data: { controller: "sidebar tour", action: "keydown.esc@window->sidebar#close tour:reveal->sidebar#revealGroup",
                        collapsed: (sidebar_collapsed? ? "" : nil),
                        tour_config_value: tutorial_config.to_json,
                        tour_autostart_value: tutorial_autostart? } do %>
@@ -30,12 +30,23 @@
 
     <div class="min-h-screen transition-[padding] duration-300 ease-out motion-reduce:transition-none
                 lg:pl-sidebar lg:group-data-collapsed/sidebar:pl-sidebar-collapsed print:pl-0">
+      <%# Modo enfocado (móvil): sin cabecera ni barra inferior, solo «←» para salir. %>
+      <% if focus_mode? %>
+        <%= render "layouts/focus_exit" %>
+      <% end %>
       <%= render "layouts/topbar" %>
       <%= render "layouts/flash" %>
 
-      <main class="mx-auto max-w-6xl px-6 py-10 lg:px-12 lg:py-12">
+      <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:px-12 lg:py-12">
         <%= yield %>
       </main>
+
+      <% unless focus_mode? %>
+        <%# Hueco del alto de la barra inferior (móvil), para que no tape el final de la página. %>
+        <div class="h-[calc(4rem+env(safe-area-inset-bottom))] lg:hidden print:hidden" aria-hidden="true"></div>
+      <% end %>
     </div>
+
+    <%= render "layouts/bottom_nav" unless focus_mode? %>
   <% end %>
 </html>

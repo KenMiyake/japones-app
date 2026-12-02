@@ -9,7 +9,7 @@ module Minna
       @entry = VocabularyEntry.find_by!(term: "料理")
     end
 
-    test "con la lectura, la entrada se enlaza con una palabra nueva" do
+    test "con la lectura, la entrada se enlaza con una palabra nueva y su tarjeta" do
       get edit_vocabulary_entry_path(@entry)
       assert_response :success
 
@@ -20,6 +20,7 @@ module Minna
       assert_redirected_to lesson_path(lessons(:l08), anchor: "vocabulary_entry_#{@entry.id}")
       word = @entry.reload.word
       assert_equal [ "料理", "りょうり", "Cocinar", lessons(:l08) ], [ word.text, word.reading, word.meaning_es, word.lesson ]
+      assert_equal [ "read" ], word.srs_cards.pluck(:card_type), "con su tarjeta Leer para la lección"
     end
 
     test "una lectura que no es kana no se guarda" do

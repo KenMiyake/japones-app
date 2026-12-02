@@ -1,24 +1,25 @@
 <% content_for :title, "Repaso · Japonés" %>
 <% content_for :breadcrumbs, breadcrumbs([ "Repaso" ]) %>
+<% content_for :focus_mode, "1" %>
 
 <div class="mx-auto max-w-xl">
-  <header class="mb-8 flex items-end justify-between gap-6 border-b-2 border-sumi pb-4">
+  <header class="mb-4 flex items-end justify-between gap-4 border-b-2 border-sumi pb-3 sm:mb-8 sm:gap-6 sm:pb-4">
     <div>
-      <p class="font-kanji text-4xl font-bold">復習</p>
-      <h1 class="mt-1 text-lg font-medium">Repaso de hoy</h1>
+      <p class="font-kanji text-2xl font-bold sm:text-4xl" lang="ja">復習</p>
+      <h1 class="mt-1 text-base font-medium sm:text-lg">Repaso de hoy</h1>
     </div>
-    <dl class="flex gap-5 text-right text-sm" id="review_counts">
-      <div><dt class="text-nezumi">Vencidas</dt><dd class="text-2xl font-medium"><%= @counts[:due] %></dd></div>
-      <div><dt class="text-nezumi">Nuevas</dt><dd class="text-2xl font-medium"><%= @counts[:new] %></dd></div>
-      <div><dt class="text-nezumi">Hechas</dt><dd class="text-2xl font-medium text-matcha"><%= @reviewed_today %></dd></div>
+    <dl class="flex gap-4 text-right text-sm sm:gap-5" id="review_counts">
+      <div><dt class="text-nezumi">Vencidas</dt><dd class="text-xl font-medium sm:text-2xl"><%= @counts[:due] %></dd></div>
+      <div><dt class="text-nezumi">Nuevas</dt><dd class="text-xl font-medium sm:text-2xl"><%= @counts[:new] %></dd></div>
+      <div><dt class="text-nezumi">Hechas</dt><dd class="text-xl font-medium sm:text-2xl text-matcha"><%= @reviewed_today %></dd></div>
     </dl>
   </header>
 
   <% if @card %>
-    <%= render Srs::ReviewCardComponent.new(card: @card) %>
+    <%= render Srs::ReviewCardComponent.new(card: @card, standalone: true) %>
   <% else %>
     <div class="border-2 border-dashed border-sumi/25 px-6 py-14 text-center">
-      <p class="font-kanji text-5xl">お疲れ様</p>
+      <p class="font-kanji text-5xl" lang="ja">お疲れ様</p>
       <p class="mt-4 text-lg font-medium">Listo por hoy.</p>
       <p class="mt-1 text-sm text-nezumi">
         <% if @next_due_at %>
@@ -41,4 +42,7 @@
       <%= button_to "Deshacer", review_undo_path, class: ui_button_class(:ghost) %>
     </div>
   <% end %>
+
+  <%# Hueco para que la barra fija del móvil no tape «Deshacer» al final de la página. %>
+  <% if @card %><div class="h-32 sm:hidden" aria-hidden="true"></div><% end %>
 </div>

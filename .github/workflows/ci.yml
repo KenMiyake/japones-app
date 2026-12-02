@@ -75,5 +75,11 @@ jobs:
         run: bin/rails test
       - name: Seeds
         run: bin/rails db:seed:replant
+      # Los RBI se generan en development (como en local), y ese entorno tiene rutas que test
+      # no tiene: se verifica en development, con su propia base vacía.
       - name: RBI de Rails al día (bin/tapioca dsl)
-        run: bin/tapioca dsl --verify
+        env:
+          RAILS_ENV: development
+        run: |
+          bin/rails db:create db:schema:load
+          bin/tapioca dsl --verify

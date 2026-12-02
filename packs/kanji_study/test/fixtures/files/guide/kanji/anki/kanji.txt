@@ -1,0 +1,10 @@
+#separator:tab
+#html:true
+#notetype:Kanji Minna
+#columns:Kanji	Clave	Piezas	Historia	Palabra	Lectura	Frase	FraseHueco	FraseES	On	Kun	Leccion	Escribir	Parecidos	Opciones	Tags
+人	ser humano			日本人	にほんじん	私は日本人じゃありません。	私は日本＿じゃありません。	No soy japonés.	ジン、ニン	ひと	L08	sí	間	人 / 間	L08 escribir fase0
+食	comer (clave)		Una historia de la guía	食事	しょくじ	食堂で昼ご飯を食べます。	＿堂で昼ご飯を食べます。	Como en el comedor. ("casual")	ショク	た(べる)	L09	sí			L09 escribir
+間	intervalo	門 (puerta doble)		時間	じかん				カン、(ケン)	あいだ、ま (rara)	L08	sí	人	人 / 間	L08 escribir
+貸	prestar			貸す	かす				タイ	か(す)	L07	sí	借	借 / 貸	L07 escribir
+借	tomar prestado			借りる	かりる				シャク	か(りる)	L07	sí	貸	借 / 貸	L07 escribir
+本	origen, libro	木 (árbol)		日本	にほん				ホン	もと	L01	sí			L01 escribir

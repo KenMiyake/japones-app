@@ -7,7 +7,7 @@
     <div class="kanji-guide grid aspect-square place-items-center rounded-md border border-sumi/15 bg-white/70">
       <span class="font-kanji text-[9rem] leading-none"><%= @kanji.character %></span>
     </div>
-    <div class="mt-4 flex gap-2 print:hidden">
+    <div class="mt-4 flex gap-2 max-lg:hidden print:hidden">
       <%= link_to "Editar", edit_kanji_path(@kanji), class: ui_button_class(:secondary, "flex-1") %>
       <%= button_to "Eliminar", kanji_path(@kanji), method: :delete, form_class: "flex-1",
             class: ui_button_class(:danger, "w-full"),
@@ -32,6 +32,19 @@
     <div class="mt-6 h-px w-16 bg-sumi/20"></div>
 
     <dl class="mt-8 grid grid-cols-[6rem_1fr] gap-x-6 gap-y-5 text-sm">
+      <% if @kanji.keyword %>
+        <dt class="text-xs uppercase tracking-[0.2em] text-nezumi">Clave</dt>
+        <dd class="text-lg font-medium"><%= @kanji.keyword %></dd>
+      <% end %>
+
+      <% if @kanji.anchor_word %>
+        <dt class="text-xs uppercase tracking-[0.2em] text-nezumi">Palabra ancla</dt>
+        <dd class="flex flex-wrap items-baseline gap-x-3">
+          <span class="font-kanji text-xl" lang="ja"><%= @kanji.anchor_word %></span>
+          <% if @kanji.anchor_reading %><span class="font-kanji text-nezumi" lang="ja"><%= @kanji.anchor_reading %></span><% end %>
+        </dd>
+      <% end %>
+
       <dt class="text-xs uppercase tracking-[0.2em] text-nezumi">On</dt>
       <dd class="flex flex-wrap gap-x-4 gap-y-1 text-lg">
         <% if @kanji.on_readings.any? %>
@@ -97,6 +110,14 @@
       </section>
     <% end %>
 
+    <% if @kanji.example_sentence %>
+      <section id="example_sentence" class="mt-10">
+        <%= render Ui::SectionTitleComponent.new("Frase de ejemplo", class: "mb-3") %>
+        <p class="font-kanji text-xl leading-relaxed" lang="ja"><%= @kanji.example_sentence %></p>
+        <% if @kanji.example_translation %><p class="mt-1 text-sm text-nezumi"><%= @kanji.example_translation %></p><% end %>
+      </section>
+    <% end %>
+
     <section class="mt-10">
       <%= render Ui::SectionTitleComponent.new("Mnemotecnia", class: "mb-3") %>
       <% if @kanji.mnemonic %>
@@ -127,7 +148,7 @@
       <div class="mb-3 flex items-baseline gap-3">
         <%= render Ui::SectionTitleComponent.new("Palabras") %>
         <%= link_to "＋ Agregar", new_word_path(text: @kanji.character, return_to_kanji: @kanji.character),
-              class: "ml-auto text-sm text-nezumi transition-colors hover:text-shu print:hidden" %>
+              class: "ml-auto text-sm text-nezumi transition-colors hover:text-shu max-lg:hidden print:hidden" %>
       </div>
       <% if @kanji.words.any? %>
         <ul class="divide-y divide-sumi/10 border-y border-sumi/10">
@@ -136,7 +157,7 @@
               <span class="font-kanji text-xl"><%= word_with_highlight(word, @kanji.character) %></span>
               <span class="text-sm text-nezumi" lang="ja"><%= word.reading %></span>
               <span class="text-sm"><%= word.meaning_es %></span>
-              <%= link_to "Editar", edit_word_path(word), class: "ml-auto text-xs text-nezumi hover:text-sumi print:hidden" %>
+              <%= link_to "Editar", edit_word_path(word), class: "ml-auto text-xs text-nezumi hover:text-sumi max-lg:hidden print:hidden" %>
             </li>
           <% end %>
         </ul>
