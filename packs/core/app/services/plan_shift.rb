@@ -1,10 +1,10 @@
 # typed: true
 
-# Desplaza el plan: mueve N días (N puede ser negativo) el inicio de una semana y de todas
-# las siguientes, sin tocar las anteriores. Como cada semana dura hasta la víspera de la
-# siguiente, la semana anterior a la movida se alarga o se acorta.
+# Desplaza el plan N días (N negativo adelanta) a partir de una fecha: todo lo que empieza
+# después de esa fecha se corre N días y las anteriores no se tocan. Como cada semana dura
+# hasta la víspera de la siguiente, la semana en curso ese día se alarga o se acorta N días.
 #
-#   PlanShift.call(from: PlanWeek.find_by!(code: "S3"), days: 7)
+#   PlanShift.call(after: Date.current, days: 3) # "me atrasé 3 días"
 class PlanShift
   class Invalid < StandardError; end
 
@@ -14,19 +14,21 @@ class PlanShift
     new(...).call
   end
 
-  def initialize(from:, days:)
-    @from = from
+  def initialize(after:, days:)
+    @after = after
     @days = days
   end
 
   # Devuelve las semanas movidas, en orden.
   def call
-    raise Invalid, "Indica un número de días distinto de cero." unless @days.is_a?(Integer) && @days.nonzero?
-    raise Invalid, "Como mucho #{MAX_DAYS} días en cada sentido." if @days.abs > MAX_DAYS
+    validate_days!
 
     ApplicationRecord.transaction do
-      weeks = PlanWeek.where(position: @from.position..).ordered.lock.to_a
-      check_order!(T.must(weeks.first).starts_on + @days)
+      weeks = PlanWeek.where("starts_on > ?", @after).ordered.lock.to_a
+      first = weeks.first
+      raise Invalid, "No hay semanas que empiecen después del #{day(@after)}." if first.nil?
+
+      check_order!(first)
 
       # Mover todo el bloque a la vez conserva el orden interno; solo hay que vigilar el borde.
       PlanWeek.where(id: weeks.map(&:id))
@@ -37,11 +39,21 @@ class PlanShift
 
   private
 
-  def check_order!(new_start)
-    previous = PlanWeek.where(position: ...@from.position).ordered.last
+  def validate_days!
+    raise Invalid, "Indica un número de días distinto de cero." unless @days.is_a?(Integer) && @days.nonzero?
+    raise Invalid, "Como mucho #{MAX_DAYS} días en cada sentido." if @days.abs > MAX_DAYS
+  end
+
+  # La semana en curso no puede quedarse sin días: la movida debe seguir empezando después.
+  def check_order!(first)
+    new_start = first.starts_on + @days
+    previous = PlanWeek.where(position: ...first.position).ordered.last
     return if previous.nil? || new_start > previous.starts_on
 
-    raise Invalid, "#{@from.code} no puede empezar el #{I18n.l(new_start, format: '%-d %b')}: " \
-                   "#{previous.code} empieza el #{I18n.l(previous.starts_on, format: '%-d %b')}."
+    raise Invalid, "#{first.code} no puede empezar el #{day(new_start)}: #{previous.code} empieza el #{day(previous.starts_on)}."
+  end
+
+  def day(date)
+    I18n.l(date, format: "%-d %b")
   end
 end

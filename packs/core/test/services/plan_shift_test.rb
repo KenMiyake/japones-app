@@ -3,59 +3,63 @@
 require "test_helper"
 
 class PlanShiftTest < ActiveSupport::TestCase
-  # Fixtures: S1 16-11, S4 07-12, S5 14-12
+  # Fixtures: S1 16-11, S4 07-12, S5 14-12 (la última, siete días)
   def starts
     PlanWeek.ordered.pluck(:code, :starts_on).to_h
   end
 
-  test "mueve la semana elegida y las siguientes, sin tocar las anteriores" do
-    moved = PlanShift.call(from: plan_weeks(:s4), days: 7)
+  test "a mitad de semana, alarga la semana en curso y corre las siguientes" do
+    moved = PlanShift.call(after: Date.new(2026, 12, 9), days: 3)
 
-    assert_equal %w[S4 S5], moved.map(&:code)
-    assert_equal({ "S1" => Date.new(2026, 11, 16), "S4" => Date.new(2026, 12, 14), "S5" => Date.new(2026, 12, 21) },
+    assert_equal %w[S5], moved.map(&:code)
+    assert_equal({ "S1" => Date.new(2026, 11, 16), "S4" => Date.new(2026, 12, 7), "S5" => Date.new(2026, 12, 17) },
                  starts)
+    assert_equal 10, plan_weeks(:s4).reload.length_in_days
   end
 
-  test "acepta días negativos" do
-    PlanShift.call(from: plan_weeks(:s4), days: -3)
+  test "la semana que empieza justo ese día es la que está en curso y no se mueve" do
+    moved = PlanShift.call(after: Date.new(2026, 12, 7), days: 2)
 
-    assert_equal({ "S1" => Date.new(2026, 11, 16), "S4" => Date.new(2026, 12, 4), "S5" => Date.new(2026, 12, 11) },
-                 starts)
+    assert_equal %w[S5], moved.map(&:code)
   end
 
-  test "desde la primera semana mueve todo el plan" do
-    PlanShift.call(from: plan_weeks(:s1), days: -1)
+  test "antes de la S1, corre todo el plan" do
+    PlanShift.call(after: Date.new(2026, 11, 1), days: 7)
 
-    assert_equal [ Date.new(2026, 11, 15), Date.new(2026, 12, 6), Date.new(2026, 12, 13) ], starts.values
+    assert_equal [ Date.new(2026, 11, 23), Date.new(2026, 12, 14), Date.new(2026, 12, 21) ], starts.values
   end
 
-  test "no deja que la semana empiece antes o a la vez que la anterior" do
-    error = assert_raises(PlanShift::Invalid) { PlanShift.call(from: plan_weeks(:s4), days: -21) }
+  test "días negativos acortan la semana en curso" do
+    PlanShift.call(after: Date.new(2026, 12, 7), days: -6)
 
-    assert_match(/S1 empieza el 16 nov/, error.message)
-    assert_equal Date.new(2026, 12, 7), plan_weeks(:s4).reload.starts_on
+    assert_equal Date.new(2026, 12, 8), plan_weeks(:s5).reload.starts_on
+    assert_equal 1, plan_weeks(:s4).reload.length_in_days
+  end
+
+  test "no deja la semana en curso sin días" do
+    error = assert_raises(PlanShift::Invalid) { PlanShift.call(after: Date.new(2026, 12, 9), days: -7) }
+
+    assert_match(/S4 empieza el 7 dic/, error.message)
     assert_equal Date.new(2026, 12, 14), plan_weeks(:s5).reload.starts_on
   end
 
-  test "rechaza cero o un valor que no es un número entero" do
-    [ 0, nil ].each do |days|
-      assert_raises(PlanShift::Invalid) { PlanShift.call(from: plan_weeks(:s4), days:) }
-    end
+  test "después del plan no hay nada que mover" do
+    error = assert_raises(PlanShift::Invalid) { PlanShift.call(after: Date.new(2026, 12, 14), days: 3) }
+
+    assert_match(/No hay semanas/, error.message)
   end
 
-  test "rechaza desplazamientos de más de un año" do
-    assert_raises(PlanShift::Invalid) { PlanShift.call(from: plan_weeks(:s4), days: 366) }
-    assert_raises(PlanShift::Invalid) { PlanShift.call(from: plan_weeks(:s4), days: -10**12) }
-    assert_equal Date.new(2026, 12, 7), plan_weeks(:s4).reload.starts_on
+  test "rechaza cero, lo que no es un número entero y más de un año" do
+    [ 0, nil, 366, -10**12 ].each do |days|
+      assert_raises(PlanShift::Invalid) { PlanShift.call(after: Date.new(2026, 12, 9), days:) }
+    end
+    assert_equal Date.new(2026, 12, 14), plan_weeks(:s5).reload.starts_on
   end
 
   test "la semana actual sigue a las fechas nuevas" do
-    today = Date.new(2026, 12, 9)
-    assert_equal plan_weeks(:s4), PlanWeek.current(today)
+    PlanShift.call(after: Date.new(2026, 12, 9), days: 3)
 
-    PlanShift.call(from: plan_weeks(:s4), days: 7)
-
-    assert_equal plan_weeks(:s1), PlanWeek.current(today) # S1 se alarga hasta el 13-12
-    assert_equal plan_weeks(:s4), PlanWeek.current(Date.new(2026, 12, 14))
+    assert_equal plan_weeks(:s4), PlanWeek.current(Date.new(2026, 12, 16)) # S4 se alarga hasta el 16-12
+    assert_equal plan_weeks(:s5), PlanWeek.current(Date.new(2026, 12, 17))
   end
 end
