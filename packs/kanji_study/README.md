@@ -38,6 +38,7 @@ Al eliminar una pieza, una palabra o un grupo, los kanji no se tocan.
 | Sidebar | Rutas | Qué hace |
 |---|---|---|
 | 未完 Pendientes | `resources :pending_kanjis, path: "pending", only: %i[index show edit update]` | Kanji incompletos con filtros (semana, por defecto la actual; lección; lo que falta) y edición en la misma fila. Las lecturas se escriben como texto: on `ショク、ジキ`, kun `た.べる、く.う` |
+| 苦手 Difíciles | `resources :difficult_kanjis, path: "difficult", only: :index` (y `/leeches` redirige) | Kanji que se resisten (`DifficultKanjis`, sobre `Srs::Card.leeches`): una fila por kanji con sus tarjetas falladas, su mnemotecnia y un enlace para reescribirla. El inicio avisa cuántos hay |
 | 漢字 Kanji | `resources :kanjis` | Listado por semana con filtro (Turbo Frame), ficha (lecturas, piezas, palabras, grupos, estado de sabido) y formulario con lecturas anidadas y piezas como chips |
 | 言葉 Palabras | `resources :words, except: :show` | Listado con búsqueda mientras se escribe y formulario. Desde la ficha de un kanji se puede crear una palabra que vuelve a esa ficha (`return_to_kanji`) |
 | 部品 Piezas | `resources :components, except: :show` | Tarjetas de piezas con los kanji que las usan |
@@ -98,8 +99,9 @@ Registra dos secciones en la página de cada semana (`config/initializers/plan_w
 |---|---|---|
 | `PlanKanjiSeeder` | `db/seeds/plan.csv` (columna `kanji`) | Los 196 kanji del plan, en su semana y orden |
 | `ConfusableGroupSeeder` | `db/seeds/confusable_groups.csv` | Los 22 grupos y los 8 kanji de referencia (人 日 目 干 会 小 大 水) |
+| `MnemonicSeeder` | `db/seeds/mnemonics.csv` | Mnemotecnias (地 場 階), solo en kanji que aún no tienen. Sola: `bin/rails kanji_study:mnemonics` (no toca tarjetas) |
 
-Los dos son idempotentes y no sobrescriben lo editado. Corren con `bin/rails db:seed`,
+Todos son idempotentes y no sobrescriben lo editado. Corren con `bin/rails db:seed`,
 después de `PlanSeeder` (core). Al final, `CardSync.sync_all` crea las tarjetas de repaso
 (196 kanji × 2 + los grupos en modo tarjeta).
 
