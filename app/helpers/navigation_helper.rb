@@ -47,8 +47,9 @@ module NavigationHelper
     nav_entries.flat_map { |entry| entry.is_a?(NavGroup) ? entry.items : [ entry ] }
   end
 
+  # También bajo su índice aunque la página no esté en la lista (p. ej. una lección sin contenido).
   def nav_group_active?(group)
-    group.items.any? { |item| nav_item_active?(item) }
+    request.path.start_with?("#{group.path}/") || group.items.any? { |item| nav_item_active?(item) }
   end
 
   # Abierto si contiene la página actual o si se dejó abierto (cookie del controlador sidebar).

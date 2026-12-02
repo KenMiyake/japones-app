@@ -75,6 +75,14 @@ class SidebarTest < ActionDispatch::IntegrationTest
     assert_select "#nav-group-lessons a[aria-current=page][href=?]", lesson_path(lessons(:l08))
   end
 
+  test "en una lección que no está en la lista, el menú Lecciones sigue activo y abierto" do
+    get lesson_path(lessons(:l09))
+
+    assert_select "button[aria-controls=nav-group-lessons][aria-expanded=true]"
+    assert_select "li[data-nav-group] > a[href=?][aria-current=true]", lessons_path
+    assert_select "#nav-group-lessons a[aria-current=page]", count: 0
+  end
+
   test "con el menú colapsado, el icono del grupo enlaza a su índice" do
     get root_path
 

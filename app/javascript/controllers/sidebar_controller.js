@@ -45,6 +45,8 @@ export default class extends Controller {
     document.cookie = `nav_group_${key}=${open ? 1 : 0}; path=/; max-age=31536000; SameSite=Lax`
   }
 
+  // Para el tutorial: abre el menú solo mientras se muestra el paso; a propósito no guarda
+  // la cookie, para no cambiar el estado que dejó el usuario.
   revealGroup({ target }) {
     const button = target.closest("[data-nav-group]")?.querySelector("button[aria-controls]")
     if (button && button !== target) this.#setGroup(button, true)
