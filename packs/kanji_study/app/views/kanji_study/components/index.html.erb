@@ -4,7 +4,7 @@
 <div class="flex flex-wrap items-start justify-between gap-4">
   <%= render Ui::PageHeaderComponent.new(kanji: "部品", reading: "ぶひん", title: "Piezas",
              subtitle: "Los componentes de los kanji, con los nombres de tus mnemotecnias.") %>
-  <%= link_to "Nueva pieza", new_component_path, class: ui_button_class(:primary, "mt-8") %>
+  <%= link_to "Nueva pieza", new_component_path, class: ui_button_class(:primary, "mt-8 max-lg:hidden") %>
 </div>
 
 <% if @components.empty? %>
@@ -23,7 +23,7 @@
         <div class="min-w-0 flex-1">
           <div class="flex items-baseline justify-between gap-2">
             <p class="truncate font-medium"><%= component.name || component.character %></p>
-            <%= link_to "Editar", edit_component_path(component), class: "text-xs text-nezumi hover:text-sumi" %>
+            <%= link_to "Editar", edit_component_path(component), class: "max-lg:hidden text-xs text-nezumi hover:text-sumi" %>
           </div>
           <p class="text-sm <%= component.meaning_es ? "text-nezumi" : "text-sumi/30" %>">
             <%= component.meaning_es || "Sin significado" %>

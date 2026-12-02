@@ -1,0 +1,41 @@
+<%# Barra de navegación inferior (solo móvil, por debajo de lg; ADR 0008).
+    En el escritorio manda el menú lateral. «Más» abre el cajón lateral con el resto. %>
+<% item_class = "relative flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] transition-colors" %>
+<% active_class = "text-sumi before:absolute before:inset-x-1/4 before:top-0 before:h-[3px] before:rounded-b-full before:bg-shu" %>
+<% inactive_class = "text-nezumi hover:text-sumi" %>
+
+<nav id="bottom_nav" aria-label="Navegación inferior"
+     class="fixed inset-x-0 bottom-0 z-20 border-t border-sumi/10 bg-kinari/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden print:hidden">
+  <ul class="flex">
+    <% bottom_nav_items.each do |item| %>
+      <% active = nav_item_active?(item) %>
+      <% pending = item.key == :review ? review_pending_count : 0 %>
+      <li class="flex flex-1">
+        <%= link_to item.path, "aria-current": (active ? "page" : nil),
+              class: [ item_class, active ? active_class : inactive_class ] do %>
+          <span class="relative font-kanji text-lg leading-none <%= active ? "text-shu" : "" %>" aria-hidden="true">
+            <%= item.kanji %>
+            <% if pending.positive? %>
+              <span class="absolute -right-3.5 -top-2 grid min-w-5 place-items-center rounded-full bg-shu px-1 font-sans text-[10px] font-medium leading-5 text-washi"
+                    data-review-count><%= pending > 99 ? "99+" : pending %></span>
+            <% end %>
+          </span>
+          <span><%= item.label %></span>
+          <% if pending.positive? %>
+            <span class="sr-only">: <%= pluralize(pending, "tarjeta", plural: "tarjetas") %> para hoy</span>
+          <% end %>
+        <% end %>
+      </li>
+    <% end %>
+
+    <li class="flex flex-1">
+      <% more_active = more_nav_active? %>
+      <button type="button" data-action="sidebar#open" data-sidebar-target="opener"
+              aria-controls="sidebar" aria-expanded="false"
+              class="<%= [ item_class, more_active ? active_class : inactive_class ].join(" ") %>">
+        <span class="font-kanji text-lg leading-none <%= more_active ? "text-shu" : "" %>" aria-hidden="true">他</span>
+        <span>Más</span>
+      </button>
+    </li>
+  </ul>
+</nav>

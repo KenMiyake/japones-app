@@ -1,0 +1,33 @@
+<%# Menú desplegable del sidebar (NavGroup). El botón abre y cierra la lista (controlador
+    sidebar, que guarda el estado en una cookie). Con el sidebar colapsado (escritorio, solo
+    iconos) se ve solo el icono, que enlaza al índice del grupo. %>
+<% active = nav_group_active?(group) %>
+<% open = nav_group_open?(group) %>
+<% list_id = "nav-group-#{group.key}" %>
+<li data-nav-group>
+  <button type="button" data-action="sidebar#toggleGroup" data-sidebar-key-param="<%= group.key %>"
+          data-tour="<%= group.key %>" aria-expanded="<%= open %>" aria-controls="<%= list_id %>"
+          class="group/navgroup flex w-full items-center gap-3 rounded-md py-2 pl-1.5 pr-2 text-left transition-colors duration-200
+                 <%= active ? "text-sumi" : "text-sumi/75 hover:bg-sumi/[0.04] hover:text-sumi" %> lg:group-data-collapsed/sidebar:hidden">
+    <span class="grid size-9 shrink-0 place-items-center font-kanji text-[15px] tracking-tight <%= active ? "text-shu" : "" %>"
+          aria-hidden="true"><%= group.kanji %></span>
+    <span class="flex-1 whitespace-nowrap text-sm font-medium"><%= group.label %></span>
+    <svg class="size-3.5 text-nezumi transition-transform duration-200 group-aria-expanded/navgroup:rotate-180 motion-reduce:transition-none"
+         viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+
+  <%= link_to group.path, title: group.label, "aria-current": (active ? "true" : nil),
+        class: "hidden items-center rounded-md py-2 pl-1.5 pr-2 transition-colors duration-200 lg:group-data-collapsed/sidebar:flex
+                #{active ? "bg-sumi/[0.06] text-shu" : "text-sumi/75 hover:bg-sumi/[0.04] hover:text-sumi"}" do %>
+    <span class="grid size-9 shrink-0 place-items-center font-kanji text-[15px] tracking-tight"><%= group.kanji %></span>
+    <span class="sr-only"><%= group.label %></span>
+  <% end %>
+
+  <ul id="<%= list_id %>" class="mt-1 space-y-1 pl-3 lg:group-data-collapsed/sidebar:hidden" <%= "hidden" unless open %>>
+    <% group.items.each do |item| %>
+      <li class="<%= "max-lg:hidden" if item.desktop_only %>"><%= render "layouts/nav_link", item: %></li>
+    <% end %>
+  </ul>
+</li>

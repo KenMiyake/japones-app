@@ -27,10 +27,10 @@
               <% end %>
               <% if entry.word %>
                 <%= link_to "Editar palabra", edit_word_path(entry.word),
-                      class: "mt-1 inline-block text-xs text-nezumi underline-offset-4 hover:text-shu hover:underline print:hidden" %>
+                      class: "mt-1 inline-block text-xs text-nezumi underline-offset-4 hover:text-shu hover:underline max-lg:hidden print:hidden" %>
               <% else %>
                 <%= link_to "Añadir lectura", edit_vocabulary_entry_path(entry),
-                      class: "mt-1 inline-block text-xs text-shu underline-offset-4 hover:underline print:hidden" %>
+                      class: "mt-1 inline-block text-xs text-shu underline-offset-4 hover:underline max-lg:hidden print:hidden" %>
               <% end %>
             </div>
           </li>

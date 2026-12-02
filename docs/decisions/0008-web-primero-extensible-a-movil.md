@@ -40,7 +40,11 @@ nunca eligiendo entre opciones. Las vencidas van antes que las nuevas.
 ## Pendiente (en orden)
 
 1. ~~Repaso táctil~~ (hecho: barra fija, tocar para girar, sin pistas de teclado en táctil).
-2. Barra de navegación inferior y modo enfocado durante el repaso.
+2. ~~Barra de navegación inferior y modo enfocado durante el repaso~~ (hecho: Inicio · Repaso
+   con contador · Plan · Más, que abre el cajón lateral; en /review, sin cabecera ni barra y
+   con «←» al inicio).
 3. `lang="ja"` en todo el texto japonés y fuentes servidas por la app (subconjunto de Noto).
 4. Tokens semánticos de color y modo oscuro.
-5. Ocultar la edición en el móvil.
+5. ~~Ocultar la edición en el móvil~~ (hecho: crear, editar y borrar con `max-lg:hidden`;
+   las rutas siguen disponibles; Pendientes no aparece en el cajón del móvil porque
+   allí todo es completar).
