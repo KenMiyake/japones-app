@@ -40,9 +40,10 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "a#home_review[href=?]", review_path, /1 tarjeta para hoy/
   end
 
-  test "ninguna sección del sidebar aparece activa en el inicio" do
+  test "en el inicio solo Inicio aparece activo en el sidebar" do
     get root_path
 
-    assert_select "aside#sidebar nav a[aria-current]", count: 0
+    assert_select "aside#sidebar nav a[aria-current]", count: 1
+    assert_select "aside#sidebar nav a[aria-current=page][href=?]", root_path
   end
 end

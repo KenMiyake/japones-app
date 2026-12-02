@@ -15,11 +15,71 @@ class SidebarTest < ActionDispatch::IntegrationTest
     assert_select "aside#sidebar nav a[aria-current=page]", /Plan/
   end
 
-  test "todas las secciones del sidebar son enlaces" do
+  test "arriba van Inicio, Repaso y Plan sueltos y luego los menús Kanji y Lecciones" do
+    get plan_weeks_path
+
+    assert_select "aside#sidebar nav > ul > li:not([data-nav-group]) > a[href]", 3 do |links|
+      assert_equal [ root_path, review_path, plan_weeks_path ], links.map { |a| a["href"] }
+    end
+    assert_select "aside#sidebar nav > ul > li[data-nav-group] > button", 2 do |buttons|
+      assert_equal [ "漢字 Kanji", "課 Lecciones" ], buttons.map { |b| b.text.squish }
+    end
+  end
+
+  test "el menú Kanji agrupa sus secciones, con Pendientes solo en el escritorio" do
+    get plan_weeks_path
+
+    assert_select "#nav-group-kanji_menu" do
+      assert_select "a", 6
+      [ kanjis_path, words_path, components_path, confusable_groups_path, known_kanjis_path ].each do |path|
+        assert_select "li:not([class~='max-lg:hidden']) > a[href=?]", path
+      end
+      assert_select "li[class~='max-lg:hidden'] > a[href=?]", pending_kanjis_path
+    end
+  end
+
+  test "el menú Lecciones lista las que tienen contenido y enlaza a todas" do
+    Minna::Importer.call(source_dir: Rails.root.join("packs/minna/test/fixtures/files/guide"))
+    get plan_weeks_path
+
+    assert_select "#nav-group-lessons" do
+      assert_select "a[href=?]", lesson_path(lessons(:l08)), /L08.*Prueba de importación/m
+      assert_select "a[href=?]", lesson_path(lessons(:l01)), count: 0
+      assert_select "a[href=?]", lessons_path, /Todas las lecciones/
+    end
+  end
+
+  test "los menús son botones accesibles; solo se abre el de la sección actual" do
+    get kanjis_path
+
+    assert_select "button[aria-controls=nav-group-kanji_menu][aria-expanded=true]"
+    assert_select "#nav-group-kanji_menu:not([hidden]) a[aria-current=page]", /Kanji/
+    assert_select "button[aria-controls=nav-group-lessons][aria-expanded=false]"
+    assert_select "#nav-group-lessons[hidden]"
+  end
+
+  test "un menú que se dejó abierto sigue abierto" do
+    cookies[:nav_group_lessons] = "1"
+    get plan_weeks_path
+
+    assert_select "button[aria-controls=nav-group-lessons][aria-expanded=true]"
+    assert_select "#nav-group-lessons:not([hidden])"
+    assert_select "#nav-group-kanji_menu[hidden]"
+  end
+
+  test "«Todas las lecciones» solo está activa en el índice" do
+    Minna::Importer.call(source_dir: Rails.root.join("packs/minna/test/fixtures/files/guide"))
+    get lesson_path(lessons(:l08))
+
+    assert_select "#nav-group-lessons a[aria-current=page]", count: 1
+    assert_select "#nav-group-lessons a[aria-current=page][href=?]", lesson_path(lessons(:l08))
+  end
+
+  test "con el menú colapsado, el icono del grupo enlaza a su índice" do
     get root_path
 
-    assert_select "aside#sidebar nav a", 9
-    assert_select "aside#sidebar nav span[aria-disabled=true]", count: 0
+    assert_select "li[data-nav-group] > a[href=?][title=Kanji]", kanjis_path
+    assert_select "li[data-nav-group] > a[href=?][title=Lecciones]", lessons_path
   end
 
   test "renderiza el sidebar colapsado según la cookie, sin esperar al JS" do
