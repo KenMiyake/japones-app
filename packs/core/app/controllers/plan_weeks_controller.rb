@@ -2,7 +2,7 @@
 
 class PlanWeeksController < ApplicationController
   def index
-    @plan_weeks = PlanWeek.ordered
+    @plan_weeks = PlanWeek.ordered_with_ends
   end
 
   def show
