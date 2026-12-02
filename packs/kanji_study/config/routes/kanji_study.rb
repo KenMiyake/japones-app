@@ -20,8 +20,10 @@ scope module: :kanji_study do
   # Pendientes: kanji por completar, con edición en la misma fila (/pending, /pending/食/edit)
   resources :pending_kanjis, path: "pending", only: %i[index show edit update]
 
-  # Sanguijuelas: kanji que se fallan una y otra vez, con su mnemotecnia (/leeches)
-  resources :leech_kanjis, path: "leeches", only: :index
+  # Difíciles: kanji que se fallan una y otra vez, con su mnemotecnia (/difficult).
+  # /leeches era su ruta anterior.
+  resources :difficult_kanjis, path: "difficult", only: :index
+  get "leeches", to: redirect("/difficult")
 
   # Palabras de ejemplo (se enlazan solas con sus kanji)
   resources :words, except: :show

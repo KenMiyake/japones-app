@@ -1,14 +1,14 @@
 # typed: true
 
 module KanjiStudy
-  # Kanji sanguijuela: los que tienen alguna tarjeta (Leer o Escribir) que se falla una y
-  # otra vez (ver Srs::Card.leeches). Una fila por kanji, con sus tarjetas falladas, primero
+  # Kanji difíciles: los que tienen alguna tarjeta (Leer o Escribir) que se falla una y
+  # otra vez (las "leeches" de srs, ver Srs::Card.leeches). Una fila por kanji, con sus tarjetas falladas, primero
   # los más olvidados y, a igualdad, los más fallados en los últimos 7 días. No se suman: un
   # "again" en repaso cuenta como olvido y como fallo reciente a la vez.
   #
-  #   LeechKanjis.new.rows  # => [Row(kanji: 階, cards: [Leer, Escribir], agains: {id => 2}), …]
-  #   LeechKanjis.new.count # => 3
-  class LeechKanjis
+  #   DifficultKanjis.new.rows  # => [Row(kanji: 階, cards: [Leer, Escribir], agains: {id => 2}), …]
+  #   DifficultKanjis.new.count # => 3
+  class DifficultKanjis
     # agains: "again" de cada tarjeta en la última semana (card_id => n).
     Row = Data.define(:kanji, :cards, :agains) do
       def recent_agains(card = nil) = card ? agains.fetch(card.id, 0) : agains.values.sum
@@ -20,7 +20,7 @@ module KanjiStudy
     end
 
     def rows
-      cards = leech_cards.to_a
+      cards = difficult_cards.to_a
       return [] if cards.empty?
 
       agains = Srs::Review.recent_agains(@now).where(card_id: cards.map(&:id)).group(:card_id).count
@@ -34,12 +34,12 @@ module KanjiStudy
     end
 
     def count
-      leech_cards.distinct.count(:reviewable_id)
+      difficult_cards.distinct.count(:reviewable_id)
     end
 
     private
 
-    def leech_cards
+    def difficult_cards
       Srs::Card.leeches(@now).where(reviewable_type: Kanji.polymorphic_name)
     end
   end

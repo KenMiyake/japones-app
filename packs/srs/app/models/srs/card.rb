@@ -18,8 +18,8 @@ module Srs
     validates :card_type, presence: true, uniqueness: { scope: %i[reviewable_type reviewable_id] }
     validates :due_at, presence: true
 
-    # Sanguijuelas: tarjetas que se fallan una y otra vez. No es un estado: se calcula del
-    # historial (olvidadas LEECH_LAPSES veces o más, o con un "again" en la última semana).
+    # Leeches (sanguijuelas, el término de Anki): tarjetas que se fallan una y otra vez. En la
+    # interfaz de kanji se llaman "Difíciles". No es un estado: se calcula del historial (olvidadas LEECH_LAPSES veces o más, o con un "again" en la última semana).
     LEECH_LAPSES = 2
     LEECH_WINDOW = 7.days
 

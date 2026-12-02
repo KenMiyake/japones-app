@@ -23,7 +23,7 @@
     <%# El repaso de hoy, lo primero de cada día. %>
     <% pending = @review_counts.values.sum %>
     <%= link_to review_path, id: "home_review",
-          class: "group #{@leech_count.positive? ? 'mb-1' : 'mb-10'} flex items-center justify-between gap-4 border-2 border-sumi bg-white/60 px-5 py-4 transition-colors hover:bg-white" do %>
+          class: "group #{@difficult_count.positive? ? 'mb-1' : 'mb-10'} flex items-center justify-between gap-4 border-2 border-sumi bg-white/60 px-5 py-4 transition-colors hover:bg-white" do %>
       <span>
         <span class="font-kanji text-xl font-bold">復習</span>
         <span class="ml-3 text-sm">
@@ -38,12 +38,12 @@
       <span class="text-sumi/40 transition-colors group-hover:text-shu" aria-hidden="true">→</span>
     <% end %>
 
-    <%# Aviso discreto: los kanji que se resisten (sanguijuelas), si los hay. %>
-    <% if @leech_count.positive? %>
-      <%= link_to leech_kanjis_path, id: "home_leeches",
+    <%# Aviso discreto: los kanji difíciles (los que se resisten), si los hay. %>
+    <% if @difficult_count.positive? %>
+      <%= link_to difficult_kanjis_path, id: "home_difficult",
             class: "mb-8 flex min-h-11 items-center gap-2 text-sm text-nezumi transition-colors hover:text-shu" do %>
         <span class="font-kanji">苦手</span>
-        <span><%= @leech_count %> kanji que se te <%= @leech_count == 1 ? "resiste" : "resisten" %></span>
+        <span><%= @difficult_count %> kanji que se te <%= @difficult_count == 1 ? "resiste" : "resisten" %></span>
         <span aria-hidden="true">→</span>
       <% end %>
     <% end %>

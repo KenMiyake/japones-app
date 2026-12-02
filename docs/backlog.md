@@ -46,7 +46,7 @@ Con Docker encendido (`docker compose up -d`), comprobar lo que quedó sin verif
 | 2 | Completar los kanji con `kanji.txt` (clave y frase de ejemplo) | Alta | En parte: `minna:import` ya llena significado, lecturas y lección |
 | 3 | Grupos para distinguir desde la guía | Media | Por hacer |
 | 4 | Desplazar el plan | Media | Por hacer |
-| 5 | Vista de "sanguijuelas" | Media | ✅ Hecho (`/leeches`) |
+| 5 | Vista de kanji difíciles ("sanguijuelas") | Media | ✅ Hecho (`/difficult`) |
 | 6 | Pack Minna no Nihongo (fases a–f) | Media | En curso: 6a hecha (kanji, vocabulario y checklist) |
 
 ---
@@ -132,7 +132,7 @@ Criterios de aceptación:
 - [ ] Las fechas reflejan el calendario real del usuario (S1 empieza el 15-11-2026).
 - [ ] `PlanWeek.current(hoy)` coincide con la bitácora del usuario.
 
-## 5. Vista de "sanguijuelas" en lugar de un estado "difícil"
+## 5. Vista de kanji difíciles ("sanguijuelas") en lugar de un estado "difícil"
 
 **Prioridad:** media. No se agrega un estado "difícil": las sanguijuelas se calculan a
 partir del historial de repaso.
@@ -142,9 +142,10 @@ Qué incluye:
 - Listar los kanji con `lapses ≥ 2` o con un *again* en los últimos 7 días.
 - Mostrar su mnemotecnia y un enlace para reescribirla.
 
-Hecho: `/leeches` (苦手 Sanguijuelas en el menú). La consulta genérica está en srs
-(`Srs::Card.leeches`) y la vista en kanji_study (`KanjiStudy::LeechKanjis`, una fila por
-kanji con Leer y Escribir juntas). El inicio avisa "N kanji que se te resisten" si hay.
+Hecho: `/difficult` (苦手 Difíciles en el menú; Ken prefirió ese nombre a "sanguijuelas").
+La consulta genérica está en srs (`Srs::Card.leeches`, el término de Anki) y la vista en
+kanji_study (`KanjiStudy::DifficultKanjis`, una fila por kanji con Leer y Escribir
+juntas). El inicio avisa "N kanji que se te resisten" si hay. `/leeches` redirige.
 Las notas se cargan con `bin/rails kanji_study:mnemonics` (`MnemonicSeeder`, solo si el
 kanji no tiene mnemotecnia; también corre dentro de `db:seed`).
 
@@ -191,7 +192,7 @@ Estudiar la lección hace avanzar el repaso real, casi sin darse cuenta.
 ### 6c. Ejercicios
 
 - [ ] Los ejercicios de §8 muestran la solución solo después de responder.
-- [ ] Los fallos alimentan la vista de sanguijuelas (punto 5).
+- [ ] Los fallos alimentan la vista de difíciles (punto 5).
 
 ### 6d. Repaso de la lección
 

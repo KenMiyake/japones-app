@@ -13,7 +13,7 @@ module NavigationHelper
       NavItem.new("復習", "Repaso", review_path, :review),
       NavItem.new("課", "Lecciones", lessons_path, :lessons),
       NavItem.new("未完", "Pendientes", pending_kanjis_path, :pending),
-      NavItem.new("苦手", "Sanguijuelas", leech_kanjis_path, :leeches),
+      NavItem.new("苦手", "Difíciles", difficult_kanjis_path, :difficult),
       NavItem.new("漢字", "Kanji", kanjis_path, :kanji),
       NavItem.new("言葉", "Palabras", words_path, :words),
       NavItem.new("部品", "Piezas", components_path, :components),

@@ -7,6 +7,6 @@ class HomeController < ApplicationController
     @current_week = PlanWeek.current
     @next_week = PlanWeek.where(starts_on: Date.current..).ordered.first unless @current_week
     @review_counts = Srs::ReviewQueue.new.counts
-    @leech_count = KanjiStudy::LeechKanjis.new.count
+    @difficult_count = KanjiStudy::DifficultKanjis.new.count
   end
 end

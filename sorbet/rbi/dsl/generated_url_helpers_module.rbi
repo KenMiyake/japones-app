@@ -28,6 +28,9 @@ module GeneratedUrlHelpersModule
   def confusable_groups_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def difficult_kanjis_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def edit_component_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -61,7 +64,7 @@ module GeneratedUrlHelpersModule
   def known_kanjis_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def leech_kanjis_url(*args); end
+  def leeches_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def lesson_url(*args); end

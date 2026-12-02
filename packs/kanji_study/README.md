@@ -38,7 +38,7 @@ Al eliminar una pieza, una palabra o un grupo, los kanji no se tocan.
 | Sidebar | Rutas | Qué hace |
 |---|---|---|
 | 未完 Pendientes | `resources :pending_kanjis, path: "pending", only: %i[index show edit update]` | Kanji incompletos con filtros (semana, por defecto la actual; lección; lo que falta) y edición en la misma fila. Las lecturas se escriben como texto: on `ショク、ジキ`, kun `た.べる、く.う` |
-| 苦手 Sanguijuelas | `resources :leech_kanjis, path: "leeches", only: :index` | Kanji que se resisten (`LeechKanjis`, sobre `Srs::Card.leeches`): una fila por kanji con sus tarjetas falladas, su mnemotecnia y un enlace para reescribirla. El inicio avisa cuántos hay |
+| 苦手 Difíciles | `resources :difficult_kanjis, path: "difficult", only: :index` (y `/leeches` redirige) | Kanji que se resisten (`DifficultKanjis`, sobre `Srs::Card.leeches`): una fila por kanji con sus tarjetas falladas, su mnemotecnia y un enlace para reescribirla. El inicio avisa cuántos hay |
 | 漢字 Kanji | `resources :kanjis` | Listado por semana con filtro (Turbo Frame), ficha (lecturas, piezas, palabras, grupos, estado de sabido) y formulario con lecturas anidadas y piezas como chips |
 | 言葉 Palabras | `resources :words, except: :show` | Listado con búsqueda mientras se escribe y formulario. Desde la ficha de un kanji se puede crear una palabra que vuelve a esa ficha (`return_to_kanji`) |
 | 部品 Piezas | `resources :components, except: :show` | Tarjetas de piezas con los kanji que las usan |
