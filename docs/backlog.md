@@ -120,11 +120,12 @@ Hecho:
 - Cada semana guarda solo su inicio y dura hasta la víspera de la siguiente (la última, siete
   días). Así la S1 puede durar dos semanas sin columnas nuevas, y `PlanWeek.current` es la
   última semana que ya empezó y no ha terminado.
-- `PlanShift`: "desplazar desde la semana X, N días" (N negativo adelanta) mueve X y las
-  siguientes en una transacción; no deja que X empiece antes o a la vez que la anterior. El
-  modelo valida que las semanas no se solapen ni se desordenen.
-- En `/plan_weeks`, "Desplazar el plan" (solo escritorio, ADR 0008) con vista previa de las
-  nuevas fechas.
+- `PlanShift`: "me atrasé / adelanté N días a fecha de D" corre N días, en una transacción,
+  todo lo que empieza después de D; la semana en curso ese día se alarga o se acorta.
+  No deja esa semana sin días y limita N a ±365. El modelo valida que las semanas no se
+  solapen ni se desordenen.
+- En `/plan_weeks`, "Me atrasé o me adelanté" (solo escritorio, ADR 0008; fecha de hoy por
+  defecto) con vista previa de las nuevas fechas.
 - `bin/rails plan:calendario_real` (idempotente) deja el calendario real:
   - S1: del 15-11 al 29-11-2026 (dos semanas).
   - S2: desde el lunes 30-11.
@@ -133,7 +134,7 @@ Hecho:
 
 Criterios de aceptación:
 
-- [x] Desplazar desde la semana X mueve X y las siguientes, y deja igual las anteriores.
+- [x] Desplazar a partir de una fecha corre lo que empieza después y deja igual lo anterior.
 - [ ] Las fechas reflejan el calendario real del usuario (S1 empieza el 15-11-2026): falta
       correr `bin/rails plan:calendario_real` en la base de desarrollo.
 - [x] `PlanWeek.current(hoy)` coincide con la bitácora del usuario (tras correr la tarea, el
