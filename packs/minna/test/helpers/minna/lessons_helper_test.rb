@@ -13,8 +13,22 @@ module Minna
                    furigana("教える[おしえる]、練習[れんしゅう]")
     end
 
-    test "si la lectura no termina con el okurigana, el ruby cubre todo" do
-      assert_equal "<ruby>今日は<rt>きょうわ</rt></ruby>", furigana("今日は[きょうわ]")
+    test "con kana en medio, un ruby por tramo de kanji" do
+      assert_equal "<ruby>食<rt>た</rt></ruby>べ<ruby>物<rt>もの</rt></ruby>", furigana("食べ物[たべもの]")
+    end
+
+    test "el kana inicial queda fuera del ruby y no se repite" do
+      assert_equal "お<ruby>父<rt>とう</rt></ruby>さん", furigana("お父さん[おとうさん]")
+    end
+
+    test "las partículas de alrededor no entran en el ruby" do
+      assert_equal "<ruby>日本語<rt>にほんご</rt></ruby>は", furigana("日本語は[にほんご]")
+      assert_equal "これは<ruby>私<rt>わたし</rt></ruby>", furigana("これは私[わたし]")
+    end
+
+    test "furigana_words no parte las palabras: el salto solo cae tras 、" do
+      assert_equal '<span class="whitespace-nowrap">買い物、</span><span class="whitespace-nowrap">飲み物</span>',
+                   furigana_words("買い物、飲み物")
     end
 
     test "furigana_class marca solo los textos con furigana" do

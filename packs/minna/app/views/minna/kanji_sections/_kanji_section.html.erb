@@ -19,7 +19,7 @@
             <% if entry.kun_text.present? && entry.kun_text != "—" %><span><%= entry.kun_text %></span><% end %>
           </p>
           <% if entry.compounds.present? %>
-            <p class="furigana mt-2 font-kanji text-[15px] text-nezumi"><%= furigana(entry.compounds) %></p>
+            <p class="furigana mt-2 text-[15px] text-nezumi" lang="ja"><%= furigana_words(entry.compounds) %></p>
           <% end %>
           <% if entry.why_now.present? %>
             <p class="mt-2 text-[13px] text-nezumi <%= furigana_class(entry.why_now) || "leading-relaxed" %>">
