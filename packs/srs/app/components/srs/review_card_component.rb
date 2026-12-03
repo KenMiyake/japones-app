@@ -5,7 +5,7 @@ module Srs
   # cuatro respuestas con el intervalo que daría cada una. Las caras las dibuja el componente
   # del dominio (Srs::CardFaces). Teclado: espacio gira, 1–4 responde.
   #
-  #   render Srs::ReviewCardComponent.new(card:, return_to: lesson_path(lesson, anchor: "tarjetas"))
+  #   render Srs::ReviewCardComponent.new(card:, return_to: lesson_path(lesson, tab: "tarjetas", anchor: "tarjetas"))
   #
   # return_to: a dónde volver después de responder (por defecto, /review).
   # standalone: la tarjeta es lo único de la página (/review). En el móvil la barra de

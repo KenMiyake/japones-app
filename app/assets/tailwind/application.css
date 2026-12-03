@@ -94,6 +94,41 @@
   }
 }
 
+/* Furigana (pack minna): bloques con ruby. La lectura a 0.6em del texto, nunca por debajo
+   de 10 px, y el interlineado justo para que no choque con la línea de arriba. */
+@layer components {
+  .furigana {
+    line-height: 2.1;
+  }
+
+  /* El ruby va centrado sobre su base: si la lectura es más ancha, la base no se abre
+     (教室 no pasa a 教 室); la lectura sobresale por los lados. */
+  .furigana ruby {
+    ruby-align: center;
+  }
+
+  .furigana rt {
+    font-size: max(0.6em, 10px);
+    line-height: 1;
+    ruby-align: center;
+  }
+}
+
+/* Pestañas de la lección (pack minna, controlador tabs): los paneles no elegidos se ocultan
+   desde el servidor, sin parpadeo. Al imprimir se ven todos (y sin JavaScript, por el
+   <noscript> de la vista). No se usa el atributo hidden: el preflight lo fija con !important. */
+@layer components {
+  [data-tab-inactive] {
+    display: none;
+  }
+
+  @media print {
+    [data-tab-inactive] {
+      display: block;
+    }
+  }
+}
+
 /* Fuera de las capas a propósito: así ganan a las utilidades de display (flex, inline-flex…). */
 
 /* Modo edición (D4, LayoutHelper#editing?): lo de crear, editar y borrar lleva data-edit-only

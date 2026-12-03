@@ -10,22 +10,22 @@
   <% end %>
 <% end %>
 
+<% written, unwritten = @lessons.partition { |lesson| @section_counts[lesson.id].to_i.positive? } %>
 <ol class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-  <% @lessons.each do |lesson| %>
-    <% written = @section_counts[lesson.id].to_i.positive? %>
+  <% written.each do |lesson| %>
     <li id="<%= dom_id(lesson) %>">
-      <% if written %>
-        <%= link_to lesson_path(lesson),
-              class: "flex h-full items-baseline gap-4 border border-sumi/20 bg-white/60 px-5 py-4 transition-colors hover:border-sumi hover:bg-white" do %>
-          <span class="w-10 shrink-0 font-kanji text-lg font-bold"><%= lesson.code %></span>
-          <span><%= lesson.title.presence || "Sin título" %></span>
-        <% end %>
-      <% else %>
-        <div class="flex h-full items-baseline gap-4 border border-dashed border-sumi/15 px-5 py-4 text-sumi/35">
-          <span class="w-10 shrink-0 font-kanji text-lg font-bold"><%= lesson.code %></span>
-          <span class="italic">Sin escribir</span>
-        </div>
+      <%= link_to lesson_path(lesson),
+            class: "flex h-full items-baseline gap-4 border border-sumi/20 bg-white/60 px-5 py-4 transition-colors hover:border-sumi hover:bg-white" do %>
+        <span class="w-10 shrink-0 text-lg font-bold"><%= lesson.code %></span>
+        <span><%= lesson.title.presence || "Sin título" %></span>
       <% end %>
     </li>
   <% end %>
 </ol>
+
+<%# Las que faltan, en una línea discreta: no pesan más que las escritas. %>
+<% if unwritten.any? %>
+  <p id="unwritten_lessons" class="mt-6 text-sm text-nezumi">
+    <%= lesson_code_ranges(unwritten) %> · sin escribir
+  </p>
+<% end %>

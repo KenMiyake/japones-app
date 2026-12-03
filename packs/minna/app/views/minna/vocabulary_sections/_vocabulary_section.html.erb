@@ -8,29 +8,31 @@
   <% groups.each do |group, entries| %>
     <div>
       <h3 class="mb-3 text-lg font-medium"><%= t("minna.vocabulary_groups.#{group}") %></h3>
-      <ul class="divide-y divide-sumi/10 border-y border-sumi/15">
+      <%# En pantallas anchas, dos columnas que se leen de arriba abajo. %>
+      <ul class="border-b border-sumi/15 lg:columns-2 lg:gap-x-12">
         <% entries.each do |entry| %>
-          <li id="<%= dom_id(entry) %>" class="grid gap-x-6 gap-y-1 py-3 sm:grid-cols-[13rem_1fr]">
+          <li id="<%= dom_id(entry) %>" class="grid break-inside-avoid gap-x-6 gap-y-1 border-t border-sumi/15 py-3 sm:grid-cols-[13rem_1fr] lg:grid-cols-[9rem_1fr]">
             <div>
               <span class="font-kanji text-xl"><%= entry.term %></span>
               <% if entry.reading.present? && entry.reading != entry.term %>
-                <span class="ml-2 text-sm text-nezumi"><%= entry.reading %></span>
+                <%# En dos columnas, la lectura va debajo: no se corta (電子マネー). %>
+                <span class="ml-2 text-sm text-nezumi lg:ml-0 lg:block"><%= entry.reading %></span>
               <% end %>
             </div>
             <div class="text-sm">
-              <p class="flex flex-wrap items-baseline gap-2">
+              <p class="flex flex-wrap items-baseline gap-2 <%= furigana_class(entry.meaning_es || entry.word&.meaning_es) %>">
                 <span><%= furigana(entry.meaning_es || entry.word&.meaning_es) || "—" %></span>
                 <%= badge "sin lectura", tone: :warning if entry.reading.blank? %>
               </p>
               <% if entry.note.present? %>
-                <p class="mt-0.5 text-xs text-nezumi"><%= furigana(entry.note) %></p>
+                <p class="mt-0.5 text-[13px] text-nezumi <%= furigana_class(entry.note) %>"><%= furigana(entry.note) %></p>
               <% end %>
               <% if entry.word %>
-                <%= link_to "Editar palabra", edit_word_path(entry.word),
+                <%= link_to "Editar palabra", edit_word_path(entry.word), data: { edit_only: true },
                       class: "mt-1 inline-block text-xs text-nezumi underline-offset-4 hover:text-shu hover:underline max-lg:hidden print:hidden" %>
               <% else %>
-                <%= link_to "Añadir lectura", edit_vocabulary_entry_path(entry),
-                      class: "mt-1 inline-block text-xs text-shu underline-offset-4 hover:underline max-lg:hidden print:hidden" %>
+                <%= link_to "Añadir lectura", edit_vocabulary_entry_path(entry), data: { edit_only: true },
+                      class: "mt-1 inline-block text-xs text-nezumi underline-offset-4 hover:text-sumi hover:underline max-lg:hidden print:hidden" %>
               <% end %>
             </div>
           </li>

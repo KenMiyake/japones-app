@@ -4,7 +4,7 @@ module Srs
   # «Último: 場 · Leer · Bien [Deshacer]» para una página que repasa sus propias tarjetas (como
   # una lección): deshace justo ese repaso (con su id firmado) y vuelve a return_to.
   #
-  #   render Srs::LastReviewComponent.new(review:, return_to: lesson_path(lesson, anchor: "tarjetas"))
+  #   render Srs::LastReviewComponent.new(review:, return_to: lesson_path(lesson, tab: "tarjetas", anchor: "tarjetas"))
   class LastReviewComponent < ApplicationComponent
     def initialize(review:, return_to:)
       @review = review

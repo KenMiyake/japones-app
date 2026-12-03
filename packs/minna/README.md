@@ -29,8 +29,8 @@ Lesson (core) ──< LessonSection ──▶ sectionable (delegated_type)
 
 | Ruta | Pantalla |
 |---|---|
-| `GET /lessons` | Las 25 lecciones; las importadas enlazan a su página. |
-| `GET /lessons/L07` | La lección con sus secciones y, después del vocabulario, sus tarjetas (`#tarjetas`). |
+| `GET /lessons` | Las lecciones importadas enlazan a su página; las demás, en una línea («L08–L12 · sin escribir»). |
+| `GET /lessons/L07` | La lección en pestañas: sus secciones y, después del vocabulario, sus tarjetas. El ancla elige la pestaña (`#kanji`, `#vocabulary`, `#tarjetas`, `#checklist`) y también `?tab=`; sin JavaScript se ven todas. |
 | `PATCH /checklist_items/:id` | Marcar o desmarcar una casilla (Turbo Stream: casilla y contador). |
 | `GET/PATCH /vocabulary_entries/:id/edit` | Completar la lectura de un término; al guardarla se crea su palabra. |
 
@@ -59,7 +59,7 @@ Al terminar lista los avisos: los términos sin lectura, para completarlos en la
 
 ## Tarjetas de la lección
 
-La sección **Tarjetas** reúne las `Srs::Card` de la lección: Leer y Escribir de sus kanji
+La pestaña **Tarjetas** reúne las `Srs::Card` de la lección: Leer y Escribir de sus kanji
 (enlazados en la sección Kanji; las crea `KanjiStudy::CardSync`) y Leer de su vocabulario.
 No es una `LessonSection` (no se guarda): la dibuja `Minna::LessonCardsComponent`.
 
@@ -72,8 +72,9 @@ No es una `LessonSection` (no se guarda): la dibuja `Minna::LessonCardsComponent
   del vocabulario); y al final las que se están aprendiendo y vencen pronto. Encima, un
   resumen (vencidas, nuevas, aprendiendo, al día); sin pendientes, "Todo al día".
 - Se valora con `Srs::ReviewCardComponent` (sin `standalone`): el teclado solo actúa con la
-  tarjeta enfocada y la respuesta vuelve a `/lessons/L07#tarjetas` como un refresco de
-  Turbo que conserva la posición (`turbo_refreshes_with scroll: :preserve`).
+  tarjeta enfocada y la respuesta vuelve a `/lessons/L07?tab=tarjetas#tarjetas` como un
+  refresco de Turbo que conserva la posición (`turbo_refreshes_with scroll: :preserve`).
+  Turbo pierde el ancla al seguir la redirección: `?tab=` deja abierta la pestaña Tarjetas.
 - Debajo, «Último: 食 · Leer · Bien [Deshacer]» (`Srs::LastReviewComponent`): deshace el
   último repaso de una tarjeta de la lección, no uno hecho en /review ni en otra lección.
 

@@ -8,6 +8,6 @@
         <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 8.5 6.5 12 13 4.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
       <% end %>
     </span>
-    <span class="<%= item.checked? ? "text-sumi/45 line-through decoration-sumi/30" : "" %>"><%= furigana(item.text) %></span>
+    <span class="<%= item.checked? ? "text-sumi/45 line-through decoration-sumi/30" : "" %> <%= furigana_class(item.text) %>"><%= furigana(item.text) %></span>
   <% end %>
 </li>
