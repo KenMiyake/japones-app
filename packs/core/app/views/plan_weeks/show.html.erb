@@ -6,13 +6,13 @@
 
 <header class="mb-10">
   <p class="flex items-baseline gap-3 text-nezumi">
-    <span class="font-kanji text-sm tracking-[0.3em] text-shu">週</span>
-    <span class="text-xs tracking-[0.2em]"><%= date_range(@plan_week.starts_on, @plan_week.ends_on) %></span>
+    <span class="font-kanji text-sm" lang="ja">週</span>
+    <span class="text-xs"><%= date_range(@plan_week.starts_on, @plan_week.ends_on) %></span>
   </p>
   <div class="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-2">
-    <h1 class="font-kanji text-4xl font-bold tracking-wide"><%= @plan_week.code %></h1>
+    <h1 class="text-4xl font-semibold tracking-tight"><%= @plan_week.code %></h1>
     <p class="text-lg tracking-wide text-nezumi"><%= @plan_week.lessons_label %></p>
-    <%= badge "esta semana", tone: :accent if @plan_week.current? %>
+    <%= badge "esta semana" if @plan_week.current? %>
     <%= badge "provisional", tone: :warning if @plan_week.provisional? %>
   </div>
   <div class="mt-6 h-px w-16 bg-sumi/20"></div>
@@ -37,13 +37,13 @@
       <li id="<%= dom_id(lesson) %>">
         <% if (path = lesson_page_path(lesson)) %>
           <%= link_to path, class: "group -mx-2 flex items-baseline gap-6 rounded-md px-2 py-4 transition-colors hover:bg-sumi/[0.04]" do %>
-            <span class="w-10 font-kanji font-bold tracking-wide"><%= lesson.code %></span>
+            <span class="w-10 font-semibold"><%= lesson.code %></span>
             <%= title %>
-            <span class="ml-auto text-sumi/30 transition-colors group-hover:text-shu" aria-hidden="true">→</span>
+            <span class="ml-auto text-sumi/30 transition-colors group-hover:text-sumi/70" aria-hidden="true">→</span>
           <% end %>
         <% else %>
           <div class="flex items-baseline gap-6 py-4">
-            <span class="w-10 font-kanji font-bold tracking-wide"><%= lesson.code %></span>
+            <span class="w-10 font-semibold"><%= lesson.code %></span>
             <%= title %>
           </div>
         <% end %>
