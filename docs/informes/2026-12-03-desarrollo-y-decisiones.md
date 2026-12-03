@@ -94,6 +94,11 @@ aprendizajes y costes de la metodología con agentes están aparte, en
 
 ### Decididas el 3 de diciembre
 
+- **Sin multiagente por ahora:** se avanza concentrados por funcionalidad, con un solo agente que
+  programa. Habrá agentes especializados solo para las decisiones de diseño, sobre todo visual,
+  construidos para que las decisiones sean orgánicas
+  ([metodología v2, §5](../metodologia/2026-12-estado-del-arte-y-metodologia-v2.md)).
+
 - **Los mensajes de error y el botón «Otra vez» siguen en 朱:** es el color de alerta.
 - **El modo edición se recuerda entre páginas** hasta que se apague o se cierre el navegador.
 - Confirmadas, según las recomendaciones:

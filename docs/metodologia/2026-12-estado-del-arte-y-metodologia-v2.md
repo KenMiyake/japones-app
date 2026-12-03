@@ -168,3 +168,16 @@ Aplicar la v2 a lo siguiente del plan: **la ficha del ADR 0009 y su implementaci
   - escribir el CLAUDE.md corto.
 - **Al terminar,** comparar con la iteración «Escritorio 1» (~835 k tokens en 3 ramas y 2–3 rondas
   por rama) en las métricas del punto 8.
+
+## 5. Decisión de Ken (3 de diciembre de 2026)
+
+- **Por ahora no se trabaja en multiagente.** Se avanza **concentrados por funcionalidad,** con un
+  solo agente que programa. Coincide con la evidencia: en código, que es secuencial y comparte
+  contexto, un agente con buen contexto rinde igual o mejor y cuesta mucho menos.
+- **Agentes especializados solo para las decisiones de diseño, sobre todo de diseño visual,**
+  construidos para que las decisiones sean lo más **orgánicas** posible: que salgan de principios
+  y de un historial de decisiones coherente, no de opiniones sueltas en cada PR. El cómo se define
+  aparte (sistema de diseño vivo como memoria, capturas reales, rúbrica por dimensiones e
+  independencia del que programa).
+- La ficha antes de programar, el evaluador ciego en Sonnet en los cambios de riesgo y el
+  CLAUDE.md corto siguen como propuesta.
