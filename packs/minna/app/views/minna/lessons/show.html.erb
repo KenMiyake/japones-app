@@ -2,48 +2,67 @@
 <% content_for :breadcrumbs, breadcrumbs([ "Lecciones", lessons_path ], [ @lesson.code ]) %>
 <%# Al valorar una tarjeta se vuelve aquí como un refresco, sin perder la posición. %>
 <% turbo_refreshes_with scroll: :preserve %>
-<%# La sección de tarjetas va después del vocabulario. %>
-<% cards_section = Minna::LessonCardsComponent.new(cards: @lesson_cards) %>
-<% cards_after = "vocabulary" %>
+<% tabs = lesson_tabs(@sections, @lesson_cards) %>
+<% tabbed = tabs.many? %>
+<%# La pestaña abierta: el ancla de la URL (la elige el controlador tabs) o, al volver de
+    responder una tarjeta, ?tab=tarjetas (Turbo pierde el ancla en la redirección). %>
+<% selected = params[:tab].presence_in(tabs.map(&:key)) || tabs.first&.key %>
+<% cards_anchor = Minna::LessonCardsComponent::ANCHOR %>
 
 <%= render Ui::BackLinkComponent.new("Lecciones", lessons_path) %>
 
-<header class="mb-12 border-b-2 border-sumi pb-6">
-  <p class="font-kanji text-5xl font-bold"><%= @lesson.code %></p>
-  <h1 class="mt-3 text-2xl font-medium leading-snug"><%= @lesson.title.presence || "Sin título" %></h1>
-  <% weeks = @lesson.plan_weeks.to_a %>
-  <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-    <% if weeks.any? %>
-      <span>
-        Semana <%= safe_join(weeks.map { |week| link_to(week.code, plan_week_path(week), class: "font-medium hover:text-shu") }, ", ") %>
-      </span>
-    <% end %>
-    <% if @sections.many? %>
-      <ul class="flex flex-wrap gap-x-4 gap-y-1 print:hidden">
-        <% @sections.each do |section| %>
-          <li><%= link_to section.title, "##{section.key}", class: "text-nezumi underline-offset-4 hover:text-sumi hover:underline" %></li>
-          <% if section.key == cards_after && @lesson_cards.any? %>
-            <li><%= link_to Minna::LessonCardsComponent::TITLE, "##{Minna::LessonCardsComponent::ANCHOR}", class: "text-nezumi underline-offset-4 hover:text-sumi hover:underline" %></li>
-          <% end %>
+<%# Pestañas (patrón WAI-ARIA, controlador tabs). Sin JavaScript se ven todas las secciones
+    y las pestañas son enlaces a cada una. %>
+<div class="group/tabs" data-controller="tabs" data-action="hashchange@window->tabs#showFromHash">
+  <header class="<%= tabbed ? "mb-10" : "mb-12 pb-6" %> border-b-2 border-sumi">
+    <div class="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+      <div>
+        <p class="font-kanji text-5xl font-bold"><%= @lesson.code %></p>
+        <h1 class="mt-3 text-2xl font-medium leading-snug"><%= @lesson.title.presence || "Sin título" %></h1>
+        <% weeks = @lesson.plan_weeks.to_a %>
+        <% if weeks.any? %>
+          <p class="mt-3 text-sm">
+            Semana <%= safe_join(weeks.map { |week| link_to(week.code, plan_week_path(week), class: "font-medium hover:text-shu") }, ", ") %>
+          </p>
         <% end %>
-      </ul>
+      </div>
+      <% if tabbed && tabs.any? { |tab| tab.key == cards_anchor } %>
+        <%= link_to "Estudiar tarjetas", "##{cards_anchor}", data: { action: "tabs#select" },
+              class: ui_button_class(:primary, "mt-2 px-5 py-2.5 print:hidden") %>
+      <% end %>
+    </div>
+
+    <% if tabbed %>
+      <div role="tablist" aria-label="Secciones de la lección" class="-mb-0.5 mt-6 flex overflow-x-auto print:hidden">
+        <% tabs.each do |tab| %>
+          <%= link_to tab.title, "##{tab.key}", id: "tab-#{tab.key}", role: "tab",
+                aria: { controls: tab.key, selected: tab.key == selected },
+                tabindex: (tab.key == selected ? 0 : -1),
+                data: { tabs_target: "tab", action: "tabs#select keydown->tabs#key" },
+                class: "shrink-0 border-b-2 border-transparent px-4 py-3 text-sm font-medium text-nezumi transition-colors
+                        hover:text-sumi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-shu/30
+                        aria-selected:border-shu aria-selected:text-sumi" %>
+        <% end %>
+      </div>
+    <% end %>
+  </header>
+
+  <% if tabs.empty? %>
+    <%= render Ui::EmptyStateComponent.new do %>
+      Esta lección todavía no tiene contenido. Cuando esté escrita en la guía, ejecuta
+      <code class="font-mono text-sumi">bin/rails minna:import</code>.
+    <% end %>
+  <% end %>
+
+  <div class="space-y-16">
+    <% tabs.each do |tab| %>
+      <%= tag.section id: tab.key, data: { tabs_target: "panel" },
+            role: ("tabpanel" if tabbed), tabindex: (0 if tabbed), "aria-labelledby": ("tab-#{tab.key}" if tabbed),
+            class: [ "scroll-mt-24 focus:outline-none", ("print:hidden" if tab.key == cards_anchor) ] do %>
+        <%# Con las pestañas activas el título ya está en la pestaña: queda para lectores de pantalla. %>
+        <h2 class="mb-6 font-kanji text-2xl font-bold group-data-[tabs-active]/tabs:sr-only"><%= tab.title %></h2>
+        <%= render tab.content %>
+      <% end %>
     <% end %>
   </div>
-</header>
-
-<% if @sections.empty? %>
-  <%= render Ui::EmptyStateComponent.new do %>
-    Esta lección todavía no tiene contenido. Cuando esté escrita en la guía, ejecuta
-    <code class="font-mono text-sumi">bin/rails minna:import</code>.
-  <% end %>
-<% end %>
-
-<div class="space-y-16">
-  <% @sections.each do |section| %>
-    <section id="<%= section.key %>" class="scroll-mt-24">
-      <h2 class="mb-6 font-kanji text-2xl font-bold"><%= section.title %></h2>
-      <%= render section.sectionable %>
-    </section>
-    <%= render cards_section if section.key == cards_after %>
-  <% end %>
 </div>

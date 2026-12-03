@@ -1,30 +1,27 @@
-<section id="<%= ANCHOR %>" class="scroll-mt-24 print:hidden">
-  <h2 class="mb-2 font-kanji text-2xl font-bold"><%= TITLE %></h2>
-  <p class="mb-6 max-w-prose text-sm text-nezumi">
-    Las tarjetas de los kanji y las palabras de esta lección. Lo que estudies aquí vuelve solo al repaso cuando toca.
-  </p>
+<p class="mb-6 max-w-prose text-sm text-nezumi">
+  Las tarjetas de los kanji y las palabras de esta lección. Lo que estudies aquí vuelve solo al repaso cuando toca.
+</p>
 
-  <div class="mx-auto max-w-xl">
-    <dl class="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-sm" id="lesson_card_counts">
-      <% summary.each do |label, count| %>
-        <div class="flex items-baseline gap-1.5">
-          <dt class="text-nezumi"><%= label %></dt>
-          <dd class="font-medium"><%= count %></dd>
-        </div>
-      <% end %>
-    </dl>
-
-    <% if (card = cards.next_card) %>
-      <%= render Srs::ReviewCardComponent.new(card:, return_to:) %>
-    <% else %>
-      <div class="border-2 border-dashed border-sumi/25 px-6 py-10 text-center">
-        <p class="text-lg font-medium">Todo al día.</p>
-        <% if (label = next_due_label) %>
-          <p class="mt-1 text-sm text-nezumi"><%= label %></p>
-        <% end %>
+<div class="mx-auto max-w-xl">
+  <dl class="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-sm" id="lesson_card_counts">
+    <% summary.each do |label, count| %>
+      <div class="flex items-baseline gap-1.5">
+        <dt class="text-nezumi"><%= label %></dt>
+        <dd class="font-medium"><%= count %></dd>
       </div>
     <% end %>
+  </dl>
 
-    <%= render Srs::LastReviewComponent.new(review: cards.last_review, return_to:) %>
-  </div>
-</section>
+  <% if (card = cards.next_card) %>
+    <%= render Srs::ReviewCardComponent.new(card:, return_to:) %>
+  <% else %>
+    <div class="border-2 border-dashed border-sumi/25 px-6 py-10 text-center">
+      <p class="text-lg font-medium">Todo al día.</p>
+      <% if (label = next_due_label) %>
+        <p class="mt-1 text-sm text-nezumi"><%= label %></p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= render Srs::LastReviewComponent.new(review: cards.last_review, return_to:) %>
+</div>

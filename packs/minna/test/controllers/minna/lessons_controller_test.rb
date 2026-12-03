@@ -8,12 +8,14 @@ module Minna
       Importer.call(source_dir: Rails.root.join("packs/minna/test/fixtures/files/guide"))
     end
 
-    test "la lista enlaza las lecciones con contenido y marca las demás como sin escribir" do
+    test "la lista enlaza las lecciones con contenido y agrupa las demás en una línea" do
       get lessons_path
 
       assert_response :success
       assert_select "a[href=?]", lesson_path(lessons(:l08)), /Prueba de importación/
       assert_select "a[href=?]", lesson_path(lessons(:l01)), count: 0
+      assert_select "li[id^=lesson_]", count: 1
+      assert_select "#unwritten_lessons", text: "L01, L09–L10 · sin escribir"
       assert_select "aside#sidebar nav a[aria-current=page][href=?]", lessons_path, /Todas las lecciones/
     end
 
@@ -25,26 +27,66 @@ module Minna
       assert_select "section#kanji h2", "Kanji"
       assert_select "section#kanji a[href=?]", kanji_path(kanjis(:hito))
       assert_select "section#vocabulary", /お土産/
-      assert_select "section#vocabulary a[href=?]", edit_vocabulary_entry_path(VocabularyEntry.find_by!(term: "料理")), "Añadir lectura"
+      assert_select "section#vocabulary a[data-edit-only][href=?]", edit_vocabulary_entry_path(VocabularyEntry.find_by!(term: "料理")), "Añadir lectura"
       assert_select "section#checklist", /1 de 3/
+      assert_select "section#checklist [data-edit-only]", count: 0
     end
 
-    test "la sección Tarjetas muestra la siguiente tarjeta y, al valorarla, vuelve a la sección con la otra" do
+    test "las secciones son pestañas accesibles y, sin JavaScript, se ven todas" do
+      KanjiStudy::CardSync.sync_all
+
+      get lesson_path(lessons(:l08))
+
+      assert_select "[role=tablist] a[role=tab]", count: 4 do |tabs|
+        assert_equal %w[Kanji Vocabulario Tarjetas Checklist], tabs.map(&:text)
+      end
+      assert_select "a[role=tab][aria-selected=true]", count: 1
+      assert_select "a#tab-kanji[href='#kanji'][aria-controls=kanji][aria-selected=true][tabindex='0']"
+      assert_select "a#tab-checklist[aria-selected=false][tabindex='-1']"
+      assert_select "section#kanji[role=tabpanel][aria-labelledby=tab-kanji]"
+      assert_select "section#tarjetas[role=tabpanel][aria-labelledby=tab-tarjetas]"
+      # Ocultar los demás paneles le toca al controlador tabs: sin él, se ven todos.
+      assert_select "section[role=tabpanel]", count: 4
+      assert_select "section[role=tabpanel][hidden]", count: 0
+    end
+
+    test "la acción principal de la cabecera abre la pestaña Tarjetas" do
+      KanjiStudy::CardSync.sync_all
+
+      get lesson_path(lessons(:l08))
+
+      assert_select "header a[href='#tarjetas'][data-action='tabs#select']", "Estudiar tarjetas"
+    end
+
+    test "?tab= elige la pestaña abierta; si no existe, la primera" do
+      KanjiStudy::CardSync.sync_all
+
+      get lesson_path(lessons(:l08), tab: "tarjetas")
+      assert_select "a[role=tab][aria-selected=true]", "Tarjetas"
+
+      get lesson_path(lessons(:l08), tab: "nada")
+      assert_select "a[role=tab][aria-selected=true]", "Kanji"
+    end
+
+    test "la pestaña Tarjetas muestra la siguiente tarjeta y, al valorarla, vuelve a la pestaña abierta con la otra" do
       KanjiStudy::CardSync.sync_all
       first = KanjiStudy::Kanji.find_by!(character: "食").srs_cards.find_by!(card_type: "read")
 
       get lesson_path(lessons(:l08))
 
-      assert_select "header a[href='#tarjetas']", "Tarjetas"
+      assert_select "header a[role=tab][href='#tarjetas']", "Tarjetas"
       assert_select "section#vocabulary + section#tarjetas"
       assert_select "section#tarjetas #card_#{first.id}"
       assert_select "meta[name=turbo-refresh-scroll][content=preserve]"
+      return_to = css_select("section#tarjetas #card_#{first.id} input[name=return_to]").first["value"]
 
-      post review_answers_path, params: { card_id: first.id, rating: "good", return_to: lesson_path(lessons(:l08), anchor: "tarjetas") }
-      assert_redirected_to lesson_path(lessons(:l08), anchor: "tarjetas")
+      post review_answers_path, params: { card_id: first.id, rating: "good", return_to: }
+      assert_redirected_to lesson_path(lessons(:l08), tab: "tarjetas", anchor: "tarjetas")
 
-      follow_redirect!
+      # Turbo sigue la redirección sin el ancla: ?tab= deja abierta la pestaña Tarjetas.
+      get lesson_path(lessons(:l08), tab: "tarjetas")
       write = KanjiStudy::Kanji.find_by!(character: "食").srs_cards.find_by!(card_type: "write")
+      assert_select "a[role=tab][aria-selected=true]", "Tarjetas"
       assert_select "section#tarjetas #card_#{write.id}"
     end
 
@@ -59,9 +101,9 @@ module Minna
       assert_select "section#tarjetas", /Último: *食 *· Leer · Bien/
       token = css_select("section#tarjetas form[action='#{review_undo_path}'] input[name=review]").first["value"]
 
-      post review_undo_path, params: { review: token, return_to: lesson_path(lessons(:l08), anchor: "tarjetas") }
+      post review_undo_path, params: { review: token, return_to: lesson_path(lessons(:l08), tab: "tarjetas", anchor: "tarjetas") }
 
-      assert_redirected_to lesson_path(lessons(:l08), anchor: "tarjetas")
+      assert_redirected_to lesson_path(lessons(:l08), tab: "tarjetas", anchor: "tarjetas")
       assert lesson_card.reload.state_new?
       assert other_card.reload.state_learning?, "el repaso de /review sigue ahí"
       follow_redirect!
