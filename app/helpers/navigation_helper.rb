@@ -24,15 +24,13 @@ module NavigationHelper
     ]
   end
 
+  # Sabidos, Pendientes y Difíciles son filtros de la lista de kanji (/kanjis?status=…).
   def kanji_nav_items
     [
       NavItem.new("漢字", "Kanji", kanjis_path, :kanji),
       NavItem.new("言葉", "Palabras", words_path, :words),
       NavItem.new("部品", "Piezas", components_path, :components),
-      NavItem.new("区別", "Distinguir", confusable_groups_path, :distinguish),
-      NavItem.new("既知", "Sabidos", known_kanjis_path, :known),
-      NavItem.new("未完", "Pendientes", pending_kanjis_path, :pending, true),
-      NavItem.new("苦手", "Difíciles", difficult_kanjis_path, :difficult)
+      NavItem.new("区別", "Distinguir", confusable_groups_path, :distinguish)
     ]
   end
 

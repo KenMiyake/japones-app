@@ -12,7 +12,7 @@ module KanjiStudy
       assert_select "section#known_week_S1 button[aria-pressed=false]", /食/
       assert_select "section#known_week_none button[aria-pressed=true]", /人/
       assert_select "section#known_week_none button", text: "Marcar todos", count: 0
-      assert_select "aside#sidebar nav a[aria-current=page]", /Sabidos/
+      assert_select "nav[aria-label=Ruta] a[href=?]", kanjis_path(status: "known"), "Sabidos" # es un filtro de Kanji
     end
 
     test "marcar un kanji responde con streams que actualizan ficha y contadores" do

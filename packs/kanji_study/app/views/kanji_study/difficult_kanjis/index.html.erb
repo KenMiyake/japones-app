@@ -1,5 +1,5 @@
 <% content_for :title, "Difíciles · Japonés" %>
-<% content_for :breadcrumbs, breadcrumbs([ "Difíciles" ]) %>
+<% content_for :breadcrumbs, breadcrumbs([ "Kanji", kanjis_path ], [ "Difíciles", kanjis_path(status: "difficult") ], [ "Mnemotecnias" ]) %>
 
 <%= render Ui::PageHeaderComponent.new(kanji: "苦手", reading: "にがて", title: "Difíciles",
            subtitle: "Los kanji que se te resisten: olvidados dos veces o más, o fallados en los últimos 7 días. " \
@@ -8,6 +8,7 @@
 <% if @rows.empty? %>
   <%= render Ui::EmptyStateComponent.new(class: "text-center") do %>
     Ningún kanji se te resiste ahora mismo. Los que falles a menudo aparecerán aquí.
+    <%= link_to "Ir al repaso", review_path, class: "mt-2 block font-medium text-shu hover:text-sumi" %>
   <% end %>
 <% else %>
   <ul id="difficult_kanjis" class="divide-y divide-sumi/10 border-y border-sumi/10">
@@ -42,7 +43,7 @@
           <% end %>
 
           <%= link_to kanji.mnemonic ? "Reescribir la mnemotecnia" : "Escribir una mnemotecnia",
-                edit_kanji_path(kanji, anchor: "kanji_mnemonic"),
+                edit_kanji_path(kanji, anchor: "kanji_mnemonic"), data: { edit_only: true },
                 class: "-ml-2 mt-1 inline-flex min-h-11 items-center px-2 text-sm text-shu transition-colors hover:text-sumi" %>
         </div>
       </li>

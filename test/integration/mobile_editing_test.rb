@@ -5,12 +5,11 @@ require "test_helper"
 # La edición queda en el escritorio (ADR 0008): en el móvil los enlaces de crear, editar y
 # borrar se ocultan con max-lg:hidden, pero siguen en la página y sus rutas funcionan.
 class MobileEditingTest < ActionDispatch::IntegrationTest
-  test "la ficha del kanji oculta en el móvil editar, eliminar y agregar palabras" do
+  test "la ficha del kanji oculta en el móvil editar y agregar palabras (eliminar está en la edición)" do
     kanji = kanjis(:taberu)
     get kanji_path(kanji)
 
-    assert_select "[class~='max-lg:hidden'] a[href=?]", edit_kanji_path(kanji)
-    assert_select "[class~='max-lg:hidden'] form[action=?]", kanji_path(kanji)
+    assert_select "a[class~='max-lg:hidden'][href=?]", edit_kanji_path(kanji)
     assert_select "a[class~='max-lg:hidden'][href^=?]", new_word_path
   end
 
