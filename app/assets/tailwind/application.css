@@ -4,8 +4,11 @@
 @source "../../../packs";
 
 @theme {
-  /* Noto evita que Windows dibuje algunos kanji con formas chinas. */
-  --font-sans: "Noto Sans JP", ui-sans-serif, system-ui, sans-serif;
+  /* D7: el latín va en la sans del sistema (las letras latinas de Noto son pobres) y el
+     japonés cae en Noto Sans JP, que evita que Windows dibuje algunos kanji con formas
+     chinas (el navegador busca cada carácter fuente por fuente, en orden). La Mincho
+     (font-kanji) es solo para el japonés: los títulos latinos van en sans. */
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans JP", sans-serif;
   --font-kanji: "Noto Serif JP", ui-serif, serif;
 
   /* Paleta japonesa minimalista */
@@ -89,4 +92,22 @@
   ::selection {
     background-color: color-mix(in oklab, var(--color-shu) 20%, transparent);
   }
+}
+
+/* Fuera de las capas a propósito: así ganan a las utilidades de display (flex, inline-flex…). */
+
+/* Modo edición (D4, LayoutHelper#editing?): lo de crear, editar y borrar lleva data-edit-only
+   y solo se ve con <body data-editing>. El interruptor «Editar» solo se ofrece si hay algo. */
+body:not([data-editing]) [data-edit-only] {
+  display: none;
+}
+
+body:not(:has([data-edit-only])) #edit_toggle {
+  display: none;
+}
+
+/* Modo enfocado (repaso): sin menú lateral. Esc o «←» quitan data-focus y lo devuelven. */
+body[data-focus] #sidebar,
+body[data-focus] [data-sidebar-target="toggle"] {
+  display: none;
 }
