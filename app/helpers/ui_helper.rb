@@ -13,7 +13,8 @@ module UiHelper
     primary: "bg-sumi text-washi hover:bg-sumi/85",
     secondary: "border border-sumi/15 bg-white/70 text-sumi hover:border-sumi/30 hover:bg-white",
     ghost: "text-nezumi hover:bg-sumi/[0.05] hover:text-sumi",
-    danger: "text-shu hover:bg-shu/[0.06]"
+    # Borrar: en neutro (朱 queda para «hoy/ahora», D6). Siempre con turbo_confirm.
+    danger: "text-nezumi hover:bg-sumi/[0.05] hover:text-sumi"
   }.freeze
 
   def ui_input_class(extra = nil)
