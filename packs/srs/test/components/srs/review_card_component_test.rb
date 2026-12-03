@@ -32,6 +32,7 @@ module Srs
       assert_selector "[data-controller=reveal][data-action='keydown@window->reveal#key']"
       assert_no_selector "[data-controller=reveal][tabindex]"
       assert_no_selector "button[data-turbo-action]", visible: :all
+      assert_selector ".review-card[data-standalone]"
     end
 
     test "dentro de otra página: barra en línea, teclado solo con foco y vuelta sin desplazar" do
@@ -41,6 +42,7 @@ module Srs
       assert_selector "[data-controller=reveal][tabindex='0'][data-action='keydown->reveal#key']"
       assert_selector "button[data-turbo-action=replace]", count: 4, visible: :all
       assert_selector "input[name=return_to][value='/lessons/L01#tarjetas']", visible: :all, count: 4
+      assert_no_selector "[data-standalone]"
     end
   end
 end
