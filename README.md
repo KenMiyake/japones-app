@@ -240,7 +240,7 @@ docs/archivos-de-la-raiz.md     para qué sirve cada archivo de la raíz
 docs/tutorial-e-i18n.md         el tutorial guiado y cómo agregar otro idioma
 docs/equipo-de-agentes.md       el equipo de agentes por roles y cómo trabaja
 docs/informes/                  informes de cada sesión de desarrollo y estado del proyecto
-docs/metodologia/               aprendizajes y costes del desarrollo con agentes
+docs/metodologia/               aprendizajes, costes y estado del arte del desarrollo con agentes
 ```
 
 Cada pack tiene su propio README: [`core`](packs/core/README.md), [`srs`](packs/srs/README.md),

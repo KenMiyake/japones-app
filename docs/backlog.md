@@ -45,9 +45,11 @@ Con Docker encendido (`docker compose up -d`), comprobar lo que quedó sin verif
 | 1 | Pantalla de repaso (R3) | Alta: requisito para dejar la bitácora | ✅ Hecho (`/review`) |
 | 2 | Completar los kanji con `kanji.txt` (clave y frase de ejemplo) | Alta | ✅ Hecho (`kanji_study:import`) |
 | 3 | Grupos para distinguir desde la guía | Media | ✅ Hecho (`kanji_study:import`) |
-| 4 | Desplazar el plan | Media | Por hacer |
+| 4 | Desplazar el plan | Media | ✅ Hecho (por día: «Me atrasé / adelanté N días») |
 | 5 | Vista de kanji difíciles ("sanguijuelas") | Media | ✅ Hecho (`/difficult`) |
 | 6 | Pack Minna no Nihongo (fases a–g) | Media | En curso: 6a y 6b hechas (lector de lecciones y tarjetas de la lección) |
+| 7 | Avance por lecciones ([ADR 0009](decisions/0009-avance-por-lecciones.md)) | Alta | Por hacer: ficha con bocetos antes de programar |
+| 8 | Tutoriales por funcionalidad | Media | Por hacer |
 
 ---
 
@@ -252,6 +254,32 @@ escribirán en la app.
       ([ADR 0008](decisions/0008-web-primero-extensible-a-movil.md)); en el móvil basta con leer.
 
 ---
+
+## 7. Avance por lecciones (ADR 0009)
+
+**Prioridad:** alta. Directriz de Ken: el avance principal se organiza por lecciones, no por
+semanas. Antes de programar, una ficha con bocetos que resuelva:
+
+- Inicio (D1): qué muestra al abrir la app (repaso como acción principal y la lección en curso).
+- La lección como unidad en la interfaz (D2): la barra superior dice «L05», no «S2», y las semanas
+  pasan a ser fechas dentro del plan.
+- Progreso de una lección, orden y cupo de la cola de repaso (`new_rank`) y papel de las semanas.
+
+## 8. Tutoriales por funcionalidad
+
+**Prioridad:** media. Hoy hay un único tutorial guiado (inicio y menú). Falta guiar el uso real,
+funcionalidad por funcionalidad. Dos enfoques a decidir (pueden convivir):
+
+- **Desde el inicio de una lección:** abrir la lección, revisar sus kanji y vocabulario, estudiar
+  sus tarjetas, marcar el checklist y volver al repaso al día siguiente.
+- **Desde el inicio del uso de la app:** primer repaso, la ficha de un kanji, las lecciones, el plan
+  y el modo edición.
+
+Criterios de aceptación:
+
+- [ ] Ken elige el enfoque (o ambos) y su orden.
+- [ ] Cada tutorial se puede volver a lanzar desde el menú de usuario (私).
+- [ ] Los textos están en los archivos de traducción, como el tutorial actual ([cómo](tutorial-e-i18n.md)).
 
 ## Descartado
 
