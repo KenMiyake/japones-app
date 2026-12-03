@@ -1,5 +1,5 @@
 <% content_for :title, "Kanji sabidos · Japonés" %>
-<% content_for :breadcrumbs, breadcrumbs([ "Kanji sabidos" ]) %>
+<% content_for :breadcrumbs, breadcrumbs([ "Kanji", kanjis_path ], [ "Sabidos", kanjis_path(status: "known") ], [ "Marcar" ]) %>
 
 <%= render Ui::PageHeaderComponent.new(kanji: "既知", reading: "きち", title: "Kanji sabidos",
            subtitle: "Toca un kanji para marcarlo como sabido. Será el punto de partida del repaso.") %>

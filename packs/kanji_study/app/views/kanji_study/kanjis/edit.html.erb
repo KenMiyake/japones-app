@@ -3,3 +3,10 @@
 
 <%= render Ui::PageHeaderComponent.new(kanji: "編集", reading: "へんしゅう", title: "Editar #{@kanji.character_was}") %>
 <%= render "form", kanji: @kanji %>
+
+<%# Eliminar vive aquí, no en la ficha: es lo más destructivo y pide confirmación. %>
+<div class="mt-12 max-w-2xl border-t border-sumi/10 pt-6">
+  <%= button_to "Eliminar kanji", kanji_path(@kanji), method: :delete,
+        class: ui_button_class(:danger, "-ml-4"),
+        data: { turbo_confirm: "¿Eliminar el kanji #{@kanji.character_was}, sus lecturas y sus tarjetas de repaso?" } %>
+</div>

@@ -1,10 +1,11 @@
 <% content_for :title, "おかえり · Japonés" %>
 
-<section class="flex min-h-[calc(100vh-12rem)] flex-col items-center justify-center">
+<%# Vista de foco: la columna centrada común (LayoutHelper::FOCUS_COLUMN, D8). %>
+<section class="<%= LayoutHelper::FOCUS_COLUMN %> flex min-h-[calc(100vh-12rem)] flex-col items-center justify-center">
   <%# おかえり escrito en casillas de cuaderno de caligrafía (genkō yōshi), con su cruz de guía:
       cada carácter traza su contorno dentro de su casilla y luego se rellena de tinta. %>
   <h1 class="sr-only">おかえり — Bienvenido</h1>
-  <svg class="okaeri w-full max-w-xl overflow-visible text-sumi" viewBox="0 0 440 110" aria-hidden="true">
+  <svg class="okaeri w-full overflow-visible text-sumi" viewBox="0 0 440 110" aria-hidden="true">
     <% "おかえり".each_char.with_index do |char, index| %>
       <% x = 4 + index * 108 %>
       <g class="okaeri-cell">
@@ -17,15 +18,15 @@
     <% end %>
   </svg>
 
-  <p class="okaeri-fade mt-5 w-full max-w-xl text-right text-lg font-medium text-sumi" style="--delay: 2.4s">Bienvenido</p>
+  <p class="okaeri-fade mt-5 w-full text-right text-lg font-medium text-sumi" style="--delay: 2.4s">Bienvenido</p>
 
-  <div class="okaeri-fade mt-16 w-full max-w-xl" style="--delay: 2.9s">
+  <div class="okaeri-fade mt-16 w-full" style="--delay: 2.9s">
     <%# El repaso de hoy, lo primero de cada día. %>
     <% pending = @review_counts.values.sum %>
     <%= link_to review_path, id: "home_review",
-          class: "group #{@difficult_count.positive? ? 'mb-1' : 'mb-10'} flex items-center justify-between gap-4 border-2 border-sumi bg-white/60 px-5 py-4 transition-colors hover:bg-white" do %>
+          class: "group #{@difficult_count.positive? ? 'mb-1' : 'mb-10'} flex items-center justify-between gap-4 rounded-md border border-sumi/15 bg-white/60 px-5 py-4 transition-colors hover:border-sumi/30 hover:bg-white" do %>
       <span>
-        <span class="font-kanji text-xl font-bold">復習</span>
+        <span class="font-kanji text-xl font-bold" lang="ja">復習</span>
         <span class="ml-3 text-sm">
           <% if pending.zero? %>
             Repaso de hoy al día
@@ -35,14 +36,14 @@
           <% end %>
         </span>
       </span>
-      <span class="text-sumi/40 transition-colors group-hover:text-shu" aria-hidden="true">→</span>
+      <span class="text-sumi/40 transition-colors group-hover:text-sumi" aria-hidden="true">→</span>
     <% end %>
 
     <%# Aviso discreto: los kanji difíciles (los que se resisten), si los hay. %>
     <% if @difficult_count.positive? %>
       <%= link_to difficult_kanjis_path, id: "home_difficult",
-            class: "mb-8 flex min-h-11 items-center gap-2 text-sm text-nezumi transition-colors hover:text-shu" do %>
-        <span class="font-kanji">苦手</span>
+            class: "mb-8 flex min-h-11 items-center gap-2 text-sm text-nezumi transition-colors hover:text-sumi" do %>
+        <span class="font-kanji" lang="ja">苦手</span>
         <span><%= @difficult_count %> kanji que se te <%= @difficult_count == 1 ? "resiste" : "resisten" %></span>
         <span aria-hidden="true">→</span>
       <% end %>
@@ -53,7 +54,7 @@
       <% week_length = @current_week.length_in_days %>
       <div class="flex items-end justify-between gap-6 border-t-2 border-sumi pt-5">
         <div>
-          <p class="font-kanji text-3xl font-bold leading-none">
+          <p class="text-3xl font-semibold leading-none tracking-tight">
             <span class="sr-only">Semana </span><%= @current_week.code %>
           </p>
           <p class="mt-2 text-sm text-sumi">día <%= today_index + 1 %> de <%= week_length %> · <%= @current_week.lessons_label %></p>

@@ -13,6 +13,11 @@ module Srs
   # teclado actúa en toda la ventana. Sin él (la tarjeta dentro de otra página, como una
   # lección), la barra va en línea y el teclado solo actúa con la tarjeta enfocada, para que
   # la barra espaciadora siga desplazando la página.
+  #
+  # Tamaño: con standalone la tarjeta es protagonista (min-h-[22rem] y el kanji a unos 10rem).
+  # El raíz lleva data-standalone y la clase group/review: las caras de cada dominio crecen
+  # con la variante group-data-standalone/review:, así que dentro de una lección (sin
+  # standalone) conservan su tamaño normal.
   class ReviewCardComponent < ApplicationComponent
     RATINGS = Scheduler::RATINGS.keys.freeze
     RATING_STYLES = {
@@ -70,13 +75,17 @@ module Srs
     # Sola en la página, escucha el teclado de toda la ventana. Dentro de otra página se
     # puede enfocar (con Tab o al tocarla) y solo entonces escucha el teclado.
     def root_attributes
-      base = { id: dom_id(card), class: "review-card" }
+      base = { id: dom_id(card), class: "review-card group/review" }
       if @standalone
-        base.merge(data: { controller: "reveal", action: "keydown@window->reveal#key" })
+        base.merge(data: { controller: "reveal", action: "keydown@window->reveal#key", standalone: "" })
       else
-        base.merge(class: "review-card #{FOCUS_RING}", tabindex: 0, aria: { label: "Tarjeta de repaso" },
+        base.merge(class: "review-card group/review #{FOCUS_RING}", tabindex: 0, aria: { label: "Tarjeta de repaso" },
                    data: { controller: "reveal", action: "keydown->reveal#key" })
       end
+    end
+
+    def front_class
+      @standalone ? "min-h-48 sm:min-h-[22rem]" : "min-h-48 sm:min-h-56"
     end
 
     # Dentro de otra página, la respuesta vuelve a esa misma página como un refresco

@@ -63,11 +63,14 @@ class BottomNavTest < ActionDispatch::IntegrationTest
     assert_select "aside#sidebar button[data-sidebar-target=closeButton][aria-label]"
   end
 
-  test "Pendientes no se ofrece en el cajón del móvil" do
+  test "Pendientes no se ofrece en el móvil: ni en el cajón ni como filtro de la lista" do
     get root_path
+    assert_select "aside#sidebar a[href=?]", pending_kanjis_path, count: 0
 
-    assert_select "aside#sidebar li[class~='max-lg:hidden'] a[href=?]", pending_kanjis_path
-    assert_select "aside#sidebar li[class~='max-lg:hidden']", count: 1
+    get kanjis_path
+    assert_select "nav[aria-label='Filtrar por estado'] a[class~='max-lg:hidden']", count: 1 do |links|
+      assert_equal kanjis_path(status: "pending"), links.first["href"]
+    end
   end
 
   test "la cabecera del móvil ya no tiene botón de menú" do

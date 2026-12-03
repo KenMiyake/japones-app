@@ -4,13 +4,28 @@ module KanjiStudy
   class KanjisController < ApplicationController
     before_action :set_kanji, only: %i[show edit update destroy]
 
+    # Filtros que se combinan: semana (week), estado (status: known, pending, difficult) y
+    # buscador (q). Sabidos, Pendientes y Difíciles tienen además su pantalla propia.
+    STATUSES = %w[known pending difficult].freeze
+
     def index
       @plan_weeks = PlanWeek.ordered
       @filter = params[:week].presence
-      @kanjis = filtered_kanjis.includes(:plan_week, :lesson, :readings).in_plan_order
+      @status = params[:status].presence_in(STATUSES)
+      @query = params[:q].to_s.strip
+      kanjis = with_status(filtered_kanjis)
+      kanjis = kanjis.search(@query) if @query.present?
+      @kanjis = kanjis.includes(:plan_week, :lesson, :readings).in_plan_order
     end
 
     def show
+      siblings = @kanji.lesson_siblings
+      @sibling_index = siblings.index { |kanji| kanji.id == @kanji.id }
+      @siblings_count = siblings.size
+      if @sibling_index
+        @previous_kanji = siblings[@sibling_index - 1] if @sibling_index.positive?
+        @next_kanji = siblings[@sibling_index + 1]
+      end
     end
 
     def new
@@ -63,6 +78,15 @@ module KanjiStudy
       when nil then Kanji.all
       when "none" then Kanji.without_plan_week
       else Kanji.in_plan_week(PlanWeek.find_by!(code: @filter))
+      end
+    end
+
+    def with_status(kanjis)
+      case @status
+      when "known" then kanjis.known
+      when "pending" then kanjis.incomplete
+      when "difficult" then kanjis.where(id: DifficultKanjis.new.kanji_ids)
+      else kanjis
       end
     end
 
