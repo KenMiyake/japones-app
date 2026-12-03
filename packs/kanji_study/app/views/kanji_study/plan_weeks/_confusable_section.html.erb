@@ -6,7 +6,7 @@
     <%= render Ui::SectionTitleComponent.new("Distinguir") %>
     <span class="text-xs text-nezumi"><%= groups.size %></span>
     <%= link_to "＋ Agregar", new_confusable_group_path(week: plan_week.code), data: { edit_only: true },
-          class: "ml-auto text-sm text-nezumi transition-colors hover:text-shu max-lg:hidden print:hidden" %>
+          class: "ml-auto text-sm text-nezumi transition-colors hover:text-sumi max-lg:hidden print:hidden" %>
   </div>
 
   <% if groups.any? %>
@@ -15,7 +15,7 @@
         <li class="flex items-center gap-3 rounded-md border border-sumi/10 bg-white/60 px-4 py-2.5">
           <span class="font-kanji text-2xl tracking-wide">
             <% group.kanjis.each_with_index do |kanji, index| %>
-              <% if index.positive? %><span class="text-sumi/20">／</span><% end %><%= link_to kanji.character, kanji_path(kanji), class: "hover:text-shu" %>
+              <% if index.positive? %><span class="text-sumi/20">／</span><% end %><%= link_to kanji.character, kanji_path(kanji), class: "hover:text-sumi" %>
             <% end %>
           </span>
           <%= practice_mode_badge(group) %>

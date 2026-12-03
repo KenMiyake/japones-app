@@ -8,9 +8,9 @@
       <% group.kanjis.each_with_index do |member, index| %>
         <% if index.positive? %><span class="text-sumi/30" aria-hidden="true">／</span><% end %>
         <% if member == kanji %>
-          <span class="text-shu"><%= member.character %></span>
+          <span class="font-bold text-sumi" aria-current="true"><%= member.character %></span>
         <% else %>
-          <%= link_to member.character, kanji_path(member), title: member.meaning_es, class: "hover:text-shu" %>
+          <%= link_to member.character, kanji_path(member), title: member.meaning_es, class: "hover:text-sumi" %>
         <% end %>
       <% end %>
     </span>

@@ -7,7 +7,7 @@
     <% group.kanjis.each_with_index do |kanji, index| %>
       <% if index.positive? %><span class="text-2xl font-light text-sumi/30" aria-hidden="true">／</span><% end %>
       <%= link_to kanji.character, kanji_path(kanji), title: kanji.meaning_es, data: { turbo_frame: "_top" },
-            class: "font-kanji text-5xl leading-none transition-colors hover:text-shu" %>
+            class: "font-kanji text-5xl leading-none transition-colors hover:text-sumi" %>
     <% end %>
   </div>
 

@@ -3,7 +3,7 @@
 <%= turbo_frame_tag dom_id(kanji, :pending), class: "block border-b border-sumi/10" do %>
   <div class="grid grid-cols-[3.5rem_1fr] items-start gap-x-5 gap-y-3 py-4 sm:grid-cols-[3.5rem_1fr_auto]">
     <%= link_to kanji.character, kanji_path(kanji), data: { turbo_frame: "_top" }, title: "Abrir la ficha",
-          class: "font-kanji text-4xl leading-none transition-colors hover:text-shu" %>
+          class: "font-kanji text-4xl leading-none transition-colors hover:text-sumi" %>
 
     <div class="min-w-0 space-y-1 text-sm">
       <p class="<%= kanji.meaning_es ? "font-medium" : "text-sumi/30" %>"><%= kanji.meaning_es || "Sin significado" %></p>

@@ -34,7 +34,7 @@
 
   <%# Lecturas: filas que se agregan y quitan con el controlador nested-form %>
   <fieldset class="mt-10" data-controller="nested-form">
-    <legend class="mb-1 font-kanji text-lg font-bold tracking-wide">Lecturas</legend>
+    <legend class="mb-1 text-lg font-bold tracking-wide">Lecturas</legend>
     <p class="mb-4 text-sm text-nezumi">On en katakana (ショク); kun en hiragana, con el okurigana aparte (た + べる).</p>
 
     <div class="hidden grid-cols-[6rem_1fr_1fr_auto_2.5rem] gap-3 px-1 text-xs text-nezumi sm:grid" aria-hidden="true">
@@ -60,12 +60,12 @@
 
   <%# Piezas como chips: Enter agrega, ✕ quita. Las que no existen se crean al guardar. %>
   <fieldset class="mt-10" data-controller="tokens">
-    <legend class="mb-1 font-kanji text-lg font-bold tracking-wide">Piezas</legend>
+    <legend class="mb-1 text-lg font-bold tracking-wide">Piezas</legend>
     <p class="mb-4 text-sm text-nezumi">Escribe el carácter (亻) o tu nombre para la pieza (techo) y presiona Enter.</p>
 
     <%# Asegura que el parámetro llegue aunque se quiten todas las piezas %>
     <input type="hidden" name="kanji[component_tokens][]" value="">
-    <div class="flex flex-wrap items-center gap-2 rounded-md border border-sumi/15 bg-white/80 p-2 transition focus-within:border-shu/50 focus-within:ring-2 focus-within:ring-shu/15">
+    <div class="flex flex-wrap items-center gap-2 rounded-md border border-sumi/15 bg-white/80 p-2 transition focus-within:border-sumi/40 focus-within:ring-2 focus-within:ring-sumi/10">
       <div data-tokens-target="list" class="contents">
         <% kanji.component_tokens.each do |token| %>
           <%= render "kanji_study/kanjis/component_chip", token: %>
@@ -90,7 +90,7 @@
 
   <%# Lo que trae la guía (kanji.txt): clave, palabra ancla y frase de ejemplo %>
   <fieldset class="mt-10 grid gap-5">
-    <legend class="mb-1 font-kanji text-lg font-bold tracking-wide">Clave y ejemplo</legend>
+    <legend class="mb-1 text-lg font-bold tracking-wide">Clave y ejemplo</legend>
     <div class="grid gap-5 sm:grid-cols-3">
       <div>
         <%= f.label :keyword, class: ui_label_class %>

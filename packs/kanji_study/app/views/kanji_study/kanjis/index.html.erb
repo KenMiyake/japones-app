@@ -52,7 +52,7 @@
         No hay kanji que coincidan con «<%= @query %>».
       <% elsif @status == "difficult" %>
         Ningún kanji se te resiste ahora mismo.
-        <%= link_to "Ir al repaso", review_path, data: { turbo_frame: "_top" }, class: "ml-1 font-medium text-shu hover:text-sumi" %>
+        <%= link_to "Ir al repaso", review_path, data: { turbo_frame: "_top" }, class: "ml-1 font-medium text-sumi underline decoration-sumi/30 underline-offset-4 hover:decoration-sumi" %>
       <% else %>
         No hay kanji en esta vista.
       <% end %>
@@ -68,10 +68,10 @@
         <h2 class="mb-4 flex items-baseline gap-3">
           <% if week %>
             <%= link_to week.code, plan_week_path(week), data: { turbo_frame: "_top" },
-                  class: "font-kanji text-lg font-bold tracking-wide hover:text-shu" %>
+                  class: "text-lg font-bold tracking-wide hover:text-sumi" %>
             <span class="text-sm text-nezumi"><%= week.lessons_label %></span>
           <% else %>
-            <span class="font-kanji text-lg font-bold tracking-wide">Sin semana</span>
+            <span class="text-lg font-bold tracking-wide">Sin semana</span>
             <span class="text-sm text-nezumi">kanji de referencia</span>
           <% end %>
           <span class="ml-auto text-xs text-nezumi"><%= kanjis.size %> kanji</span>

@@ -118,7 +118,7 @@ module KanjiStudy
 
       assert_select "section", /Se confunde con/
       assert_select "section li a", /食/
-      assert_select "section li span.text-shu", "人"
+      assert_select "section li span[aria-current]", "人"
     end
   end
 end

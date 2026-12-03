@@ -18,10 +18,10 @@
     <section class="mb-10">
       <h2 class="mb-4 flex items-baseline gap-3">
         <% if week %>
-          <%= link_to week.code, plan_week_path(week), class: "font-kanji text-lg font-bold tracking-wide hover:text-shu" %>
+          <%= link_to week.code, plan_week_path(week), class: "text-lg font-bold tracking-wide hover:text-sumi" %>
           <span class="text-sm text-nezumi"><%= week.lessons_label %></span>
         <% else %>
-          <span class="font-kanji text-lg font-bold tracking-wide">Sin semana</span>
+          <span class="text-lg font-bold tracking-wide">Sin semana</span>
         <% end %>
       </h2>
       <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
