@@ -9,13 +9,14 @@
     <div>
       <h3 class="mb-3 text-lg font-medium"><%= t("minna.vocabulary_groups.#{group}") %></h3>
       <%# En pantallas anchas, dos columnas que se leen de arriba abajo. %>
-      <ul class="border-t border-sumi/15 lg:columns-2 lg:gap-x-12">
+      <ul class="border-b border-sumi/15 lg:columns-2 lg:gap-x-12">
         <% entries.each do |entry| %>
-          <li id="<%= dom_id(entry) %>" class="grid break-inside-avoid gap-x-6 gap-y-1 border-b border-sumi/10 py-3 sm:grid-cols-[13rem_1fr] lg:grid-cols-[10rem_1fr]">
+          <li id="<%= dom_id(entry) %>" class="grid break-inside-avoid gap-x-6 gap-y-1 border-t border-sumi/15 py-3 sm:grid-cols-[13rem_1fr] lg:grid-cols-[9rem_1fr]">
             <div>
               <span class="font-kanji text-xl"><%= entry.term %></span>
               <% if entry.reading.present? && entry.reading != entry.term %>
-                <span class="ml-2 text-sm text-nezumi"><%= entry.reading %></span>
+                <%# En dos columnas, la lectura va debajo: no se corta (電子マネー). %>
+                <span class="ml-2 text-sm text-nezumi lg:ml-0 lg:block"><%= entry.reading %></span>
               <% end %>
             </div>
             <div class="text-sm">
@@ -31,7 +32,7 @@
                       class: "mt-1 inline-block text-xs text-nezumi underline-offset-4 hover:text-shu hover:underline max-lg:hidden print:hidden" %>
               <% else %>
                 <%= link_to "Añadir lectura", edit_vocabulary_entry_path(entry), data: { edit_only: true },
-                      class: "mt-1 inline-block text-xs text-shu underline-offset-4 hover:underline max-lg:hidden print:hidden" %>
+                      class: "mt-1 inline-block text-xs text-nezumi underline-offset-4 hover:text-sumi hover:underline max-lg:hidden print:hidden" %>
               <% end %>
             </div>
           </li>

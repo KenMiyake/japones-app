@@ -98,8 +98,30 @@
     line-height: 2.1;
   }
 
+  /* El ruby va centrado sobre su base: si la lectura es más ancha, la base no se abre
+     (教室 no pasa a 教 室); la lectura sobresale por los lados. */
+  .furigana ruby {
+    ruby-align: center;
+  }
+
   .furigana rt {
     font-size: max(0.6em, 10px);
     line-height: 1;
+    ruby-align: center;
+  }
+}
+
+/* Pestañas de la lección (pack minna, controlador tabs): los paneles no elegidos se ocultan
+   desde el servidor, sin parpadeo. Al imprimir se ven todos (y sin JavaScript, por el
+   <noscript> de la vista). No se usa el atributo hidden: el preflight lo fija con !important. */
+@layer components {
+  [data-tab-inactive] {
+    display: none;
+  }
+
+  @media print {
+    [data-tab-inactive] {
+      display: block;
+    }
   }
 }

@@ -45,9 +45,11 @@ module Minna
       assert_select "a#tab-checklist[aria-selected=false][tabindex='-1']"
       assert_select "section#kanji[role=tabpanel][aria-labelledby=tab-kanji]"
       assert_select "section#tarjetas[role=tabpanel][aria-labelledby=tab-tarjetas]"
-      # Ocultar los demás paneles le toca al controlador tabs: sin él, se ven todos.
+      # El servidor oculta los paneles no elegidos; sin JavaScript, el <noscript> los muestra.
       assert_select "section[role=tabpanel]", count: 4
-      assert_select "section[role=tabpanel][hidden]", count: 0
+      assert_select "section#kanji[data-tab-inactive]", count: 0
+      assert_select "section[role=tabpanel][data-tab-inactive]", count: 3
+      assert_select "noscript", /\[data-tab-inactive\] *\{ *display: *block/
     end
 
     test "la acción principal de la cabecera abre la pestaña Tarjetas" do
@@ -55,7 +57,10 @@ module Minna
 
       get lesson_path(lessons(:l08))
 
-      assert_select "header a[href='#tarjetas'][data-action='tabs#select']", "Estudiar tarjetas"
+      assert_select "header a[href='#tarjetas'][data-action='tabs#select']:not([hidden])", "Estudiar tarjetas"
+
+      get lesson_path(lessons(:l08), tab: "tarjetas")
+      assert_select "header a[hidden]", "Estudiar tarjetas"
     end
 
     test "?tab= elige la pestaña abierta; si no existe, la primera" do
@@ -63,6 +68,8 @@ module Minna
 
       get lesson_path(lessons(:l08), tab: "tarjetas")
       assert_select "a[role=tab][aria-selected=true]", "Tarjetas"
+      assert_select "section#tarjetas[data-tab-inactive]", count: 0
+      assert_select "section#kanji[data-tab-inactive]"
 
       get lesson_path(lessons(:l08), tab: "nada")
       assert_select "a[role=tab][aria-selected=true]", "Kanji"

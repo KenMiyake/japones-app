@@ -1,8 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Pestañas (patrón WAI-ARIA, activación automática). El servidor pinta el marcado ARIA
-// y todos los paneles visibles: sin JavaScript se ven todas las secciones y las pestañas
-// son enlaces a cada una. Al conectar, este controlador oculta los demás paneles.
+// Pestañas (patrón WAI-ARIA, activación automática). El servidor pinta el marcado ARIA y
+// marca los paneles no elegidos con data-tab-inactive (ocultos por CSS, sin parpadeo); sin
+// JavaScript, un <noscript> los muestra todos y las pestañas son enlaces a cada sección.
 //
 // La pestaña abierta: la del ancla de la URL (#kanji, #tarjetas…) o, si no hay, la que
 // el servidor marcó con aria-selected (la primera, o ?tab=). Al cambiar de pestaña el
@@ -10,20 +10,20 @@ import { Controller } from "@hotwired/stimulus"
 // Teclado: ← → entre pestañas, Inicio y Fin a la primera y la última.
 //
 // Cualquier enlace a "#<panel>" dentro del controlador puede abrir su pestaña con
-// data-action="tabs#select" (p. ej. «Estudiar tarjetas» en la cabecera).
+// data-action="tabs#select". Si además es target "shortcut" (p. ej. «Estudiar tarjetas»
+// en la cabecera), se oculta mientras su pestaña está abierta.
 export default class extends Controller {
-  static targets = ["tab", "panel"]
+  static targets = ["tab", "panel", "shortcut"]
 
   connect() {
     if (this.tabTargets.length < 2) return
 
-    const fromHash = this.#tabFor(location.hash.slice(1))
-    const tab = fromHash || this.tabTargets.find((t) => t.getAttribute("aria-selected") === "true") || this.tabTargets[0]
+    const tab = this.#tabFor(location.hash.slice(1)) ||
+      this.tabTargets.find((t) => t.getAttribute("aria-selected") === "true") || this.tabTargets[0]
     this.#show(tab)
+    // Con data-tabs-active, los paneles llevan un scroll-margin enorme: el salto del
+    // navegador (o de Turbo) al ancla se queda arriba, con las pestañas a la vista.
     this.element.setAttribute("data-tabs-active", "")
-    // El navegador (o Turbo) desplazó la página hasta el ancla; con pestañas, mejor
-    // arriba, con la cabecera y las pestañas a la vista.
-    if (fromHash) requestAnimationFrame(() => window.scrollTo(0, 0))
   }
 
   select(event) {
@@ -32,6 +32,8 @@ export default class extends Controller {
 
     event.preventDefault()
     this.#open(tab)
+    // Un atajo se oculta al abrir su pestaña: el foco pasa a la pestaña.
+    if (event.currentTarget.hidden) tab.focus()
   }
 
   key(event) {
@@ -67,8 +69,10 @@ export default class extends Controller {
       tab.setAttribute("aria-selected", String(isSelected))
       tab.tabIndex = isSelected ? 0 : -1
       const panel = this.panelTargets.find((p) => p.id === tab.getAttribute("aria-controls"))
-      if (panel) panel.hidden = !isSelected
+      panel?.toggleAttribute("data-tab-inactive", !isSelected)
     }
+    const open = selected.getAttribute("aria-controls")
+    for (const link of this.shortcutTargets) link.hidden = link.hash === `#${open}`
   }
 
   #tabFor(id) {
