@@ -2,12 +2,33 @@
 
 module KanjiStudy
   module KanjisHelper
-    # Lectura con el okurigana atenuado (た·べる). Las que enseña Minna van en tinta plena.
+    # Lectura en tinta plena, con el okurigana en gris (た·べる). Todas se leen igual de bien:
+    # si la enseña Minna o no queda en el title (atenuarlas las hacía parecer deshabilitadas).
     def reading_tag(reading)
-      tag.span(class: [ "whitespace-nowrap", reading.taught? ? "text-sumi" : "text-sumi/45" ],
+      tag.span(class: "whitespace-nowrap text-sumi",
                title: (reading.taught? ? "La enseña Minna" : "No la enseña Minna")) do
-        safe_join([ reading.kana, (tag.span("·#{reading.okurigana}", class: "text-sumi/40") if reading.okurigana.present?) ].compact)
+        safe_join([ reading.kana, (tag.span("·#{reading.okurigana}", class: "text-nezumi") if reading.okurigana.present?) ].compact)
       end
+    end
+
+    # Avisos de la ficha pequeña (punto ocre): lo que le falta a un kanji que sí tiene significado.
+    # La falta de significado ya se ve («—») y la de mnemotecnia es la norma, así que no se avisan.
+    def tile_warnings(kanji)
+      return [] if kanji.meaning_es.blank?
+
+      (kanji.missing_fields & %i[readings lesson]).map { |field| t("kanji_study.missing_fields.#{field}") }
+    end
+
+    # Opciones del filtro por estado de la lista de kanji. Pendientes es edición: no en el móvil.
+    def kanji_status_filters
+      [ [ "Todos", nil ], [ "Sabidos", "known" ], [ "Pendientes", "pending" ], [ "Difíciles", "difficult" ] ]
+    end
+
+    # Segmento de un control segmentado o filtro (estado de la lista, modo de práctica, resumen
+    # de Distinguir). El activo se distingue con fondo, peso y un borde fino de tinta.
+    def segment_class(active, extra = nil)
+      [ "rounded px-3 py-1 text-sm transition-colors duration-200 motion-reduce:transition-none",
+        active ? "bg-sumi/10 font-semibold text-sumi ring-1 ring-sumi/40" : "text-nezumi hover:text-sumi", extra ]
     end
 
     def missing_field_badges(kanji)

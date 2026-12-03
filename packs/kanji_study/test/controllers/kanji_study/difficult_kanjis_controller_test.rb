@@ -38,12 +38,13 @@ module KanjiStudy
 
       assert_response :success
       assert_select "#difficult_kanjis", 0
+      assert_select "a[href=?]", review_path, "Ir al repaso"
       assert_select "p", /Ningún kanji se te resiste ahora mismo/
     end
 
-    test "aparece en el menú y el inicio avisa cuántos kanji se resisten" do
+    test "ya no está en el menú (es un filtro de Kanji) y el inicio avisa cuántos kanji se resisten" do
       get root_path
-      assert_select "aside#sidebar a[href=?]", difficult_kanjis_path, /Difíciles/
+      assert_select "aside#sidebar a[href=?]", difficult_kanjis_path, count: 0
       assert_select "#home_difficult", 0
 
       Srs::Card.for(kanjis(:taberu), :read).update!(state: "review", lapses: 2)

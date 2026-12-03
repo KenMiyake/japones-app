@@ -1,0 +1,15 @@
+<%# Qué muestra el filtro por estado y el acceso a su pantalla propia (marcar, completar, mnemotecnias). %>
+<p id="kanji_status_note" class="mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-nezumi">
+  <% case @status %>
+  <% when "known" %>
+    <span>Los kanji que marcaste como sabidos.</span>
+    <%= link_to "Marcar sabidos →", known_kanjis_path, data: { turbo_frame: "_top" }, class: "text-sumi transition-colors hover:text-sumi" %>
+  <% when "pending" %>
+    <span>Les falta significado, lecturas, mnemotecnia o lección.</span>
+    <%= link_to "Completar fila por fila →", pending_kanjis_path(week: @filter || "all"),
+          data: { turbo_frame: "_top", edit_only: true }, class: "text-sumi transition-colors hover:text-sumi max-lg:hidden" %>
+  <% when "difficult" %>
+    <span>Olvidados dos veces o más, o fallados en los últimos 7 días.</span>
+    <%= link_to "Ver con su mnemotecnia →", difficult_kanjis_path, data: { turbo_frame: "_top" }, class: "text-sumi transition-colors hover:text-sumi" %>
+  <% end %>
+</p>

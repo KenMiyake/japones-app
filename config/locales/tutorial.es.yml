@@ -41,24 +41,13 @@ es:
         body: >-
           Las lecciones de Minna importadas de tu guía: sus kanji curados, el vocabulario útil
           (verbos y palabras de alta frecuencia) y un checklist que se guarda al marcarlo.
-      - key: pending
-        target: pending
-        title: 未完 Pendientes
-        body: >-
-          Lo que falta completar de cada kanji (significado, lecturas, mnemotecnia, lección).
-          Puedes completarlo aquí mismo, fila por fila, sin abrir cada ficha.
-      - key: difficult
-        target: difficult
-        title: 苦手 Difíciles
-        body: >-
-          Los kanji que se te resisten: olvidados dos veces o más, o fallados en los últimos 7 días.
-          Cada uno muestra su mnemotecnia y un acceso directo para reescribirla.
       - key: kanji
         target: kanji
         title: 漢字 Kanji
         body: >-
-          Todos los kanji, por semana. En la ficha de cada uno están sus lecturas, piezas,
-          palabras, con qué se confunde y el estado de su repaso.
+          Todos los kanji, por semana, con un buscador y los filtros Sabidos, Pendientes y
+          Difíciles. En la ficha de cada uno están sus lecturas, piezas, palabras, con qué se
+          confunde y el estado de su repaso; ← → pasa al kanji anterior o siguiente de la lección.
       - key: words
         target: words
         title: 言葉 Palabras
@@ -77,12 +66,6 @@ es:
         body: >-
           Kanji que se confunden, como 人 y 入 o 場 y 地. Decide si cada grupo se practica con
           tarjeta, en papel o si está por confirmar.
-      - key: known
-        target: known
-        title: 既知 Sabidos
-        body: >-
-          Marca los kanji que ya sabes. Pasan directo al repaso a largo plazo, repartidos en
-          los próximos días.
       - key: current_week
         target: current_week
         title: 今週 Esta semana
@@ -98,5 +81,5 @@ es:
       - key: done
         title: ¡Listo!
         body: >-
-          Un buen primer paso: revisa Pendientes de esta semana o marca en Sabidos los kanji
-          que ya conoces. がんばって！
+          Un buen primer paso: en Kanji, filtra los Pendientes de esta semana o marca los
+          que ya conoces desde el filtro Sabidos. がんばって！

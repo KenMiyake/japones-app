@@ -4,35 +4,63 @@
 <%= render Ui::PageHeaderComponent.new(kanji: "漢字", reading: "かんじ", title: "Kanji",
            subtitle: "Todos los kanji del plan y los de referencia.") %>
 
-<%# El filtro y la lista viven en un Turbo Frame: cambiar de semana solo reemplaza esta parte. %>
-<%= turbo_frame_tag "kanji_list" do %>
-  <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
-  <nav aria-label="Filtrar por semana" class="flex flex-wrap gap-1.5">
-    <% filters = [ [ "Todos", nil ] ] + @plan_weeks.map { |w| [ w.code, w.code ] } + [ [ "Sin semana", "none" ] ] %>
-    <% filters.each do |label, value| %>
-      <% active = @filter == value %>
-      <%= link_to label, kanjis_path(week: value), data: { turbo_action: "advance" },
-            "aria-current": (active ? "page" : nil),
-            class: [ "rounded-full px-3.5 py-1 text-sm transition-colors duration-200",
-                     active ? "bg-sumi text-washi" : "text-nezumi hover:bg-sumi/[0.06] hover:text-sumi" ] %>
-    <% end %>
-  </nav>
-  <%= link_to "Nuevo kanji", new_kanji_path(week: @filter.presence_in(@plan_weeks.map(&:code))),
-        data: { turbo_frame: "_top" }, class: ui_button_class(:primary, "max-lg:hidden") %>
-  </div>
+<%# Buscador, filtros y lista viven en un Turbo Frame: filtrar o buscar solo reemplaza esta parte.
+    El campo de búsqueda es permanente (data-turbo-permanent): conserva el foco y lo escrito
+    mientras la lista se actualiza. Los filtros se combinan (semana, estado y búsqueda). %>
+<%= turbo_frame_tag "kanji_list", data: { turbo_action: "advance" } do %>
+  <%# Una sola barra: buscar · estado (segmentos) · semana (selector). %>
+  <%= form_with url: kanjis_path, method: :get, class: "mb-6 flex flex-wrap items-center gap-3", role: "search",
+        data: { controller: "search" } do |f| %>
+    <%= hidden_field_tag :status, @status, id: nil if @status %>
+    <%= f.search_field :q, value: @query, id: "kanji_search", placeholder: "Buscar: 場, ば, lugar…",
+          autocomplete: "off", "aria-label": "Buscar kanji por carácter, lectura, significado o clave",
+          data: { turbo_permanent: true, action: "input->search#submit" }, class: ui_input_class("w-full! sm:w-64!") %>
+
+    <nav aria-label="Filtrar por estado" class="inline-flex gap-0.5 rounded-md border border-sumi/10 bg-washi p-0.5">
+      <% kanji_status_filters.each do |label, value| %>
+        <%= link_to label, kanjis_path(week: @filter, status: value, q: @query.presence),
+              "aria-current": (@status == value ? "page" : nil),
+              class: segment_class(@status == value, ("max-lg:hidden" if value == "pending")) %>
+      <% end %>
+    </nav>
+
+    <%= f.select :week, [ [ "Todas las semanas", "" ] ] + @plan_weeks.map { |w| [ "#{w.code} · #{w.lessons_label}", w.code ] } + [ [ "Sin semana", "none" ] ],
+          { selected: @filter.to_s }, "aria-label": "Filtrar por semana",
+          data: { action: "change->search#submit" }, class: ui_input_class("w-auto!") %>
+
+    <%= link_to "Nuevo kanji", new_kanji_path(week: @filter.presence_in(@plan_weeks.map(&:code))),
+          data: { turbo_frame: "_top", edit_only: true }, class: ui_button_class(:primary, "ml-auto max-lg:hidden") %>
+  <% end %>
+
+  <%= render "kanji_study/kanjis/status_note" if @status %>
 
   <% if @kanjis.empty? %>
-    <%= render Ui::EmptyStateComponent.new do %>No hay kanji en esta vista.<% end %>
+    <%= render Ui::EmptyStateComponent.new do %>
+      <% if @query.present? %>
+        No hay kanji que coincidan con «<%= @query %>».
+      <% elsif @status == "difficult" %>
+        Ningún kanji se te resiste ahora mismo.
+        <%= link_to "Ir al repaso", review_path, data: { turbo_frame: "_top" }, class: "ml-1 font-medium text-sumi underline decoration-sumi/30 underline-offset-4 hover:decoration-sumi" %>
+      <% else %>
+        No hay kanji en esta vista.
+      <% end %>
+    <% end %>
   <% else %>
+    <% if @kanjis.any? { |kanji| tile_warnings(kanji).any? } %>
+      <p class="mb-4 flex items-center gap-2 text-xs text-nezumi">
+        <span class="size-1.5 rounded-full bg-kincha" aria-hidden="true"></span>
+        Punto ocre: el kanji tiene significado, pero le faltan lecturas o lección.
+      </p>
+    <% end %>
     <% @kanjis.group_by(&:plan_week).each do |week, kanjis| %>
       <section class="mb-10">
         <h2 class="mb-4 flex items-baseline gap-3">
           <% if week %>
             <%= link_to week.code, plan_week_path(week), data: { turbo_frame: "_top" },
-                  class: "font-kanji text-lg font-bold tracking-wide hover:text-shu" %>
+                  class: "text-lg font-bold tracking-wide hover:text-sumi" %>
             <span class="text-sm text-nezumi"><%= week.lessons_label %></span>
           <% else %>
-            <span class="font-kanji text-lg font-bold tracking-wide">Sin semana</span>
+            <span class="text-lg font-bold tracking-wide">Sin semana</span>
             <span class="text-sm text-nezumi">kanji de referencia</span>
           <% end %>
           <span class="ml-auto text-xs text-nezumi"><%= kanjis.size %> kanji</span>

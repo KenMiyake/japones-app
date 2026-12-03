@@ -16,7 +16,7 @@ module KanjiStudy
         assert_select "turbo-frame#pending_kanji_#{kanjis(:aida).id}", /間/
         assert_select "turbo-frame#pending_kanji_#{kanjis(:aida).id} a", "Completar"
       end
-      assert_select "aside#sidebar nav a[aria-current=page]", /Pendientes/
+      assert_select "nav[aria-label=Ruta] a[href=?]", kanjis_path(status: "pending"), "Pendientes" # es un filtro de Kanji
     end
 
     test "filtra por lo que falta y por lección" do
