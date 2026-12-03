@@ -4,13 +4,13 @@ require "test_helper"
 
 module KanjiStudy
   class WordsControllerTest < ActionDispatch::IntegrationTest
-    test "el listado enlaza los kanji registrados y subraya en punteado los que no" do
+    test "el listado enlaza los kanji registrados y deja en gris los que no" do
       get words_path
 
       assert_response :success
       assert_select "turbo-frame#words_list li##{dom_id(words(:shokuji))}" do
         assert_select "a[href=?]", kanji_path(kanjis(:taberu)), "食"
-        assert_select "span.decoration-dotted[title='事: kanji sin registrar']", "事"
+        assert_select "span.text-nezumi[title='事: sin enlazar a sus kanji']", "事"
         assert_select "span", "しょくじ"
         assert_select "a[data-edit-only][href=?]", edit_word_path(words(:shokuji)), "Editar"
       end
