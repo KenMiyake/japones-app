@@ -1,25 +1,30 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Tutorial: recorrido guiado sobre la interfaz.
+// Tutoriales: recorridos guiados sobre la interfaz.
 //
-// Los pasos y los textos vienen del servidor (I18n, config/locales/tutorial.<idioma>.yml)
-// en data-tour-config-value; aquí no hay textos propios. Cada paso puede resaltar un
-// elemento con data-tour="<target>": un foco animado lo rodea y la tarjeta se ubica al lado.
-// Si el elemento no está visible (p. ej. el sidebar en móvil), la tarjeta va centrada.
+// Los recorridos y sus textos vienen del servidor (I18n, config/locales/tutorial.<idioma>.yml)
+// en data-tour-config-value: el general y, si la pantalla lo tiene, el suyo. Aquí no hay
+// textos propios. Cada paso puede resaltar un elemento con data-tour="<target>" (un foco
+// animado lo rodea y la tarjeta se ubica al lado) y pulsar antes otro con `open` (p. ej. la
+// pestaña de una lección). Si el elemento no está visible, la tarjeta va centrada.
 //
-// Se abre solo la primera vez (si autostart) y luego con la acción tour#start.
-// Teclado: → o Enter avanza, ← retrocede, Esc cierra.
-const STORAGE_KEY = "tutorial:v1:done"
-const AUTOSTART_DELAY = 3800 // deja terminar la animación de おかえり
+// tour#start abre el recorrido de data-tour-tour-param (por defecto, el general). Algunos
+// arrancan solos la primera vez (autostart = su clave). Teclado: → o Enter avanza,
+// ← retrocede, Esc cierra.
+const GENERAL = "general"
+const STORAGE_PREFIX = "tutorial:v2:"
+const AUTOSTART_DELAY = { general: 3800 } // el general deja terminar la animación de おかえり
+const DEFAULT_DELAY = 700
 
 export default class extends Controller {
-  static values = { config: Object, autostart: Boolean }
+  static values = { config: Object, autostart: String }
 
   connect() {
     this.onKeydown = this.onKeydown.bind(this)
     this.onResize = () => this.position()
-    if (this.autostartValue && !localStorage.getItem(STORAGE_KEY)) {
-      this.timeout = setTimeout(() => this.start(), AUTOSTART_DELAY)
+    const tour = this.autostartValue
+    if (tour && this.tours[tour] && !localStorage.getItem(this.storageKey(tour))) {
+      this.timeout = setTimeout(() => this.start({ params: { tour } }), AUTOSTART_DELAY[tour] ?? DEFAULT_DELAY)
     }
   }
 
@@ -29,8 +34,10 @@ export default class extends Controller {
   }
 
   start(event) {
-    event?.preventDefault()
+    event?.preventDefault?.()
     clearTimeout(this.timeout)
+    this.tour = this.tours[event?.params?.tour] ? event.params.tour : GENERAL
+    if (this.steps.length === 0) return
     this.index = 0
     this.build()
     document.addEventListener("keydown", this.onKeydown)
@@ -55,14 +62,22 @@ export default class extends Controller {
   }
 
   finish() {
-    localStorage.setItem(STORAGE_KEY, "1")
+    if (this.tour) localStorage.setItem(this.storageKey(this.tour), "1")
     this.teardown()
   }
 
   // --- privado ---
 
+  get tours() {
+    return this.configValue.tours || {}
+  }
+
   get steps() {
-    return this.configValue.steps || []
+    return this.tours[this.tour]?.steps || []
+  }
+
+  storageKey(tour) {
+    return `${STORAGE_PREFIX}${tour}:done`
   }
 
   get labels() {
@@ -96,7 +111,7 @@ export default class extends Controller {
 
     this.title = document.createElement("h2")
     this.title.id = "tour-title"
-    this.title.className = "font-kanji text-lg font-bold tracking-wide"
+    this.title.className = "text-lg font-bold" // sans: Mincho solo para el japonés (D7)
     this.body = document.createElement("p")
     this.body.className = "mt-2 text-sm leading-relaxed text-sumi/80"
 
@@ -145,11 +160,21 @@ export default class extends Controller {
   position() {
     if (!this.root) return
     const step = this.steps[this.index]
+    // Antes del paso, pulsa lo que haga falta (p. ej. la pestaña), si no está ya activo.
+    const opener = step?.open && document.querySelector(`[data-tour="${step.open}"]`)
+    if (opener && opener.getAttribute("aria-selected") !== "true") opener.click()
+
     const target = step?.target && document.querySelector(`[data-tour="${step.target}"]`)
     // Si está dentro de un menú cerrado del sidebar, que lo abra (controlador sidebar).
     target?.dispatchEvent(new CustomEvent("tour:reveal", { bubbles: true }))
-    const rect = target?.getBoundingClientRect()
+    let rect = target?.getBoundingClientRect()
     const visible = rect && rect.width > 0 && rect.height > 0 && target.offsetParent !== null
+
+    // Si está fuera de la vista (una página larga), la desplaza hasta él.
+    if (visible && (rect.top < 64 || rect.bottom > window.innerHeight)) {
+      target.scrollIntoView({ block: "center", behavior: "instant" })
+      rect = target.getBoundingClientRect()
+    }
 
     if (!visible) {
       // Sin elemento: foco de tamaño cero en el centro (todo oscuro) y tarjeta centrada.

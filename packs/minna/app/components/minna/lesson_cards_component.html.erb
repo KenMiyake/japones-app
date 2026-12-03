@@ -13,7 +13,7 @@
   </dl>
 
   <% if (card = cards.next_card) %>
-    <%= render Srs::ReviewCardComponent.new(card:, return_to:) %>
+    <div data-tour="lesson_card"><%= render Srs::ReviewCardComponent.new(card:, return_to:) %></div>
   <% else %>
     <div class="border-2 border-dashed border-sumi/25 px-6 py-10 text-center">
       <p class="text-lg font-medium">Todo al día.</p>
@@ -23,5 +23,5 @@
     </div>
   <% end %>
 
-  <%= render Srs::LastReviewComponent.new(review: cards.last_review, return_to:) %>
+  <div data-tour="lesson_undo"><%= render Srs::LastReviewComponent.new(review: cards.last_review, return_to:) %></div>
 </div>

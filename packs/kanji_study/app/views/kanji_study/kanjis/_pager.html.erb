@@ -1,6 +1,6 @@
 <%# Anterior / siguiente dentro de la misma lección (o semana), también con ← → del teclado. %>
 <% context = @kanji.lesson&.code || @kanji.plan_week&.code %>
-<nav aria-label="Kanji de <%= context %>" data-controller="pager" data-action="keydown@window->pager#navigate"
+<nav aria-label="Kanji de <%= context %>" data-tour="kanji_pager" data-controller="pager" data-action="keydown@window->pager#navigate"
      class="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-sm print:hidden">
   <% if @previous_kanji %>
     <%= link_to kanji_path(@previous_kanji), rel: "prev", data: { pager_target: "previous" },
