@@ -6,7 +6,7 @@
               transition duration-200 ease-out hover:-translate-y-0.5 hover:border-sumi/25 hover:bg-white hover:shadow-[0_8px_20px_-12px_rgb(36_34_31/0.3)]
               motion-reduce:transition-none motion-reduce:hover:translate-y-0" do %>
   <span class="font-kanji text-4xl leading-none transition-colors group-hover/tile:text-sumi"><%= kanji.character %></span>
-  <span class="mt-1.5 line-clamp-2 max-w-full px-1.5 text-center text-xs leading-tight <%= kanji.meaning_es ? "text-nezumi" : "text-sumi/25" %>">
+  <span class="mt-1.5 line-clamp-2 max-w-full px-1.5 text-center text-xs leading-tight <%= "text-nezumi" %>">
     <%= kanji.meaning_es || "—" %>
   </span>
   <%# Punto ocre: solo la excepción (tiene significado pero le faltan lecturas o lección).

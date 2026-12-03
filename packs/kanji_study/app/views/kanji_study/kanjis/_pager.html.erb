@@ -12,7 +12,7 @@
   <% else %>
     <span></span>
   <% end %>
-  <span class="text-xs tabular-nums text-nezumi"><%= context %> · <%= @sibling_index + 1 %>/<%= @siblings_count %></span>
+  <span class="text-center text-sm tabular-nums text-nezumi"><%= context %> · kanji <%= @sibling_index + 1 %> de <%= @siblings_count %></span>
   <% if @next_kanji %>
     <%= link_to kanji_path(@next_kanji), rel: "next", data: { pager_target: "next" },
           title: "Siguiente: #{[ @next_kanji.character, @next_kanji.meaning_es ].compact.join(' · ')} (→)",

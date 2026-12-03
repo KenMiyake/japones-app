@@ -24,6 +24,13 @@ module KanjiStudy
       [ [ "Todos", nil ], [ "Sabidos", "known" ], [ "Pendientes", "pending" ], [ "Difíciles", "difficult" ] ]
     end
 
+    # Segmento de un control segmentado o filtro (estado de la lista, modo de práctica, resumen
+    # de Distinguir). El activo se distingue con fondo, peso y un borde fino de tinta.
+    def segment_class(active, extra = nil)
+      [ "rounded px-3 py-1 text-sm transition-colors duration-200 motion-reduce:transition-none",
+        active ? "bg-sumi/10 font-semibold text-sumi ring-1 ring-sumi/40" : "text-nezumi hover:text-sumi", extra ]
+    end
+
     def missing_field_badges(kanji)
       safe_join(kanji.missing_fields.map { |field| badge(t("kanji_study.missing_fields.#{field}"), tone: :warning) }, " ")
     end

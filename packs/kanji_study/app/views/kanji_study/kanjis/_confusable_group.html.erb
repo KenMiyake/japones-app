@@ -18,7 +18,7 @@
   </div>
   <% if group.practice_pending? %>
     <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs print:hidden">
-      <span class="text-nezumi">Practicar:</span>
+      <span class="text-nezumi">Confirmar como:</span>
       <% %w[card paper].each do |mode| %>
         <%= button_to practice_mode_label(mode), confusable_group_practice_mode_path(group), method: :patch,
               params: { practice_mode: mode, return_to: kanji_path(kanji) },

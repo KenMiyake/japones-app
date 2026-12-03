@@ -20,7 +20,7 @@ module KanjiStudy
       get kanjis_path(week: "S5")
       assert_select "a##{dom_id(kanjis(:aida))}"
       assert_select "a##{dom_id(kanjis(:taberu))}", count: 0
-      assert_select "nav a[aria-current=page]", "S5"
+      assert_select "select[name=week] option[selected]", /S5/
 
       get kanjis_path(week: "none")
       assert_select "a##{dom_id(kanjis(:hito))}"
@@ -51,7 +51,7 @@ module KanjiStudy
       get kanjis_path(status: "known")
       assert_select "a##{dom_id(kanjis(:hito))}"
       assert_select "a##{dom_id(kanjis(:taberu))}", count: 0
-      assert_select "nav[aria-label='Filtrar por estado'] a[aria-current=page]", "Sabidos"
+      assert_select "nav[aria-label='Filtrar por estado'] a[aria-current=page][class~='ring-1']", "Sabidos"
       assert_select "#kanji_status_note a[href=?]", known_kanjis_path
 
       get kanjis_path(status: "pending")
@@ -65,7 +65,8 @@ module KanjiStudy
 
       get kanjis_path(status: "pending", week: "none", q: "persona")
       assert_select "a##{dom_id(kanjis(:hito))}"
-      assert_select "nav[aria-label='Filtrar por semana'] a[href=?]", kanjis_path(week: "S5", status: "pending", q: "persona")
+      assert_select "select[name=week] option[selected][value=none]"
+      assert_select "nav[aria-label='Filtrar por estado'] a[href=?]", kanjis_path(week: "none", status: "known", q: "persona")
       assert_select "form input[type=hidden][name=status][value=pending]"
     end
 
@@ -90,7 +91,7 @@ module KanjiStudy
       assert_select "a##{dom_id(kanjis(:taberu))} [data-tile-warning]", count: 0 # completo
       assert_select "a##{dom_id(kanjis(:aida))} [data-tile-warning]", count: 0 # sin significado: ya se ve «—»
       assert_select "a##{dom_id(kanjis(:hito))} span.line-clamp-2", "persona"
-      assert_select "p", /le faltan lecturas o lección/
+      assert_select "p", /Punto ocre: el kanji tiene significado, pero le faltan lecturas o lección/
     end
 
     test "una semana inexistente en el filtro responde 404" do
@@ -109,7 +110,7 @@ module KanjiStudy
       assert_select "nav[data-controller=pager]" do
         assert_select "a[rel=prev][data-pager-target=previous][href=?]", kanji_path(first), /飲/
         assert_select "a[rel=next][data-pager-target=next][href=?]", kanji_path(reference), /茶/
-        assert_select "span", %r{L01 · 2/3}
+        assert_select "span", "L01 · kanji 2 de 3"
       end
 
       get kanji_path(first)

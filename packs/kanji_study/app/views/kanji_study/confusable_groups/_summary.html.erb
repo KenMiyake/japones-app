@@ -7,8 +7,7 @@
   <% items.each do |mode, count, label| %>
     <% active = current == mode %>
     <%= link_to confusable_groups_path(practice: mode), "aria-current": (active ? "page" : nil),
-          class: [ "flex items-baseline gap-1.5 rounded-md px-2.5 py-1 transition-colors",
-                   active ? "bg-sumi/10 text-sumi" : "hover:bg-sumi/[0.06] hover:text-sumi" ] do %>
+          class: segment_class(active, "flex items-baseline gap-1.5 px-2.5!") do %>
       <span class="<%= mode ? "font-medium" : "text-2xl font-bold" %> text-sumi"><%= count %></span> <%= label %>
     <% end %>
   <% end %>
