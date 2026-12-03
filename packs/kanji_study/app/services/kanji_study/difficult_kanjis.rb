@@ -37,6 +37,11 @@ module KanjiStudy
       difficult_cards.distinct.count(:reviewable_id)
     end
 
+    # Subconsulta con los ids de los kanji difíciles: Kanji.where(id: DifficultKanjis.new.kanji_ids)
+    def kanji_ids
+      difficult_cards.select(:reviewable_id)
+    end
+
     private
 
     def difficult_cards

@@ -1,24 +1,41 @@
 <% content_for :title, "Repaso · Japonés" %>
 <% content_for :breadcrumbs, breadcrumbs([ "Repaso" ]) %>
+<%# Modo enfocado: sin menú lateral (Esc o «←» lo devuelven) y, en el móvil, sin cabecera
+    ni barra inferior (ver layouts/application). %>
 <% content_for :focus_mode, "1" %>
+<% pending = @counts.values.sum %>
+<% total = @reviewed_today + pending %>
 
-<div class="mx-auto max-w-xl">
-  <header class="mb-4 flex items-end justify-between gap-4 border-b-2 border-sumi pb-3 sm:mb-8 sm:gap-6 sm:pb-4">
-    <div>
-      <p class="font-kanji text-2xl font-bold sm:text-4xl" lang="ja">復習</p>
-      <h1 class="mt-1 text-base font-medium sm:text-lg">Repaso de hoy</h1>
+<div class="<%= LayoutHelper::FOCUS_COLUMN %>">
+  <header class="mb-6 sm:mb-8">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+      <div class="flex items-baseline gap-3">
+        <p class="font-kanji text-2xl font-bold sm:text-3xl" lang="ja">復習</p>
+        <h1 class="text-base font-medium sm:text-lg">Repaso de hoy</h1>
+      </div>
+      <dl class="flex gap-4 text-sm text-nezumi" id="review_counts">
+        <div class="flex gap-1.5"><dt>Vencidas</dt><dd class="font-medium tabular-nums"><%= @counts[:due] %></dd></div>
+        <div class="flex gap-1.5"><dt>Nuevas</dt><dd class="font-medium tabular-nums"><%= @counts[:new] %></dd></div>
+        <div class="flex gap-1.5"><dt>Hechas</dt><dd class="font-medium tabular-nums"><%= @reviewed_today %></dd></div>
+      </dl>
     </div>
-    <dl class="flex gap-4 text-right text-sm sm:gap-5" id="review_counts">
-      <div><dt class="text-nezumi">Vencidas</dt><dd class="text-xl font-medium sm:text-2xl"><%= @counts[:due] %></dd></div>
-      <div><dt class="text-nezumi">Nuevas</dt><dd class="text-xl font-medium sm:text-2xl"><%= @counts[:new] %></dd></div>
-      <div><dt class="text-nezumi">Hechas</dt><dd class="text-xl font-medium sm:text-2xl text-matcha"><%= @reviewed_today %></dd></div>
-    </dl>
+
+    <%# Progreso de la sesión: hechas frente a todas las de hoy (hechas + pendientes). %>
+    <% if total.positive? %>
+      <div id="review_progress" role="progressbar" aria-label="Progreso del repaso de hoy"
+           aria-valuemin="0" aria-valuemax="<%= total %>" aria-valuenow="<%= @reviewed_today %>"
+           aria-valuetext="<%= @reviewed_today %> de <%= total %>" class="mt-3 h-0.5 bg-sumi/10">
+        <div class="h-full bg-sumi/60" style="width: <%= (@reviewed_today * 100.0 / total).round(1) %>%"></div>
+      </div>
+    <% else %>
+      <div class="mt-3 h-0.5 bg-sumi/10" aria-hidden="true"></div>
+    <% end %>
   </header>
 
   <% if @card %>
     <%= render Srs::ReviewCardComponent.new(card: @card, standalone: true) %>
   <% else %>
-    <div class="border-2 border-dashed border-sumi/25 px-6 py-14 text-center">
+    <div class="border border-dashed border-sumi/25 px-6 py-14 text-center">
       <p class="font-kanji text-5xl" lang="ja">お疲れ様</p>
       <p class="mt-4 text-lg font-medium">Listo por hoy.</p>
       <p class="mt-1 text-sm text-nezumi">
@@ -35,7 +52,7 @@
     <div class="mt-8 flex items-center justify-between gap-4 border-t border-sumi/15 pt-4 text-sm">
       <p class="text-nezumi">
         <% faces = Srs::CardFaces.component_for(@last_review.card) %>
-        Último: <span class="font-kanji text-sumi"><%= faces.short_label(@last_review.card) %></span>
+        Último: <span class="font-kanji text-sumi" lang="ja"><%= faces.short_label(@last_review.card) %></span>
         · <%= faces.type_label(@last_review.card) %>
         · <%= t("srs.ratings.#{@last_review.rating}") %>
       </p>

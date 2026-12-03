@@ -5,12 +5,12 @@
   </p>
 
   <%# Tocar la tarjeta también la gira: en el móvil es el gesto natural. %>
-  <div class="cursor-pointer border-2 border-sumi bg-white/70" data-action="click->reveal#show">
-    <div class="grid min-h-48 select-none place-items-center px-5 py-8 text-center sm:min-h-56 sm:px-6 sm:py-10">
+  <div class="cursor-pointer border border-sumi/15 bg-white/70" data-action="click->reveal#show">
+    <div class="grid <%= front_class %> select-none place-items-center px-5 py-8 text-center sm:px-6 sm:py-10">
       <%= render faces.new(card:, side: :front) %>
     </div>
 
-    <div data-reveal-target="back" hidden tabindex="-1" class="cursor-auto border-t focus:outline-none border-sumi/20 px-5 py-6 text-center sm:px-6 sm:py-8">
+    <div data-reveal-target="back" hidden tabindex="-1" class="cursor-auto border-t focus:outline-none border-sumi/15 px-5 py-6 text-center sm:px-6 sm:py-8">
       <%= render faces.new(card:, side: :back) %>
     </div>
   </div>
@@ -18,16 +18,16 @@
   <%# Con standalone, en el móvil la barra de acciones queda fija abajo, al alcance del pulgar. %>
   <div class="<%= action_bar_class %>">
     <button type="button" data-reveal-target="show" data-action="reveal#show"
-            class="min-h-14 w-full bg-sumi px-4 py-4 text-base font-medium text-washi transition-colors hover:bg-sumi/85
+            class="h-11 w-full bg-sumi px-4 text-sm font-medium text-washi transition-colors hover:bg-sumi/85
                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shu/40 sm:mt-6">
-      Mostrar respuesta <span class="ml-2 text-sm text-washi/60 pointer-coarse:hidden">espacio</span>
+      Mostrar respuesta <span class="ml-2 text-xs text-washi/60 pointer-coarse:hidden">espacio</span>
     </button>
 
     <div data-reveal-target="answers" hidden class="grid grid-cols-4 gap-2 sm:mt-6">
       <% RATINGS.each_with_index do |rating, index| %>
         <%= button_to review_answers_path, params: { card_id: card.id, rating:, return_to: },
               form_class: "contents", data: { rating: index + 1, **answer_form_data },
-              class: "flex min-h-14 flex-col items-center justify-center gap-0.5 border-2 bg-white/70 px-1 py-2 transition-colors sm:px-2 sm:py-3
+              class: "flex min-h-14 flex-col items-center justify-center gap-0.5 border bg-white/70 px-1 py-2 transition-colors sm:px-2 sm:py-3
                       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-shu/40 #{RATING_STYLES.fetch(rating)}" do %>
           <span class="text-sm font-medium"><%= t("srs.ratings.#{rating}") %></span>
           <span class="text-xs opacity-75"><%= interval_label(previews.fetch(rating)) %></span>

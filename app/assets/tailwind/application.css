@@ -4,8 +4,11 @@
 @source "../../../packs";
 
 @theme {
-  /* Noto evita que Windows dibuje algunos kanji con formas chinas. */
-  --font-sans: "Noto Sans JP", ui-sans-serif, system-ui, sans-serif;
+  /* D7: el latín va en la sans del sistema (las letras latinas de Noto son pobres) y el
+     japonés cae en Noto Sans JP, que evita que Windows dibuje algunos kanji con formas
+     chinas (el navegador busca cada carácter fuente por fuente, en orden). La Mincho
+     (font-kanji) es solo para el japonés: los títulos latinos van en sans. */
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans JP", sans-serif;
   --font-kanji: "Noto Serif JP", ui-serif, serif;
 
   /* Paleta japonesa minimalista */
@@ -89,4 +92,57 @@
   ::selection {
     background-color: color-mix(in oklab, var(--color-shu) 20%, transparent);
   }
+}
+
+/* Furigana (pack minna): bloques con ruby. La lectura a 0.6em del texto, nunca por debajo
+   de 10 px, y el interlineado justo para que no choque con la línea de arriba. */
+@layer components {
+  .furigana {
+    line-height: 2.1;
+  }
+
+  /* El ruby va centrado sobre su base: si la lectura es más ancha, la base no se abre
+     (教室 no pasa a 教 室); la lectura sobresale por los lados. */
+  .furigana ruby {
+    ruby-align: center;
+  }
+
+  .furigana rt {
+    font-size: max(0.6em, 10px);
+    line-height: 1;
+    ruby-align: center;
+  }
+}
+
+/* Pestañas de la lección (pack minna, controlador tabs): los paneles no elegidos se ocultan
+   desde el servidor, sin parpadeo. Al imprimir se ven todos (y sin JavaScript, por el
+   <noscript> de la vista). No se usa el atributo hidden: el preflight lo fija con !important. */
+@layer components {
+  [data-tab-inactive] {
+    display: none;
+  }
+
+  @media print {
+    [data-tab-inactive] {
+      display: block;
+    }
+  }
+}
+
+/* Fuera de las capas a propósito: así ganan a las utilidades de display (flex, inline-flex…). */
+
+/* Modo edición (D4, LayoutHelper#editing?): lo de crear, editar y borrar lleva data-edit-only
+   y solo se ve con <body data-editing>. El interruptor «Editar» solo se ofrece si hay algo. */
+body:not([data-editing]) [data-edit-only] {
+  display: none;
+}
+
+body:not(:has([data-edit-only])) #edit_toggle {
+  display: none;
+}
+
+/* Modo enfocado (repaso): sin menú lateral. Esc o «←» quitan data-focus y lo devuelven. */
+body[data-focus] #sidebar,
+body[data-focus] [data-sidebar-target="toggle"] {
+  display: none;
 }

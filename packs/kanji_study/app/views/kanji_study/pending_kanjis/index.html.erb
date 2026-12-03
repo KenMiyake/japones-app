@@ -1,5 +1,5 @@
 <% content_for :title, "Pendientes · Japonés" %>
-<% content_for :breadcrumbs, breadcrumbs([ "Pendientes" ]) %>
+<% content_for :breadcrumbs, breadcrumbs([ "Kanji", kanjis_path ], [ "Pendientes", kanjis_path(status: "pending") ], [ "Completar" ]) %>
 
 <%= render Ui::PageHeaderComponent.new(kanji: "未完", reading: "みかん", title: "Pendientes",
            subtitle: "Lo que falta completar de cada kanji. Complétalo aquí mismo, fila por fila.") %>

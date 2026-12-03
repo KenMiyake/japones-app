@@ -1,9 +1,11 @@
 <header class="mb-10">
-  <p class="flex items-baseline gap-3 text-nezumi">
-    <span class="font-kanji text-sm tracking-[0.3em] text-shu"><%= @kanji %></span>
-    <span class="text-xs tracking-[0.2em]"><%= @reading %></span>
+  <%# Etiqueta en neutro (D6) y sin espaciado que rompa la palabra japonesa (D7). %>
+  <p class="flex items-baseline gap-3 text-nezumi" lang="ja">
+    <span class="font-kanji text-sm tracking-normal"><%= @kanji %></span>
+    <span class="text-xs tracking-normal"><%= @reading %></span>
   </p>
-  <h1 class="mt-2 font-kanji text-3xl font-bold tracking-wide"><%= @title %></h1>
+  <%# El título es latino: va en la sans, no en Mincho (D7). %>
+  <h1 class="mt-2 text-3xl font-semibold tracking-tight"><%= @title %></h1>
   <% if @subtitle %>
     <p class="mt-2 text-nezumi"><%= @subtitle %></p>
   <% end %>

@@ -22,9 +22,9 @@
           <% end %>
 
           <div class="flex items-start justify-between gap-2">
-            <span class="font-kanji text-3xl font-bold tracking-wide"><%= week.code %></span>
+            <span class="text-3xl font-semibold tracking-tight"><%= week.code %></span>
             <div class="flex flex-col items-end gap-1.5">
-              <%= badge "esta semana", tone: :accent if week.current? %>
+              <%= badge "esta semana" if week.current? %>
               <%= badge "provisional", tone: :warning if week.provisional? %>
             </div>
           </div>

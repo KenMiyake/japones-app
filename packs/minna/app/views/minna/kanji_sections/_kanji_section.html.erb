@@ -19,10 +19,10 @@
             <% if entry.kun_text.present? && entry.kun_text != "—" %><span><%= entry.kun_text %></span><% end %>
           </p>
           <% if entry.compounds.present? %>
-            <p class="mt-2 font-kanji leading-loose text-nezumi"><%= furigana(entry.compounds) %></p>
+            <p class="furigana mt-2 text-[15px] text-nezumi" lang="ja"><%= furigana_words(entry.compounds) %></p>
           <% end %>
           <% if entry.why_now.present? %>
-            <p class="mt-2 text-xs leading-relaxed text-nezumi">
+            <p class="mt-2 text-[13px] text-nezumi <%= furigana_class(entry.why_now) || "leading-relaxed" %>">
               <% if entry.priority.present? %><span class="font-medium text-sumi">Prioridad <%= entry.priority.downcase %>.</span><% end %>
               <%= furigana(entry.why_now) %>
             </p>
