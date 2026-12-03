@@ -1,0 +1,6 @@
+<%# locals: (tour:, extra_class: "") -%>
+<%# «?»: abre la guía de esta pantalla (controlador tour, en el <body>). %>
+<button type="button" id="page_help" data-action="tour#start" data-tour-tour-param="<%= tour %>"
+        aria-label="<%= t("tutorial.open_page") %>" title="<%= t("tutorial.open_page") %>"
+        class="<%= extra_class %> grid size-8 shrink-0 place-items-center rounded-full border border-sumi/15
+               text-sm font-medium text-sumi/70 transition-colors hover:border-sumi/30 hover:text-sumi">?</button>

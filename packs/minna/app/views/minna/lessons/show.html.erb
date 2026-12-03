@@ -1,3 +1,4 @@
+<% content_for :page_tour, "lesson" %>
 <% content_for :title, "#{@lesson.code} · Lecciones" %>
 <% content_for :breadcrumbs, breadcrumbs([ "Lecciones", lessons_path ], [ @lesson.code ]) %>
 <%# Al valorar una tarjeta se vuelve aquí como un refresco, sin perder la posición. %>
@@ -31,18 +32,18 @@
       <% if tabbed && tabs.any? { |tab| tab.key == cards_anchor } %>
         <%# Abre la pestaña Tarjetas; con ella abierta sobra (el controlador lo oculta). %>
         <%= link_to "Estudiar tarjetas", "##{cards_anchor}", hidden: selected == cards_anchor,
-              data: { action: "tabs#select", tabs_target: "shortcut" },
+              data: { action: "tabs#select", tabs_target: "shortcut", tour: "lesson_study" },
               class: ui_button_class(:primary, "mt-2 px-5 py-2.5 print:hidden") %>
       <% end %>
     </div>
 
     <% if tabbed %>
-      <div role="tablist" aria-label="Secciones de la lección" class="mt-8 flex gap-x-8 overflow-x-auto border-b border-sumi/15 print:hidden">
+      <div role="tablist" aria-label="Secciones de la lección" data-tour="lesson_tabs" class="mt-8 flex gap-x-8 overflow-x-auto border-b border-sumi/15 print:hidden">
         <% tabs.each do |tab| %>
           <%= link_to tab.title, "##{tab.key}", id: "tab-#{tab.key}", role: "tab",
                 aria: { controls: tab.key, selected: tab.key == selected },
                 tabindex: (tab.key == selected ? 0 : -1),
-                data: { tabs_target: "tab", action: "tabs#select keydown->tabs#key" },
+                data: { tabs_target: "tab", action: "tabs#select keydown->tabs#key", tour: "lesson_tab_#{tab.key}" },
                 class: "-mb-px shrink-0 border-b-2 border-transparent py-3 text-sm text-nezumi transition-colors hover:text-sumi
                         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-shu/30
                         aria-selected:border-shu aria-selected:font-medium aria-selected:text-sumi" %>

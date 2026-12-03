@@ -3,6 +3,7 @@
 <%# Modo enfocado: sin menú lateral (Esc o «←» lo devuelven) y, en el móvil, sin cabecera
     ni barra inferior (ver layouts/application). %>
 <% content_for :focus_mode, "1" %>
+<% content_for :page_tour, "review" %>
 <% pending = @counts.values.sum %>
 <% total = @reviewed_today + pending %>
 
@@ -13,7 +14,7 @@
         <p class="font-kanji text-2xl font-bold sm:text-3xl" lang="ja">復習</p>
         <h1 class="text-base font-medium sm:text-lg">Repaso de hoy</h1>
       </div>
-      <dl class="flex gap-4 text-sm text-nezumi" id="review_counts">
+      <dl class="flex gap-4 text-sm text-nezumi" id="review_counts" data-tour="review_counts">
         <div class="flex gap-1.5"><dt>Vencidas</dt><dd class="font-medium tabular-nums"><%= @counts[:due] %></dd></div>
         <div class="flex gap-1.5"><dt>Nuevas</dt><dd class="font-medium tabular-nums"><%= @counts[:new] %></dd></div>
         <div class="flex gap-1.5"><dt>Hechas</dt><dd class="font-medium tabular-nums"><%= @reviewed_today %></dd></div>
@@ -33,7 +34,7 @@
   </header>
 
   <% if @card %>
-    <%= render Srs::ReviewCardComponent.new(card: @card, standalone: true) %>
+    <div data-tour="review_card"><%= render Srs::ReviewCardComponent.new(card: @card, standalone: true) %></div>
   <% else %>
     <div class="border border-dashed border-sumi/25 px-6 py-14 text-center">
       <p class="font-kanji text-5xl" lang="ja">お疲れ様</p>
