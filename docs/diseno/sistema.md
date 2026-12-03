@@ -98,3 +98,5 @@ colores nuevos sin una decisión.
 3. **Ken decide.**
 4. La decisión se anota en [`decisiones.md`](decisiones.md) con su porqué y, si cambia un token o
    un patrón, se actualiza este documento.
+
+El desempeño de los agentes de diseño se mide como se explica en [`evaluacion.md`](evaluacion.md).

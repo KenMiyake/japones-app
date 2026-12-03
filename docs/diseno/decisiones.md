@@ -56,6 +56,9 @@ Formato: **decisión**, *por qué* y origen. Si una decisión sustituye a otra, 
   opciones. *Elegir es reconocer, no recordar.* (Pedagogía, ADR 0008)
 
 ### Pendientes de decidir
+- **Propuestas de la calibración de Aiko** ([3 de diciembre](calibraciones/2026-12-03-aiko.md)):
+  repaso «solo kanji» o con cabecera mínima; un solo aviso de «sin lectura» y filas de altura fija
+  en el vocabulario; «L07» a `text-3xl`; borde sólido en «Se confunde con».
 - **Inicio** (D1) y **la lección como unidad en la interfaz** (D2): con la ficha del
   [ADR 0009](../decisions/0009-avance-por-lecciones.md).
 - **Modo oscuro** (decidido que sí; falta diseñarlo) y `lang="ja"` en todo el texto japonés
