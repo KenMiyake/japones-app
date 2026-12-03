@@ -11,6 +11,19 @@ module KanjiStudy
       end
     end
 
+    # Avisos de la ficha pequeña (punto ocre): lo que le falta a un kanji que sí tiene significado.
+    # La falta de significado ya se ve («—») y la de mnemotecnia es la norma, así que no se avisan.
+    def tile_warnings(kanji)
+      return [] if kanji.meaning_es.blank?
+
+      (kanji.missing_fields & %i[readings lesson]).map { |field| t("kanji_study.missing_fields.#{field}") }
+    end
+
+    # Opciones del filtro por estado de la lista de kanji. Pendientes es edición: no en el móvil.
+    def kanji_status_filters
+      [ [ "Todos", nil ], [ "Sabidos", "known" ], [ "Pendientes", "pending" ], [ "Difíciles", "difficult" ] ]
+    end
+
     def missing_field_badges(kanji)
       safe_join(kanji.missing_fields.map { |field| badge(t("kanji_study.missing_fields.#{field}"), tone: :warning) }, " ")
     end

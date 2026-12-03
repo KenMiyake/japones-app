@@ -48,6 +48,19 @@ module KanjiStudy
       left_joins(:plan_week).order(PlanWeek.arel_table[:position].asc.nulls_last, :position, :character)
     }
     scope :in_plan_week, ->(week) { where(plan_week: week) }
+    scope :known, -> { where(id: KnownKanji.select(:kanji_id)) }
+
+    # Buscador de la lista: por carácter (los kanji que aparezcan en el texto: 場所 → 場, 所),
+    # significado, clave o lectura. Una lectura en hiragana también encuentra la on (しょう → ショウ).
+    scope :search, ->(query) {
+      query = query.to_s.strip
+      patterns = [ query, query.tr("ぁ-ゖ", "ァ-ヶ") ].uniq.map { |text| "%#{sanitize_sql_like(text)}%" }
+      readings = KanjiReading.where("kana ILIKE ANY (ARRAY[:p]) OR kana || COALESCE(okurigana, '') ILIKE ANY (ARRAY[:p])",
+                                    p: patterns)
+      where(character: query.scan(/\p{Han}/))
+        .or(where("kanjis.meaning_es ILIKE :p OR kanjis.keyword ILIKE :p", p: patterns.first))
+        .or(where(id: readings.select(:kanji_id)))
+    }
     scope :without_plan_week, -> { where(plan_week_id: nil) }
 
     # Lo que falta completar (ver missing_fields). Se combinan con `or` en `incomplete`.

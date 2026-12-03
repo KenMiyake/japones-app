@@ -27,6 +27,72 @@ module KanjiStudy
       assert_select "a##{dom_id(kanjis(:aida))}", count: 0
     end
 
+    test "el buscador encuentra por carácter, significado, clave y lectura (también on escrita en hiragana)" do
+      kanjis(:hito).update!(keyword: "gente")
+      { "食事" => :taberu, "PERSONA" => :hito, "gent" => :hito, "しょく" => :taberu, "たべる" => :taberu }.each do |q, expected|
+        get kanjis_path(q:)
+
+        assert_select "a##{dom_id(kanjis(expected))}", { count: 1 }, "«#{q}» debería encontrar #{expected}"
+        assert_select "a##{dom_id(kanjis(:aida))}", { count: 0 }, "«#{q}» no debería encontrar 間"
+      end
+      assert_select "input#kanji_search[name=q][data-turbo-permanent][value=たべる]"
+    end
+
+    test "sin resultados en la búsqueda lo dice" do
+      get kanjis_path(q: "zzz")
+
+      assert_select "turbo-frame#kanji_list", /No hay kanji que coincidan con «zzz»/
+    end
+
+    test "filtra por estado: sabidos, pendientes y difíciles, combinable con la semana y la búsqueda" do
+      # 人 ya está sabido (fixture)
+      Srs::Card.for(kanjis(:aida), :read).update!(state: "review", lapses: 2)
+
+      get kanjis_path(status: "known")
+      assert_select "a##{dom_id(kanjis(:hito))}"
+      assert_select "a##{dom_id(kanjis(:taberu))}", count: 0
+      assert_select "nav[aria-label='Filtrar por estado'] a[aria-current=page]", "Sabidos"
+      assert_select "#kanji_status_note a[href=?]", known_kanjis_path
+
+      get kanjis_path(status: "pending")
+      assert_select "a##{dom_id(kanjis(:aida))}"
+      assert_select "a##{dom_id(kanjis(:taberu))}", count: 0 # completo
+      assert_select "#kanji_status_note a[data-edit-only][href=?]", pending_kanjis_path(week: "all")
+
+      get kanjis_path(status: "difficult")
+      assert_select "a##{dom_id(kanjis(:aida))}"
+      assert_select "a##{dom_id(kanjis(:hito))}", count: 0
+
+      get kanjis_path(status: "pending", week: "none", q: "persona")
+      assert_select "a##{dom_id(kanjis(:hito))}"
+      assert_select "nav[aria-label='Filtrar por semana'] a[href=?]", kanjis_path(week: "S5", status: "pending", q: "persona")
+      assert_select "form input[type=hidden][name=status][value=pending]"
+    end
+
+    test "Difíciles vacío ofrece ir al repaso" do
+      get kanjis_path(status: "difficult")
+
+      assert_select "turbo-frame#kanji_list a[href=?]", review_path, "Ir al repaso"
+    end
+
+    test "las rutas de Sabidos, Pendientes y Difíciles siguen funcionando" do
+      [ known_kanjis_path, pending_kanjis_path, difficult_kanjis_path ].each do |path|
+        get path
+        assert_response :success
+        assert_select "nav[aria-label] a[href=?]", kanjis_path # miga de pan hacia la lista
+      end
+    end
+
+    test "el punto ocre solo avisa la excepción: tiene significado pero le faltan lecturas o lección" do
+      get kanjis_path
+
+      assert_select "a##{dom_id(kanjis(:hito))} [data-tile-warning][title=?]", "sin lecturas · sin lección"
+      assert_select "a##{dom_id(kanjis(:taberu))} [data-tile-warning]", count: 0 # completo
+      assert_select "a##{dom_id(kanjis(:aida))} [data-tile-warning]", count: 0 # sin significado: ya se ve «—»
+      assert_select "a##{dom_id(kanjis(:hito))} span.line-clamp-2", "persona"
+      assert_select "p", /le faltan lecturas o lección/
+    end
+
     test "una semana inexistente en el filtro responde 404" do
       get kanjis_path(week: "S99")
 
