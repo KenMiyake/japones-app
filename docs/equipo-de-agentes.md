@@ -12,6 +12,7 @@ definiciones están en `.claude/agents/`.
 | `evaluador` | Revisión independiente, sin conocer el razonamiento del autor | No (corre tests) |
 | `pedagogo` | ¿Ayuda a aprender? Repetición espaciada, *Minna* | No |
 | `estudiante` | Reacciona al flujo como usuario real, en el móvil | No |
+| `investigador` | Estado del arte: busca y lee fuentes y entrega un informe con citas. Solo tiene búsqueda web y lectura de páginas, para limitar el prompt injection | No |
 
 ## Quién decide
 
