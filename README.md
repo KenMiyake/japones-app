@@ -239,6 +239,7 @@ docs/flujo-de-la-aplicacion.md  cómo viaja una request y cómo funciona Hotwire
 docs/archivos-de-la-raiz.md     para qué sirve cada archivo de la raíz
 docs/tutorial-e-i18n.md         el tutorial guiado y cómo agregar otro idioma
 docs/equipo-de-agentes.md       el equipo de agentes por roles y cómo trabaja
+docs/diseno/                    sistema de diseño, registro de decisiones y fundamentos de oficio
 docs/informes/                  informes de cada sesión de desarrollo y estado del proyecto
 docs/metodologia/               aprendizajes, costes y estado del arte del desarrollo con agentes
 ```
