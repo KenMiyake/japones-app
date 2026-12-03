@@ -9,7 +9,20 @@
 
 <%= render "kanji_study/confusable_groups/summary" %>
 
-<% if @groups_by_week.empty? %>
+<% if @pending_groups.any? %>
+  <section id="confusable_pending" class="mb-12">
+    <h2 class="mb-4 flex items-baseline gap-3">
+      <span class="text-lg font-bold tracking-wide">Por confirmar</span>
+      <span class="text-sm text-nezumi">decide si cada grupo va con tarjeta o en papel</span>
+      <span class="ml-auto text-xs text-nezumi"><%= pluralize(@pending_groups.size, "grupo", plural: "grupos") %></span>
+    </h2>
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <%= render partial: "kanji_study/confusable_groups/confusable_group", collection: @pending_groups, as: :group %>
+    </div>
+  </section>
+<% end %>
+
+<% if @groups_by_week.empty? && @pending_groups.empty? %>
   <%= render Ui::EmptyStateComponent.new do %>
     <%= practice_filter ? "No hay grupos #{practice_mode_label(practice_filter)}." : "Todavía no hay grupos." %>
   <% end %>

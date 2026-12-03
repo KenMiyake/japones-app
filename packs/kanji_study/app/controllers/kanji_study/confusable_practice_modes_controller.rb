@@ -7,7 +7,10 @@ module KanjiStudy
   class ConfusablePracticeModesController < ApplicationController
     def update
       @group = ConfusableGroup.includes(:kanjis).find(params[:confusable_group_id])
-      @group.update!(practice_mode: params.expect(:practice_mode))
+      mode = params[:practice_mode].presence_in(ConfusableGroup.practice_modes.keys)
+      return reject_invalid_mode unless mode
+
+      @group.update!(practice_mode: mode)
 
       if (return_to = url_from(params[:return_to]))
         redirect_to return_to, notice: "Grupo #{@group.label}: #{helpers.practice_mode_label(@group.practice_mode)}.",
@@ -19,8 +22,17 @@ module KanjiStudy
         format.turbo_stream
         format.html { redirect_back_or_to confusable_groups_path, status: :see_other }
       end
-    rescue ArgumentError, ActiveRecord::RecordInvalid
-      head :unprocessable_content
+    rescue ActiveRecord::RecordInvalid
+      reject_invalid_mode
+    end
+
+    private
+
+    def reject_invalid_mode
+      respond_to do |format|
+        format.turbo_stream { head :unprocessable_content }
+        format.html { redirect_back_or_to confusable_groups_path, alert: "Modo de práctica no válido.", status: :see_other }
+      end
     end
   end
 end

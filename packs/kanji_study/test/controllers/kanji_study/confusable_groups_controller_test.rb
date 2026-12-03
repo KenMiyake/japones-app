@@ -28,6 +28,24 @@ module KanjiStudy
       assert_select "article form input[name=practice][value=pending]", 3
     end
 
+    test "en Todos, los grupos por confirmar van primero en su propio bloque" do
+      get confusable_groups_path
+
+      assert_select "section#confusable_pending:first-of-type article##{dom_id(confusable_groups(:aida_hito))}"
+      assert_select "section#confusable_pending article##{dom_id(confusable_groups(:hito_taberu))}", count: 0
+      assert_select "section:not(#confusable_pending) article##{dom_id(confusable_groups(:aida_hito))}", count: 0
+    end
+
+    test "un modo inválido desde un formulario normal vuelve con un aviso" do
+      group = confusable_groups(:aida_hito)
+
+      patch confusable_group_practice_mode_path(group), params: { practice_mode: "quizás" }
+
+      assert_redirected_to confusable_groups_path
+      assert_equal "Modo de práctica no válido.", flash[:alert]
+      assert group.reload.practice_pending?
+    end
+
     test "un filtro desconocido muestra todos los grupos" do
       get confusable_groups_path(practice: "quizás")
 
