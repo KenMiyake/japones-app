@@ -25,7 +25,7 @@
       <% else %>
         <%= missing_field_badges(kanji) %>
       <% end %>
-      <%= link_to (kanji.complete? ? "Editar" : "Completar"), edit_pending_kanji_path(kanji, query.to_params),
+      <%= link_to (kanji.complete? ? "Editar" : "Completar"), edit_pending_kanji_path(kanji, query.to_params), data: { edit_only: true },
             class: ui_button_class(:secondary, "px-3! py-1.5! text-xs! max-lg:hidden") %>
     </div>
   </div>

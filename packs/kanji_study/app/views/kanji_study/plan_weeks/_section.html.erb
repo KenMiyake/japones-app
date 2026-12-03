@@ -8,10 +8,10 @@
       <%= kanjis.size %> · <%= kanjis.count(&:complete?) %> completos
     </span>
     <% if kanjis.any? { |kanji| !kanji.complete? } %>
-      <%= link_to "Completar pendientes →", pending_kanjis_path(week: plan_week.code),
+      <%= link_to "Completar pendientes →", pending_kanjis_path(week: plan_week.code), data: { edit_only: true },
             class: "text-xs text-kincha transition-colors hover:text-shu max-lg:hidden print:hidden" %>
     <% end %>
-    <%= link_to "＋ Agregar", new_kanji_path(week: plan_week.code),
+    <%= link_to "＋ Agregar", new_kanji_path(week: plan_week.code), data: { edit_only: true },
           class: "ml-auto text-sm text-nezumi transition-colors hover:text-shu max-lg:hidden print:hidden" %>
   </div>
 

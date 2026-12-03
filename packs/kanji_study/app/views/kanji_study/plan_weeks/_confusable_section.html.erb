@@ -5,7 +5,7 @@
   <div class="mb-4 flex items-baseline gap-3">
     <%= render Ui::SectionTitleComponent.new("Distinguir") %>
     <span class="text-xs text-nezumi"><%= groups.size %></span>
-    <%= link_to "＋ Agregar", new_confusable_group_path(week: plan_week.code),
+    <%= link_to "＋ Agregar", new_confusable_group_path(week: plan_week.code), data: { edit_only: true },
           class: "ml-auto text-sm text-nezumi transition-colors hover:text-shu max-lg:hidden print:hidden" %>
   </div>
 
