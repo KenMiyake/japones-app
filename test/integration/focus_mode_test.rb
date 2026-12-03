@@ -13,6 +13,15 @@ class FocusModeTest < ActionDispatch::IntegrationTest
     assert_match(/body\[data-focus\] #sidebar/, Rails.root.join("app/assets/tailwind/application.css").read)
   end
 
+  test "la barra superior usa la columna del repaso y no muestra la semana ni el menú de usuario" do
+    get review_path
+
+    assert_select "header div[class~='max-w-2xl'] nav[aria-label=Ruta]"
+    assert_select "header a[title='Semana actual']", count: 0
+    assert_select "header [data-controller=dropdown]", count: 0
+    assert_select "#edit_toggle", count: 0
+  end
+
   test "el contenido ocupa el sitio del menú en el modo enfocado" do
     get review_path
 

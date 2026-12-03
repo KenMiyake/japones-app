@@ -21,7 +21,7 @@
   </head>
 
   <%# Estado en el body: data-collapsed (sidebar en el escritorio), data-open (cajón del móvil),
-      data-focus (modo enfocado: sin menú lateral) y data-editing (modo edición, EditModeHelper). %>
+      data-focus (modo enfocado: sin menú lateral) y data-editing (modo edición, LayoutHelper#editing?). %>
   <%= tag.body class: "group/sidebar min-h-screen bg-washi font-sans text-sumi antialiased",
                data: { controller: [ "sidebar", "tour", ("focus-mode" if focus_mode?) ].compact.join(" "),
                        action: [ "keydown.esc@window->sidebar#close", "tour:reveal->sidebar#revealGroup",

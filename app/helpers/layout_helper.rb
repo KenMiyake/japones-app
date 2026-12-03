@@ -9,15 +9,13 @@ module LayoutHelper
   # Columna de las vistas de foco (inicio, repaso), centrada dentro del contenedor.
   FOCUS_COLUMN = "mx-auto w-full max-w-2xl"
 
-  EDITING_COOKIE = "editing"
+  EDIT_MODE_COOKIE = "edit_mode"
 
-  # Modo edición (D4): lo de crear, editar y borrar lleva data-edit-only y queda oculto hasta
-  # que se activa el interruptor «Editar» de la barra superior. El estado vive en una cookie
-  # de sesión (controlador edit-mode) y el servidor lo pone en <body data-editing>, para que
-  # no haya parpadeo al navegar. El interruptor solo se ve si la página tiene algo editable
-  # (CSS con :has, en app/assets/tailwind/application.css). En el móvil la edición sigue
-  # oculta (ADR 0008).
+  # ¿Está activo el modo edición (D4)? Lee la cookie de sesión edit_mode que escribe el
+  # interruptor «Editar» (controlador edit-mode). El layout lo usa para renderizar
+  # <body data-editing> y el estado del interruptor, de modo que la página llega ya en el
+  # modo correcto. El CSS oculta lo marcado con data-edit-only cuando no está activo.
   def editing?
-    T.unsafe(self).cookies[EDITING_COOKIE] == "1"
+    T.unsafe(self).cookies[EDIT_MODE_COOKIE] == "1"
   end
 end

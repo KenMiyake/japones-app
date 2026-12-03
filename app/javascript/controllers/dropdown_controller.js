@@ -25,8 +25,10 @@ export default class extends Controller {
     if (!this.element.contains(event.target)) this.close()
   }
 
-  closeOnEscape() {
+  // Marca el Esc como atendido para que otros atajos (p. ej. salir del modo enfocado) lo ignoren.
+  closeOnEscape(event) {
     if (this.element.hasAttribute("data-open")) {
+      event?.preventDefault()
       this.close()
       this.buttonTarget.focus()
     }
