@@ -1,7 +1,7 @@
 <%# locals: (plan_weeks:) -%>
-<%# Edición del plan: en el móvil se oculta (ADR 0008). La vista previa es solo una ayuda:
+<%# Edición del plan: solo en el modo edición (data-edit-only) y nunca en el móvil (ADR 0008). La vista previa es solo una ayuda:
     el servidor valida igualmente que las semanas no se solapen. %>
-<details id="plan_shift" class="mt-14 max-w-2xl border-t border-sumi/10 pt-6 max-lg:hidden">
+<details id="plan_shift" data-edit-only class="mt-14 max-w-2xl border-t border-sumi/10 pt-6 max-lg:hidden">
   <summary class="cursor-pointer text-sm tracking-wide text-nezumi hover:text-sumi">Me atrasé o me adelanté</summary>
 
   <%= form_with url: plan_shift_path, scope: :plan_shift, class: "mt-6",
@@ -37,7 +37,7 @@
       <tbody class="divide-y divide-sumi/10 border-y border-sumi/10">
         <% plan_weeks.each do |week| %>
           <tr data-plan-shift-target="row" data-starts-on="<%= week.starts_on.iso8601 %>">
-            <td class="py-2 font-kanji font-bold"><%= week.code %></td>
+            <td class="py-2 font-semibold"><%= week.code %></td>
             <td class="text-nezumi"><%= l(week.starts_on, format: "%a %-d %b") %></td>
             <td data-plan-shift-target="preview">—</td>
           </tr>

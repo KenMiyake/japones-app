@@ -20,16 +20,23 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <%# Estado del sidebar en el body: data-collapsed (escritorio) y data-open (móvil). %>
+  <%# Estado en el body: data-collapsed (sidebar en el escritorio), data-open (cajón del móvil),
+      data-focus (modo enfocado: sin menú lateral) y data-editing (modo edición, EditModeHelper). %>
   <%= tag.body class: "group/sidebar min-h-screen bg-washi font-sans text-sumi antialiased",
-               data: { controller: "sidebar tour", action: "keydown.esc@window->sidebar#close tour:reveal->sidebar#revealGroup",
+               data: { controller: [ "sidebar", "tour", ("focus-mode" if focus_mode?) ].compact.join(" "),
+                       action: [ "keydown.esc@window->sidebar#close", "tour:reveal->sidebar#revealGroup",
+                                 ("keydown.esc@window->focus-mode#exit" if focus_mode?) ].compact.join(" "),
                        collapsed: (sidebar_collapsed? ? "" : nil),
+                       focus: (focus_mode? ? "" : nil),
+                       editing: (editing? ? "" : nil),
                        tour_config_value: tutorial_config.to_json,
                        tour_autostart_value: tutorial_autostart? } do %>
     <%= render "layouts/sidebar" %>
 
+    <%# En el modo enfocado el menú lateral se oculta también en el escritorio (CSS) y el
+        contenido ocupa su sitio. %>
     <div class="min-h-screen transition-[padding] duration-300 ease-out motion-reduce:transition-none
-                lg:pl-sidebar lg:group-data-collapsed/sidebar:pl-sidebar-collapsed print:pl-0">
+                lg:pl-sidebar lg:group-data-collapsed/sidebar:pl-sidebar-collapsed lg:group-data-focus/sidebar:pl-0! print:pl-0">
       <%# Modo enfocado (móvil): sin cabecera ni barra inferior, solo «←» para salir. %>
       <% if focus_mode? %>
         <%= render "layouts/focus_exit" %>
@@ -37,7 +44,9 @@
       <%= render "layouts/topbar" %>
       <%= render "layouts/flash" %>
 
-      <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:px-12 lg:py-12">
+      <%# Un solo contenedor para todas las páginas (el mismo que la barra superior, así comparten
+          el borde izquierdo). Las vistas de foco (inicio, repaso) van dentro con FOCUS_COLUMN. %>
+      <main class="<%= LayoutHelper::CONTAINER %> py-6 sm:py-10 lg:py-12">
         <%= yield %>
       </main>
 
