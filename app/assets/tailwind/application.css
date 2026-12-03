@@ -90,3 +90,16 @@
     background-color: color-mix(in oklab, var(--color-shu) 20%, transparent);
   }
 }
+
+/* Furigana (pack minna): bloques con ruby. La lectura a 0.6em del texto, nunca por debajo
+   de 10 px, y el interlineado justo para que no choque con la línea de arriba. */
+@layer components {
+  .furigana {
+    line-height: 2.1;
+  }
+
+  .furigana rt {
+    font-size: max(0.6em, 10px);
+    line-height: 1;
+  }
+}
