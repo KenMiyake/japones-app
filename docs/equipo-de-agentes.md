@@ -1,43 +1,52 @@
 # Equipo de agentes
 
-El desarrollo se reparte entre agentes con roles distintos que se critican entre sí. Las
-definiciones están en `.claude/agents/`.
+Cómo se usan los agentes en este proyecto **desde el 3 de diciembre de 2026**. La experiencia
+anterior, con muchos agentes en paralelo, y por qué se cambió están en
+[`docs/metodologia/`](metodologia/).
 
-| Agente | Rol | Puede escribir |
-|---|---|---|
-| `facilitador` | Product owner: objetivo, rondas y síntesis para Ken | Docs y ADR |
-| `disenador-interaccion` | Haruki: flujos, gestos, estados, móvil primero | No |
-| `disenador-visual` | Aiko: sistema visual, tipografía japonesa, legibilidad | No |
-| `arquitecto` | Ingeniería, patrones con criterio, implementación | Sí |
-| `evaluador` | Revisión independiente, sin conocer el razonamiento del autor | No (corre tests) |
-| `pedagogo` | ¿Ayuda a aprender? Repetición espaciada, *Minna* | No |
-| `estudiante` | Reacciona al flujo como usuario real, en el móvil | No |
-| `investigador` | Estado del arte: busca y lee fuentes y entrega un informe con citas. Solo tiene búsqueda web y lectura de páginas, para limitar el prompt injection | No |
+## Forma de trabajo
 
-## Quién decide
+- **Sin multiagente para programar.** Se avanza **concentrados por funcionalidad,** con un solo
+  agente que programa (el coordinador) y una ficha decidida antes de empezar.
+- **Agentes especializados solo donde aportan una mirada independiente:** las decisiones de diseño
+  (sobre todo visual), la investigación en la web y, en cambios de riesgo, la revisión.
+- **Ken decide** lo clave: diseño, producto y plataforma. Los agentes proponen y recomiendan, y
+  marcan como **[DECISIÓN DE KEN]** lo que le toca a él.
 
-**Ken tiene la última palabra** en las decisiones clave de diseño y de producto:
-navegación, identidad visual, flujos principales, plataforma y todo lo que un agente marque
-como **[DECISIÓN DE KEN]**. Los agentes proponen y recomiendan; el facilitador prepara la
-decisión y la registra como ADR una vez tomada.
+## Agentes
+
+Las definiciones están en [`.claude/agents/`](../.claude/agents/).
+
+| Agente | Cuándo | Modelo | Herramientas |
+|---|---|---|---|
+| `disenador-visual` (Aiko) | Cualquier decisión o revisión de diseño visual | Sonnet | Solo lectura |
+| `disenador-interaccion` (Haruki) | Decisiones grandes de flujo o estructura | Sonnet | Solo lectura |
+| `evaluador` | Revisión ciega en cambios de riesgo (migraciones, datos, seguridad) | Sonnet; el grande si el riesgo es alto | Lectura y tests |
+| `investigador` | Estado del arte con fuentes | Sonnet | Solo búsqueda web y lectura de páginas (limita el prompt injection) |
+| `pedagogo`, `estudiante` | Como lentes dentro de una ficha cuando el cambio toca cómo se aprende | Sonnet | Solo lectura |
+| `arquitecto`, `facilitador` | En reserva: el coordinador hace hoy estos papeles | — | — |
+
+## Cómo deciden los diseñadores
+
+Los diseñadores no opinan en el vacío. Trabajan sobre:
+
+1. [`docs/diseno/sistema.md`](diseno/sistema.md): principios, tokens y patrones;
+2. [`docs/diseno/decisiones.md`](diseno/decisiones.md): todo lo decidido, con su porqué;
+3. [`docs/diseno/fundamentos.md`](diseno/fundamentos.md): el oficio (crítica, principios visuales
+   y de interacción, tipografía japonesa, accesibilidad), con fuentes;
+4. **capturas reales** de la app, nunca solo el código.
+
+Cada crítica sigue la secuencia objetivo → observación → juicio → propuesta, con una rúbrica por
+dimensiones. Las opciones dicen qué decisiones anteriores siguen o rompen. Ken decide y la
+decisión se anota en `decisiones.md`. Así las decisiones se acumulan de forma coherente
+(«orgánica») en lugar de contradecirse.
 
 ## Ciclo de una funcionalidad
 
-1. **Propuesta:** los roles pertinentes proponen en paralelo (no todos opinan siempre).
-2. **Crítica:** el evaluador recibe el objetivo y las propuestas, sin la justificación.
-   Diseño y pedagogía se critican entre sí; el estudiante recorre el flujo.
-3. **Síntesis:** el facilitador presenta opciones y una recomendación a Ken.
-4. **Decisión de Ken.**
-5. **Implementación:** el arquitecto construye; el evaluador revisa el diff; `bin/ci` en verde.
-
-Como mucho tres rondas por tema. Toda crítica lleva severidad (bloqueante, mejora o detalle)
-y una propuesta concreta.
-
-## Quién participa según el tema
-
-| Tema | Participan |
-|---|---|
-| Pantalla o flujo nuevo | Los dos diseñadores, pedagogo, estudiante, evaluador |
-| Contenido o método de estudio | Pedagogo, estudiante |
-| Refactor o infraestructura | Arquitecto, evaluador |
-| Plataforma (p. ej., móvil) | Todos |
+1. **Ficha** con el objetivo, el alcance, los criterios y, si hay interfaz, un boceto. Si hay
+   decisiones de diseño, pasada de Aiko (y de Haruki si es de flujo) sobre capturas o bocetos.
+   Ken decide.
+2. **Implementación** por el coordinador, en una rama corta desde `main`.
+3. **Verificación:** tests, CI y capturas de antes y después. Pasada de diseño sobre las capturas
+   si hubo cambio visual. Evaluador ciego solo si el cambio es de riesgo.
+4. **PR** con las capturas y lo que quede por decidir. Merge.
