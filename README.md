@@ -118,7 +118,7 @@ docker compose run --rm web bin/rails db:prepare
 
 Levanta PostgreSQL (servicio `db`), espera a que esté listo, crea las bases de desarrollo y
 test, aplica las migraciones y, como la base es nueva, **carga los datos iniciales**: las
-lecciones L01–L25, las semanas S1–S8, los 196 kanji del plan y los 22 grupos para distinguir
+lecciones L01–L25, las semanas S1–S8, los 196 kanji del plan y las 22 familias de kanji que se confunden
 (con sus 8 kanji de referencia). Al final imprime un resumen de lo creado. `run --rm` usa un
 contenedor temporal que se borra al terminar.
 
@@ -203,7 +203,7 @@ docker compose restart web                       # reiniciar solo la app
 |---|---|
 | Inicio | El repaso de hoy, la lección que toca con sus accesos y el avance de Minna no Nihongo I (lecciones hechas / 25). La primera vez arranca un **tutorial guiado** (se puede volver a ver desde el menú 私); sus textos están en archivos de traducción, listos para otros idiomas ([cómo](docs/tutorial-e-i18n.md)). |
 | 復習 Repaso | La sesión de repaso de cada día: tarjetas vencidas y 5 kanji nuevos, girar con espacio y responder con 1–4. Ver [abajo](#repaso-con-repetición-espaciada). |
-| 計画 Plan | Ver las 8 semanas (la actual y las provisionales marcadas). Cada semana muestra sus kanji, sus grupos para distinguir y sus lecciones. |
+| 計画 Plan | Ver las 8 semanas (la actual y las provisionales marcadas). Cada semana muestra sus kanji, sus familias de kanji que se confunden y sus lecciones. |
 | 課 Lecciones | Las lecciones de Minna importadas de la guía (Material-Japones): kanji curados enlazados con sus fichas, vocabulario útil (verbos y alta frecuencia, que pasa a Palabras) y un checklist que se guarda al marcarlo. Ver [cómo importar](packs/minna/README.md#importar-la-guía). |
 | 未完 Pendientes | Los kanji incompletos, filtrados por semana, lección y lo que falta, para completarlos en la misma fila (lecturas escritas como `ショク、ジキ` / `た.べる`). |
 | 漢字 Kanji | Listar por semana (filtro sin recargar), ver la ficha y editar: significado, lecturas on/kun con okurigana, piezas, mnemotecnia, semana y lección. Avisa qué falta completar y si la lección no calza con la semana. |
@@ -287,7 +287,7 @@ helpers que Sorbet todavía no entiende). Un archivo nuevo puede empezar en `tru
 ```
 packs/
   core/          lecciones de Minna y semanas del plan
-  kanji_study/   kanji, lecturas, palabras, piezas, grupos para distinguir, kanji sabidos
+  kanji_study/   kanji, lecturas, palabras, piezas, familias de kanji que se confunden, kanji sabidos
   srs/           repetición espaciada: tarjetas, repasos y el algoritmo FSRS
   minna/         lecciones de Minna por secciones, importadas de la guía
 app/             layout, estilos y lo transversal
@@ -365,7 +365,7 @@ seed, se puede volver a correr cuando haya lecciones nuevas: no duplica ni pisa 
 Detalle en el [README del pack](packs/minna/README.md#importar-la-guía).
 
 `kanji_study:import` completa los kanji con `kanji/anki/kanji.txt` (clave, palabra ancla,
-frase de ejemplo) y crea los grupos para distinguir de `kanji/metodo.md` §5. Detalle en el
+frase de ejemplo) y crea las familias de kanji que se confunden de `kanji/metodo.md` §5. Detalle en el
 [README de kanji_study](packs/kanji_study/README.md#completar-con-la-guía).
 
 ## Aprendizajes: Tailwind vs. Bootstrap 5 + SCSS
