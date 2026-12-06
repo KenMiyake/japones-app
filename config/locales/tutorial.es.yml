@@ -45,7 +45,7 @@ es:
             target: plan
             title: 計画 Plan
             body: >-
-              Las semanas del plan, con sus kanji, sus grupos para distinguir y las lecciones que
+              Las semanas del plan, con sus kanji, sus familias de kanji que se confunden y las lecciones que
               cubren. Si te atrasas o te adelantas, se corre desde «Me atrasé o me adelanté».
           - key: lessons
             target: lessons
@@ -59,7 +59,7 @@ es:
             title: 漢字 Kanji
             body: >-
               Todos los kanji, con un buscador y los filtros Sabidos, Pendientes y Difíciles; y
-              también las palabras, las piezas y los grupos que se confunden (Distinguir). En la
+              también las palabras, las piezas y las familias de kanji que se confunden (Distinguir). En la
               ficha de cada kanji, ← → pasa al anterior o al siguiente de la lección.
           - key: current_week
             target: current_week
@@ -218,7 +218,7 @@ es:
             target: kanji_confusables
             title: Se confunde con
             body: >-
-              Los kanji parecidos con los que se confunde. Si el grupo está por confirmar, decide
+              Los kanji parecidos con los que se confunde. Si la familia está por confirmar, decide
               aquí mismo si se practica con tarjeta o en papel.
           - key: cards
             target: kanji_cards

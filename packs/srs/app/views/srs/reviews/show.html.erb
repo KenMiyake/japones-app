@@ -8,12 +8,10 @@
 <% total = @reviewed_today + pending %>
 
 <div class="<%= LayoutHelper::FOCUS_COLUMN %>">
+  <%# Cabecera mínima (decisión de Ken, 6 de diciembre): una línea discreta; el kanji manda. %>
   <header class="mb-6 sm:mb-8">
-    <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-      <div class="flex items-baseline gap-3">
-        <p class="font-kanji text-2xl font-bold sm:text-3xl" lang="ja">復習</p>
-        <h1 class="text-base font-medium sm:text-lg">Repaso de hoy</h1>
-      </div>
+    <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-sm text-nezumi">
+      <h1 class="font-medium"><span class="font-kanji" lang="ja">復習</span> Repaso de hoy</h1>
       <dl class="flex gap-4 text-sm text-nezumi" id="review_counts" data-tour="review_counts">
         <div class="flex gap-1.5"><dt>Vencidas</dt><dd class="font-medium tabular-nums"><%= @counts[:due] %></dd></div>
         <div class="flex gap-1.5"><dt>Nuevas</dt><dd class="font-medium tabular-nums"><%= @counts[:new] %></dd></div>

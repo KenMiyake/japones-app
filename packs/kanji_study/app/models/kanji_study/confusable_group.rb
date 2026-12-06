@@ -20,6 +20,8 @@ module KanjiStudy
     # card: tiene tarjeta · paper: se practica en papel · pending: por confirmar
     enum :practice_mode, { card: "card", paper: "paper", pending: "pending" },
          prefix: :practice, default: :pending, validate: true
+    # De dónde viene: de la guía (la importación) o creada en la app.
+    enum :origin, { guide: "guide", app: "app" }, prefix: :from, default: :app, validate: true
 
     normalizes :hint, with: ->(value) { value.strip.presence }
 

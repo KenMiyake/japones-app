@@ -94,6 +94,7 @@ module KanjiStudy
       import
 
       assert group("食/飯").practice_pending?
+      assert group("食/飯").from_guide?, "recuerda que viene de la guía"
       assert_equal plan_weeks(:s1), group("食/飯").plan_week
       assert_nil group("休/体").plan_week
     end

@@ -8,8 +8,8 @@ es:
         one: Lectura
         other: Lecturas
       kanji_study/confusable_group:
-        one: Grupo para distinguir
-        other: Grupos para distinguir
+        one: Familia
+        other: Familias
       kanji_study/word:
         one: Palabra
         other: Palabras
@@ -52,7 +52,7 @@ es:
         okurigana: Okurigana
         taught: La enseña Minna
       kanji_study/confusable_group:
-        characters: Kanji del grupo
+        characters: Kanji de la familia
         plan_week: Semana del plan
         practice_mode: Práctica
         hint: Pista

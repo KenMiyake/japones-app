@@ -18,7 +18,15 @@ son solo el ritmo con que se reparten.
 **El avance principal se organiza por lecciones, no por semanas.** Las semanas pasan a ser, como
 mucho, un calendario o un ritmo que se apoya en las lecciones.
 
-## Qué hay que definir
+## Decisiones de Ken (6 de diciembre)
+
+- **Inicio:** muestra el avance del libro («llevas un x % de Minna no Nihongo I»; lo mismo con
+  cada libro que se añada) y funciona como acceso rápido a lo que toca hoy en la lección en
+  curso: su repaso, lo que falta de sus kanji y vocabulario, sus tarjetas y su checklist.
+- **La lección es la unidad en la interfaz:** la barra superior dice «L05», no «S2»; las semanas
+  pasan a ser fechas dentro del plan.
+
+## Qué queda por definir
 
 El equipo de agentes prepara una propuesta con 2–3 opciones y Ken decide. Debe responder:
 

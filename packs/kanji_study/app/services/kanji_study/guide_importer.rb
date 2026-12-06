@@ -163,7 +163,7 @@ module KanjiStudy
     end
 
     def create_group(characters, plan_week, practice_mode)
-      group = ConfusableGroup.create!(characters: characters.join("/"), plan_week:, practice_mode:)
+      group = ConfusableGroup.create!(characters: characters.join("/"), plan_week:, practice_mode:, origin: :guide)
       @existing_groups << characters
       @groups_created << group.label
       @reference_kanji.concat(group.created_kanjis.map(&:character))

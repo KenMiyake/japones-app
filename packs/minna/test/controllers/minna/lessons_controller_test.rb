@@ -28,6 +28,9 @@ module Minna
       assert_select "section#kanji a[href=?]", kanji_path(kanjis(:hito))
       assert_select "section#vocabulary", /お土産/
       assert_select "section#vocabulary a[data-edit-only][href=?]", edit_vocabulary_entry_path(VocabularyEntry.find_by!(term: "料理")), "Añadir lectura"
+      # Un solo aviso para las palabras sin lectura, no uno por fila.
+      assert_select "section#vocabulary #vocabulary_missing_readings", /2 palabras todavía no tienen lectura/
+      assert_select "section#vocabulary li", text: /sin lectura/, count: 0
       assert_select "section#checklist", /1 de 3/
       assert_select "section#checklist [data-edit-only]", count: 0
     end
