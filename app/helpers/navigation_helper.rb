@@ -1,6 +1,14 @@
 # typed: false
 
 module NavigationHelper
+  # La lección que toca (Minna::CurrentLesson), una sola vez por petición: la usan la barra
+  # superior y el Inicio.
+  def current_lesson_progress
+    return @current_lesson_progress if defined?(@current_lesson_progress)
+
+    @current_lesson_progress = Minna::CurrentLesson.call
+  end
+
   # key: identificador para el tutorial (data-tour="…"). Ver config/locales/tutorial.es.yml.
   # desktop_only: la sección es de edición y no se ofrece en el móvil (ADR 0008).
   # exact: activo solo en su página, no en las de debajo (p. ej. «Todas las lecciones»).

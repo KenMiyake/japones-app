@@ -45,6 +45,11 @@ module Minna
         review: cards.count { |card| card.state_review? && card.due_at > now } }
     end
 
+    # Kanji de la lección que aún no se han visto (su tarjeta Leer sigue nueva).
+    def unseen_kanji_count
+      unseen.select { |card| card.reviewable_type == KANJI && card.card_type == "read" }.map(&:reviewable_id).uniq.size
+    end
+
     def next_due_at
       cards.reject(&:state_new?).map(&:due_at).select { |due_at| due_at > now }.min
     end

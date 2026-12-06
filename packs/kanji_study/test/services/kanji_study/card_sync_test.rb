@@ -14,14 +14,27 @@ module KanjiStudy
       assert_empty kanjis(:hito).srs_cards
     end
 
-    test "new_rank sigue el plan: semana, posición y Leer antes que Escribir" do
+    test "new_rank sigue las lecciones: lección, semana, posición y Leer antes que Escribir" do
       CardSync.sync_all(now: @now)
 
-      taberu = kanjis(:taberu).srs_cards.order(:new_rank).pluck(:new_rank) # S1, posición 1
-      aida = kanjis(:aida).srs_cards.order(:new_rank).pluck(:new_rank)     # S5, posición 1
+      taberu = kanjis(:taberu).srs_cards.order(:new_rank).pluck(:new_rank) # L01, S1, posición 1
+      aida = kanjis(:aida).srs_cards.order(:new_rank).pluck(:new_rank)     # L08, S5, posición 1
 
-      assert_equal [ 10_010, 10_011 ], taberu
-      assert_equal [ 50_010, 50_011 ], aida
+      assert_equal [ 1_010_010, 1_010_011 ], taberu
+      assert_equal [ 8_050_010, 8_050_011 ], aida
+    end
+
+    test "un kanji sin lección cuenta como la primera lección de su semana" do
+      kanjis(:aida).update!(lesson: nil) # S5 cubre L09–L11
+
+      assert_equal [ 9_050_010, 9_050_011 ], kanjis(:aida).srs_cards.order(:new_rank).pluck(:new_rank)
+    end
+
+    test "cambiar la lección de un kanji lo reordena" do
+      CardSync.sync_all(now: @now)
+      kanjis(:taberu).update!(lesson: lessons(:l09))
+
+      assert_equal 9_010_010, kanjis(:taberu).srs_cards.minimum(:new_rank)
     end
 
     test "una palabra tiene una tarjeta Leer sin new_rank, y volver a pedirla no la duplica" do

@@ -45,8 +45,8 @@ es:
             target: plan
             title: 計画 Plan
             body: >-
-              Las semanas del plan, con sus kanji, sus familias de kanji que se confunden y las lecciones que
-              cubren. Si te atrasas o te adelantas, se corre desde «Me atrasé o me adelanté».
+              El calendario: qué lecciones caen en cada semana, con sus kanji y sus familias de
+              kanji que se confunden. Si te atrasas o te adelantas, se corre desde «Me atrasé o me adelanté».
           - key: lessons
             target: lessons
             title: 課 Lecciones
@@ -61,10 +61,12 @@ es:
               Todos los kanji, con un buscador y los filtros Sabidos, Pendientes y Difíciles; y
               también las palabras, las piezas y las familias de kanji que se confunden (Distinguir). En la
               ficha de cada kanji, ← → pasa al anterior o al siguiente de la lección.
-          - key: current_week
-            target: current_week
-            title: 今週 Esta semana
-            body: Un atajo a la semana del plan en la que estás hoy.
+          - key: current_lesson
+            target: current_lesson
+            title: 今課 La lección de hoy
+            body: >-
+              Un atajo a la lección que toca: la primera sin hacer desde la semana del plan en
+              la que estás. Si te adelantas, avanza sola.
           - key: edit
             target: edit_toggle
             title: Editar
@@ -88,7 +90,8 @@ es:
           - key: done
             title: ¡Listo!
             body: >-
-              Un buen primer paso: abre la lección de esta semana y sigue su guía. がんばって！
+              Un buen primer paso: abre la lección de hoy desde el inicio y sigue su guía.
+              がんばって！
 
       lesson:
         name: Guía de la lección
@@ -240,10 +243,12 @@ es:
             body: >-
               Cada semana tiene sus kanji y las lecciones que cubre; la de hoy lleva el sello 今日.
               Pulsa una semana para ver su detalle.
-          - key: current_week
-            target: current_week
-            title: Esta semana
-            body: El atajo de arriba siempre te lleva a la semana en curso.
+          - key: current_lesson
+            target: current_lesson
+            title: 今課 La lección de hoy
+            body: >-
+              El plan dice qué lecciones caen en cada semana; el atajo de arriba te lleva a la
+              lección que toca hoy.
           - key: shift
             target: edit_toggle
             title: Si te atrasas

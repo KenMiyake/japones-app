@@ -1,104 +1,118 @@
 <% content_for :title, "おかえり · Japonés" %>
 
-<%# Vista de foco: la columna centrada común (LayoutHelper::FOCUS_COLUMN, D8). %>
-<section class="<%= LayoutHelper::FOCUS_COLUMN %> flex min-h-[calc(100vh-12rem)] flex-col items-center justify-center">
-  <%# おかえり escrito en casillas de cuaderno de caligrafía (genkō yōshi), con su cruz de guía:
-      cada carácter traza su contorno dentro de su casilla y luego se rellena de tinta. %>
-  <h1 class="sr-only">おかえり — Bienvenido</h1>
-  <svg class="okaeri w-full overflow-visible text-sumi" viewBox="0 0 440 110" aria-hidden="true">
-    <% "おかえり".each_char.with_index do |char, index| %>
-      <% x = 4 + index * 108 %>
-      <g class="okaeri-cell">
-        <rect x="<%= x %>" y="4" width="100" height="100" fill="none" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.25" />
-        <line x1="<%= x + 50 %>" y1="4" x2="<%= x + 50 %>" y2="104" class="okaeri-guide" />
-        <line x1="<%= x %>" y1="54" x2="<%= x + 100 %>" y2="54" class="okaeri-guide" />
-      </g>
-      <text x="<%= x + 50 %>" y="86" text-anchor="middle" style="--i: <%= index %>"
-            class="okaeri-char font-kanji" font-size="78" font-weight="700"><%= char %></text>
-    <% end %>
-  </svg>
+<%# Inicio por lecciones (ADR 0009, ficha 0009, opción A de Haruki): una columna de foco (D8)
+    que responde, en orden, qué hago ahora (el repaso), dónde voy (la lección que toca) y
+    cuánto llevo (el libro). El saludo queda en una línea. %>
+<section class="<%= LayoutHelper::FOCUS_COLUMN %> py-6 sm:py-12">
+  <header class="mb-6 flex items-baseline justify-between gap-4 text-sm text-nezumi">
+    <p><span class="font-kanji" lang="ja">今日</span> · <%= l(Date.current, format: "%-d de %B") %></p>
+    <h1 class="font-kanji text-2xl font-bold text-sumi" lang="ja">おかえり<span class="sr-only" lang="es"> — Te damos la bienvenida</span></h1>
+  </header>
 
-  <p class="okaeri-fade mt-5 w-full text-right text-lg font-medium text-sumi" style="--delay: 2.4s">Bienvenido</p>
-
-  <div class="okaeri-fade mt-16 w-full" style="--delay: 2.9s">
-    <%# El repaso de hoy, lo primero de cada día. %>
-    <% pending = @review_counts.values.sum %>
-    <%= link_to review_path, id: "home_review",
-          class: "group #{@difficult_count.positive? ? 'mb-1' : 'mb-10'} flex items-center justify-between gap-4 rounded-md border border-sumi/15 bg-white/60 px-5 py-4 transition-colors hover:border-sumi/30 hover:bg-white" do %>
-      <span>
-        <span class="font-kanji text-xl font-bold" lang="ja">復習</span>
-        <span class="ml-3 text-sm">
-          <% if pending.zero? %>
-            Repaso de hoy al día
-          <% else %>
-            <%= pluralize(pending, "tarjeta", plural: "tarjetas") %> para hoy
-            <span class="text-nezumi">(<%= @review_counts[:due] %> vencidas · <%= @review_counts[:new] %> nuevas)</span>
-          <% end %>
-        </span>
-      </span>
-      <span class="text-sumi/40 transition-colors group-hover:text-sumi" aria-hidden="true">→</span>
-    <% end %>
-
-    <%# Aviso discreto: los kanji difíciles (los que se resisten), si los hay. %>
-    <% if @difficult_count.positive? %>
-      <%= link_to difficult_kanjis_path, id: "home_difficult",
-            class: "mb-8 flex min-h-11 items-center gap-2 text-sm text-nezumi transition-colors hover:text-sumi" do %>
-        <span class="font-kanji" lang="ja">苦手</span>
-        <span><%= @difficult_count %> kanji que se te <%= @difficult_count == 1 ? "resiste" : "resisten" %></span>
-        <span aria-hidden="true">→</span>
-      <% end %>
-    <% end %>
-
-    <% if @current_week %>
-      <% today_index = (Date.current - @current_week.starts_on).to_i %>
-      <% week_length = @current_week.length_in_days %>
-      <div class="flex items-end justify-between gap-6 border-t-2 border-sumi pt-5">
-        <div>
-          <p class="text-3xl font-semibold leading-none tracking-tight">
-            <span class="sr-only">Semana </span><%= @current_week.code %>
-          </p>
-          <p class="mt-2 text-sm text-sumi">día <%= today_index + 1 %> de <%= week_length %> · <%= @current_week.lessons_label %></p>
-        </div>
-        <%= link_to "Continuar con #{@current_week.code}", plan_week_path(@current_week), class: ui_button_class(:primary, "shrink-0") %>
-      </div>
-
-      <%# Los días de la semana (siete, o más si se alarga: filas de siete); hoy lleva el sello (判子) bermellón. %>
-      <ol class="mt-6 grid grid-cols-7 gap-2" aria-label="Días de la semana">
-        <% week_length.times do |offset| %>
-          <% day = @current_week.starts_on + offset %>
-          <% kanji = %w[日 月 火 水 木 金 土][day.wday] %>
-          <li class="relative grid aspect-square place-items-center border border-sumi/25
-                     <%= offset < today_index ? 'bg-sumi text-washi' : 'text-sumi/35' %>"
-              <%= 'aria-current="date"'.html_safe if offset == today_index %>>
-            <span class="font-kanji text-xl"><%= kanji %></span>
-            <% if offset == today_index %>
-              <span class="hanko absolute inset-[8%] grid place-items-center rounded-full font-kanji text-[0.7rem] font-bold
-                           leading-none text-washi [writing-mode:vertical-rl] sm:text-base"
-                    style="--delay: 3.4s">今日</span>
-            <% end %>
-          </li>
+  <%# 1. El repaso de hoy: la única acción principal. %>
+  <% pending = @review_counts.values.sum %>
+  <%= link_to review_path, id: "home_review",
+        class: "group #{@difficult_count.positive? ? 'mb-1' : 'mb-10'} flex items-center justify-between gap-4 rounded-md px-5 py-4 transition-colors " \
+               "#{pending.zero? ? 'border border-sumi/15 bg-white/60 hover:border-sumi/30' : 'bg-sumi text-washi hover:bg-sumi/90'}" do %>
+    <span>
+      <span class="font-kanji text-xl font-bold" lang="ja">復習</span>
+      <span class="ml-3 text-sm">
+        <% if pending.zero? %>
+          Repaso de hoy al día
+        <% else %>
+          <%= pluralize(pending, "tarjeta", plural: "tarjetas") %> para hoy
+          <span class="opacity-70">(<%= @review_counts[:due] %> vencidas · <%= @review_counts[:new] %> nuevas)</span>
         <% end %>
-      </ol>
-    <% elsif @next_week %>
-      <div class="flex items-end justify-between gap-6 border-t-2 border-sumi pt-5">
-        <p class="text-sm text-sumi">
-          El plan empieza el <%= l(@next_week.starts_on, format: :long) %>.
-        </p>
-        <%= link_to "Ver el plan", plan_weeks_path, class: ui_button_class(:primary, "shrink-0") %>
-      </div>
-    <% else %>
-      <div class="flex justify-end border-t-2 border-sumi pt-5">
-        <%= link_to "Ver el plan", plan_weeks_path, class: ui_button_class(:primary) %>
-      </div>
-    <% end %>
-  </div>
+      </span>
+    </span>
+    <span class="opacity-60 transition-opacity group-hover:opacity-100" aria-hidden="true">→</span>
+  <% end %>
 
-  <%# Filtro de tinta irregular para el sello: un hanko real nunca queda perfecto. %>
-  <svg width="0" height="0" class="absolute" aria-hidden="true">
-    <filter id="hanko-ink">
-      <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="7" />
-      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2 2" />
-      <feComposite in="SourceGraphic" operator="in" />
-    </filter>
-  </svg>
+  <% if @difficult_count.positive? %>
+    <%= link_to difficult_kanjis_path, id: "home_difficult",
+          class: "mb-8 flex min-h-11 items-center gap-2 text-sm text-nezumi transition-colors hover:text-sumi" do %>
+      <span class="font-kanji" lang="ja">苦手</span>
+      <span><%= @difficult_count %> kanji que se te <%= @difficult_count == 1 ? "resiste" : "resisten" %></span>
+      <span aria-hidden="true">→</span>
+    <% end %>
+  <% end %>
+
+  <%# 2. La lección que toca, con accesos a lo que tiene pendiente. %>
+  <section id="home_lesson" aria-labelledby="home_lesson_title" class="border-t-2 border-sumi pt-5">
+    <% if @current %>
+      <% lesson = @current.lesson %>
+      <div class="flex items-baseline justify-between gap-6">
+        <h2 id="home_lesson_title">
+          <span class="text-3xl font-semibold leading-none tracking-tight"><%= lesson.code %></span>
+          <span class="ml-3 text-sm text-nezumi"><%= lesson.title.presence || "Sin título" %></span>
+        </h2>
+        <%= link_to "Ver lección →", lesson_path(lesson), class: "shrink-0 text-sm text-nezumi transition-colors hover:text-sumi" %>
+      </div>
+
+      <% if @current.content? %>
+        <% counts = @current.cards.counts %>
+        <% checked, total = @current.checklist %>
+        <% unseen_kanji = @current.cards.unseen_kanji_count %>
+        <% shortcuts = [
+             [ "漢", "Kanji", "kanji", unseen_kanji.positive? ? "#{unseen_kanji} sin ver" : "todos vistos" ],
+             [ "語", "Vocabulario", "vocabulary", pluralize(@current.vocabulary_count, "palabra", plural: "palabras") ],
+             ([ "札", "Tarjetas", Minna::LessonCardsComponent::ANCHOR, counts[:new].positive? ? "#{counts[:new]} por ver" : "al día" ] if @current.cards.any?),
+             ([ "☑", "Checklist", "checklist", "#{checked} / #{total}" ] if total.positive?)
+           ].compact %>
+        <ul class="mt-5 divide-y divide-sumi/10 border-y border-sumi/10" id="home_lesson_shortcuts">
+          <% shortcuts.each do |kanji, label, tab, detail| %>
+            <li>
+              <%= link_to lesson_path(lesson, tab:, anchor: tab),
+                    class: "group flex min-h-11 items-center gap-4 py-2.5 text-sm transition-colors hover:text-sumi" do %>
+                <span class="w-5 text-center font-kanji text-base text-nezumi" lang="ja" aria-hidden="true"><%= kanji %></span>
+                <span class="font-medium"><%= label %></span>
+                <span class="ml-auto text-nezumi tabular-nums"><%= detail %></span>
+                <span class="text-sumi/30 transition-colors group-hover:text-sumi" aria-hidden="true">→</span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="mt-4 text-sm text-nezumi">
+          Esta lección todavía no tiene guía en la app. Estúdiala con el libro y márcala como hecha
+          desde su página.
+        </p>
+      <% end %>
+    <% else %>
+      <h2 id="home_lesson_title" class="text-lg font-medium">Terminaste <%= @book.book.name %>.</h2>
+      <p class="mt-2 text-sm text-nezumi">El repaso sigue cada día para que no se olvide.</p>
+    <% end %>
+  </section>
+
+  <%# 3. El avance del libro: lecciones hechas / lecciones del libro, sin esconder las que
+      aún no tienen guía (decisión de Ken, 6 de diciembre). %>
+  <section id="home_book" aria-labelledby="home_book_title" class="mt-10">
+    <h2 id="home_book_title" class="text-sm">
+      <span class="font-medium"><%= @book.book.name %></span>
+      <span class="text-nezumi">· llevas un <%= @book.percent %> %</span>
+    </h2>
+    <ol class="mt-3 grid grid-cols-[repeat(25,minmax(0,1fr))] gap-1" aria-label="Lecciones de <%= @book.book.name %>">
+      <% @book.lessons.each do |item| %>
+        <% current = @current&.lesson&.id == item.lesson.id %>
+        <% state = item.done ? "hecha" : (item.content ? "con guía" : "sin guía") %>
+        <li class="aspect-square">
+          <%= link_to lesson_path(item.lesson), title: "#{item.lesson.code} · #{current ? 'la de hoy' : state}",
+                aria: { current: (current ? "step" : nil) },
+                class: [ "block size-full rounded-[2px] border transition-colors",
+                         if item.done then "border-sumi bg-sumi"
+                         elsif current then "border-shu bg-shu"
+                         elsif item.content then "border-sumi/50 hover:bg-sumi/10"
+                         else "border-dashed border-sumi/30 hover:bg-sumi/5"
+                         end,
+                         ("grid place-items-center text-[10px] font-medium text-washi" if current) ] do %>
+            <% if current %><span aria-hidden="true"><%= item.lesson.number %></span><% end %>
+            <span class="sr-only"><%= item.lesson.code %>: <%= current ? "la de hoy" : state %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ol>
+    <p class="mt-2 text-xs text-nezumi">
+      <%= @book.done_count %> de <%= @book.book.size %> hechas · <%= @book.with_content %> de <%= @book.book.size %> con guía
+    </p>
+  </section>
 </section>
