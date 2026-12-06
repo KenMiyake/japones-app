@@ -8,6 +8,22 @@ Formato: **decisión**, *por qué* y origen. Si una decisión sustituye a otra, 
 
 ## Diciembre de 2026
 
+### Decididas por Ken el 6 de diciembre
+- **Repaso con cabecera mínima:** una línea discreta con el tipo de tarjeta y los contadores, y la
+  tarjeta centrada con el kanji grande. Ken eligió la opción B de Aiko; la A quitaba la cabecera
+  entera. *El kanji sigue siendo el protagonista, pero se sabe dónde se está.*
+- **Vocabulario:** un solo aviso de «palabras sin lectura» por lección, en lugar del ocre en cada
+  fila, y filas de altura fija para que las dos columnas se alineen. *Si todo avisa, nada avisa.*
+- **Título de la lección («L07») a `text-3xl`.** *Pesaba más que el contenido.*
+- **«Se confunde con» con borde sólido.** *El discontinuo parecía un estado provisional.*
+- **«Familia»** en lugar de «grupo para distinguir» en la interfaz. El modelo guarda el origen de
+  cada familia (la guía o la app), para que la importación no vuelva a crear una que se borró.
+- **Inicio (D1):** muestra el avance del libro (por ejemplo, «llevas un x % de Minna no Nihongo I»,
+  y lo mismo para cada libro que se añada) y es el menú de acceso rápido a lo que toca hoy en la
+  lección en curso.
+- **La lección es la unidad en la interfaz (D2):** la barra superior dice «L05», no «S2», y las
+  semanas pasan a ser fechas dentro del plan.
+
 ### Color y tipografía
 - **朱 tiene un solo significado:** «hoy / ahora / aquí», la navegación y la pestaña activas y el
   kanji resaltado. Las etiquetas, «Eliminar» y los estados pasan a neutro (`nezumi`).
@@ -56,11 +72,5 @@ Formato: **decisión**, *por qué* y origen. Si una decisión sustituye a otra, 
   opciones. *Elegir es reconocer, no recordar.* (Pedagogía, ADR 0008)
 
 ### Pendientes de decidir
-- **Propuestas de la calibración de Aiko** ([3 de diciembre](calibraciones/2026-12-03-aiko.md)):
-  repaso «solo kanji» o con cabecera mínima; un solo aviso de «sin lectura» y filas de altura fija
-  en el vocabulario; «L07» a `text-3xl`; borde sólido en «Se confunde con».
-- **Inicio** (D1) y **la lección como unidad en la interfaz** (D2): con la ficha del
-  [ADR 0009](../decisions/0009-avance-por-lecciones.md).
 - **Modo oscuro** (decidido que sí; falta diseñarlo) y `lang="ja"` en todo el texto japonés
   ([ADR 0008](../decisions/0008-web-primero-extensible-a-movil.md)).
-- **¿«Familia» en lugar de «grupo para distinguir»** en la interfaz?
