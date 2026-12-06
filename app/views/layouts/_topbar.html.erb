@@ -11,7 +11,7 @@
       <%# Modo enfocado (escritorio): «←» devuelve el menú lateral (también con Esc). Cuelga a la
           izquierda de la columna para que la ruta quede alineada con el contenido. %>
       <% if focus_mode? %>
-        <button type="button" id="focus_menu" data-action="focus-mode#exit" aria-controls="sidebar"
+        <button type="button" id="focus_menu" data-action="focus-mode#exit" aria-controls="sidebar" data-tour="focus_exit"
                 aria-label="Mostrar el menú" title="Mostrar el menú (Esc)"
                 class="-ml-13 hidden size-10 shrink-0 items-center justify-center rounded-full text-sumi/70 transition-colors
                        hover:bg-sumi/[0.05] hover:text-sumi lg:group-data-focus/sidebar:inline-flex">
@@ -28,11 +28,19 @@
         </nav>
       <% end %>
 
+      <%# Modo enfocado: el «?» de la guía va a la derecha (no hay más acciones). %>
+      <% if focus_mode? && (tour = page_tour) %>
+        <%= render "layouts/page_help", tour:, extra_class: "ml-auto" %>
+      <% end %>
+
       <% unless focus_mode? %>
         <div class="ml-auto flex items-center gap-2">
+          <% if (tour = page_tour) %>
+            <%= render "layouts/page_help", tour: %>
+          <% end %>
           <%# Modo edición (escritorio): solo se ve si la página tiene algo con data-edit-only (CSS). %>
           <div id="edit_toggle" class="hidden items-center gap-2 lg:flex">
-            <button type="button" data-controller="edit-mode" data-action="edit-mode#toggle" aria-pressed="<%= editing? %>"
+            <button type="button" data-controller="edit-mode" data-action="edit-mode#toggle" aria-pressed="<%= editing? %>" data-tour="edit_toggle"
                     class="rounded-md border border-sumi/15 px-3 py-1.5 text-sm text-sumi/75 transition-colors hover:border-sumi/30 hover:text-sumi
                            aria-pressed:border-sumi aria-pressed:bg-sumi aria-pressed:text-washi"><%= editing? ? "Editando" : "Editar" %></button>
             <span class="h-5 w-px bg-sumi/10" aria-hidden="true"></span>
@@ -71,11 +79,18 @@
               </div>
               <div class="my-1 h-px bg-sumi/10"></div>
               <%# Funciona ya: abre el tutorial (controlador tour, en el <body>) %>
-              <button type="button" role="menuitem" data-action="tour#start dropdown#close"
+              <button type="button" role="menuitem" data-action="tour#start dropdown#close" data-tour-tour-param="general"
                       class="flex w-full items-center gap-3 rounded px-3 py-2 text-sm text-sumi transition-colors hover:bg-sumi/[0.05]">
                 <span class="w-5 text-center font-kanji text-xs text-nezumi" aria-hidden="true">案</span>
                 <span class="flex-1 text-left"><%= t("tutorial.open") %></span>
               </button>
+              <% if (tour = page_tour) %>
+                <button type="button" role="menuitem" data-action="tour#start dropdown#close" data-tour-tour-param="<%= tour %>"
+                        class="flex w-full items-center gap-3 rounded px-3 py-2 text-sm text-sumi transition-colors hover:bg-sumi/[0.05]">
+                  <span class="w-5 text-center text-xs text-nezumi" aria-hidden="true">?</span>
+                  <span class="flex-1 text-left"><%= t("tutorial.open_page") %></span>
+                </button>
+              <% end %>
               <div class="my-1 h-px bg-sumi/10"></div>
               <% user_menu_items.each do |item| %>
                 <% if item == :divider %>

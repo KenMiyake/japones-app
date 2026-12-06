@@ -4,6 +4,25 @@ Cómo funciona el tutorial de la app (el recorrido guiado), cómo cambiar sus pa
 agregar otro idioma con **i18n** (*internationalization*: preparar la app para varios
 idiomas). Hoy el tutorial está en español; está listo para sumar inglés.
 
+## Recorridos (desde diciembre de 2026)
+
+Hay **varios recorridos**, todos en `config/locales/tutorial.es.yml`, bajo `tutorial.tours`:
+
+| Recorrido | Qué enseña | Cómo se abre |
+|---|---|---|
+| `general` | El mapa de la app | Solo, la primera vez, en el inicio; y desde 私 → «Ver tutorial general» |
+| `lesson` | **Guía de la lección:** kanji → vocabulario → «Estudiar tarjetas» → una tarjeta → «Deshacer» → checklist | Sola, la primera vez que se abre una lección; y con «?» |
+| `review`, `kanjis`, `kanji`, `plan` | La guía de esa pantalla | Con el botón **«?»** de la barra superior (o 私 → «Ayuda de esta pantalla») |
+
+- Una vista ofrece su guía con `content_for :page_tour, "<clave>"`. El layout entrega al
+  controlador el recorrido general y el de la pantalla (`TutorialHelper#tutorial_config`).
+- Un paso puede llevar `open`: el elemento que se pulsa antes de mostrarlo (p. ej. la pestaña
+  de la lección). Si el elemento del paso está fuera de la vista, la página se desplaza hasta él.
+- Que un recorrido ya se vio se guarda por recorrido: `localStorage` `tutorial:v2:<clave>:done`.
+- `test/integration/tutorial_test.rb` comprueba los textos de todos los recorridos y que cada
+  `target` y cada `open` existan en su pantalla (salvo los que dependen del estado, listados en
+  el test).
+
 ## Qué es el tutorial
 
 Un recorrido sobre la interfaz: oscurece la pantalla, resalta un elemento (una sección del

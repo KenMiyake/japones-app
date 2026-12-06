@@ -1,3 +1,4 @@
+<% content_for :page_tour, "kanji" %>
 <% content_for :title, "#{@kanji.character} · Kanji" %>
 <% content_for :breadcrumbs, breadcrumbs([ "Kanji", kanjis_path ], [ @kanji.character ]) %>
 
@@ -31,7 +32,7 @@
     <% end %>
 
     <% if @kanji.confusable_groups.any? %>
-      <section id="kanji_confusables" class="mt-8">
+      <section id="kanji_confusables" class="mt-8" data-tour="kanji_confusables">
         <%= render Ui::SectionTitleComponent.new("Se confunde con", class: "mb-3") %>
         <ul class="space-y-2">
           <% @kanji.confusable_groups.each do |group| %>
@@ -74,7 +75,7 @@
       <% end %>
 
       <dt class="whitespace-nowrap text-xs uppercase tracking-[0.2em] text-nezumi">On</dt>
-      <dd id="kanji_on_readings" class="flex flex-wrap gap-x-4 gap-y-1 font-kanji text-lg text-sumi" lang="ja">
+      <dd id="kanji_on_readings" data-tour="kanji_readings" class="flex flex-wrap gap-x-4 gap-y-1 font-kanji text-lg text-sumi" lang="ja">
         <% if @kanji.on_readings.any? %>
           <% @kanji.on_readings.each do |reading| %><%= reading_tag(reading) %><% end %>
         <% else %>
@@ -115,7 +116,7 @@
     </dl>
 
     <% if @kanji.srs_cards.any? %>
-      <section id="kanji_cards" class="mt-10">
+      <section id="kanji_cards" class="mt-10" data-tour="kanji_cards">
         <%= render Ui::SectionTitleComponent.new("Repaso", class: "mb-3") %>
         <ul class="divide-y divide-sumi/10 border-y border-sumi/10 text-sm">
           <% @kanji.srs_cards.sort_by(&:new_rank).each do |card| %>

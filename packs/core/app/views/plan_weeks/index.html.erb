@@ -1,3 +1,4 @@
+<% content_for :page_tour, "plan" %>
 <% content_for :title, "Plan de estudio · Japonés" %>
 <% content_for :breadcrumbs, breadcrumbs([ "Plan de estudio" ]) %>
 
@@ -9,7 +10,7 @@
     Todavía no hay semanas cargadas. Ejecuta <code class="font-mono text-sumi">bin/rails db:seed</code>.
   <% end %>
 <% else %>
-  <ol class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+  <ol class="grid gap-5 sm:grid-cols-2 xl:grid-cols-4" data-tour="plan_weeks">
     <% @plan_weeks.each do |week| %>
       <li id="<%= dom_id(week) %>">
         <%= link_to plan_week_path(week),

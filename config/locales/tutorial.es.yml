@@ -1,85 +1,252 @@
-# Textos del tutorial (recorrido guiado). Para otro idioma, copia este archivo como
-# tutorial.<idioma>.yml (p. ej. tutorial.en.yml) y traduce los textos; las claves y los
-# `target` no se traducen. Ver docs/tutorial-e-i18n.md.
+# Textos de los tutoriales (recorridos guiados). Para otro idioma, copia este archivo como
+# tutorial.<idioma>.yml (p. ej. tutorial.en.yml) y traduce los textos; las claves, los
+# `target` y los `open` no se traducen. Ver docs/tutorial-e-i18n.md.
+#
+# Hay varios recorridos (tours):
+#   general  el mapa de la app; arranca solo la primera vez en el inicio y se reabre desde 私.
+#   <otros>  la guía de una pantalla; se abre con el botón «?» de la barra superior en las
+#            páginas que la declaran (content_for :page_tour). `lesson` arranca solo la primera
+#            vez que se abre una lección.
 #
 # Cada paso:
 #   key:    identificador del paso
-#   target: elemento que se resalta (atributo data-tour="…" en la interfaz).
-#           Sin target, la tarjeta aparece centrada.
+#   target: elemento que se resalta (atributo data-tour="…" en la interfaz). Sin target, o si
+#           el elemento no está visible, la tarjeta aparece centrada.
+#   open:   (opcional) elemento que se pulsa antes del paso, p. ej. la pestaña de una lección.
 #   title / body: lo que se muestra.
 es:
   tutorial:
-    open: Ver tutorial
+    open: Ver tutorial general
+    open_page: Ayuda de esta pantalla
     controls:
       next: Siguiente
       previous: Anterior
       skip: Saltar
       finish: Empezar
       progress: "%{current} de %{total}"
-    steps:
-      - key: welcome
-        title: おかえり — Te damos la bienvenida
-        body: >-
-          Esta app reúne todo lo que necesitas para estudiar los kanji de Minna no Nihongo:
-          el plan de 8 semanas, el contenido de cada kanji, el repaso diario y las lecciones de tu guía.
-          Te muestro dónde está cada cosa.
-      - key: plan
-        target: plan
-        title: 計画 Plan
-        body: >-
-          Las 8 semanas del plan. Cada semana muestra sus kanji, sus grupos para distinguir y
-          las lecciones de Minna que cubre.
-      - key: review
-        target: review
-        title: 復習 Repaso
-        body: >-
-          El repaso de cada día: las tarjetas vencidas y 5 kanji nuevos, en el orden del plan.
-          Giras la tarjeta (espacio) y respondes con 1–4; se reprograma sola (algoritmo FSRS).
-      - key: lessons
-        target: lessons
-        title: 課 Lecciones
-        body: >-
-          Las lecciones de Minna importadas de tu guía: sus kanji curados, el vocabulario útil
-          (verbos y palabras de alta frecuencia) y un checklist que se guarda al marcarlo.
-      - key: kanji
-        target: kanji
-        title: 漢字 Kanji
-        body: >-
-          Todos los kanji, por semana, con un buscador y los filtros Sabidos, Pendientes y
-          Difíciles. En la ficha de cada uno están sus lecturas, piezas, palabras, con qué se
-          confunde y el estado de su repaso; ← → pasa al kanji anterior o siguiente de la lección.
-      - key: words
-        target: words
-        title: 言葉 Palabras
-        body: >-
-          Palabras de ejemplo. Se enlazan solas con los kanji que contienen: 電車 aparece en la
-          ficha de 電 y en la de 車.
-      - key: components
-        target: components
-        title: 部品 Piezas
-        body: >-
-          Las partes de los kanji, con los nombres que usas en tus mnemotecnias. También se
-          crean desde el formulario de cada kanji.
-      - key: distinguish
-        target: distinguish
-        title: 区別 Distinguir
-        body: >-
-          Kanji que se confunden, como 人 y 入 o 場 y 地. Decide si cada grupo se practica con
-          tarjeta, en papel o si está por confirmar.
-      - key: current_week
-        target: current_week
-        title: 今週 Esta semana
-        body: Un atajo a la semana del plan en la que estás hoy.
-      - key: collapse
-        target: collapse
-        title: Más espacio
-        body: Colapsa el menú lateral para dejar solo los íconos. La app recuerda tu elección.
-      - key: user_menu
-        target: user_menu
-        title: Tu menú
-        body: Desde aquí puedes volver a ver este tutorial cuando quieras.
-      - key: done
-        title: ¡Listo!
-        body: >-
-          Un buen primer paso: en Kanji, filtra los Pendientes de esta semana o marca los
-          que ya conoces desde el filtro Sabidos. がんばって！
+    tours:
+      general:
+        name: Tutorial general
+        steps:
+          - key: welcome
+            title: おかえり — Te damos la bienvenida
+            body: >-
+              Esta app reúne todo lo que necesitas para estudiar los kanji de Minna no Nihongo:
+              las lecciones de tu guía, el contenido de cada kanji, el repaso diario y el plan.
+              Te muestro dónde está cada cosa.
+          - key: review
+            target: review
+            title: 復習 Repaso
+            body: >-
+              El repaso de cada día: las tarjetas vencidas y 5 kanji nuevos. Se abre en modo foco,
+              solo con la tarjeta: la giras (espacio o clic), respondes con 1–4 y se reprograma
+              sola. Si te equivocas de botón, «Deshacer».
+          - key: plan
+            target: plan
+            title: 計画 Plan
+            body: >-
+              Las semanas del plan, con sus kanji, sus grupos para distinguir y las lecciones que
+              cubren. Si te atrasas o te adelantas, se corre desde «Me atrasé o me adelanté».
+          - key: lessons
+            target: lessons
+            title: 課 Lecciones
+            body: >-
+              Cada lección en pestañas: sus kanji, su vocabulario, sus tarjetas y su checklist.
+              «Estudiar tarjetas» abre la pestaña Tarjetas. La primera vez que entres en una
+              lección te acompaña una guía.
+          - key: kanji
+            target: kanji_menu
+            title: 漢字 Kanji
+            body: >-
+              Todos los kanji, con un buscador y los filtros Sabidos, Pendientes y Difíciles; y
+              también las palabras, las piezas y los grupos que se confunden (Distinguir). En la
+              ficha de cada kanji, ← → pasa al anterior o al siguiente de la lección.
+          - key: current_week
+            target: current_week
+            title: 今週 Esta semana
+            body: Un atajo a la semana del plan en la que estás hoy.
+          - key: edit
+            target: edit_toggle
+            title: Editar
+            body: >-
+              Lo que sirve para crear, editar y borrar está escondido para que estudiar sea lo
+              primero. En las pantallas con algo editable aparece arriba el botón «Editar»;
+              actívalo para completar datos y vuelve a pulsarlo («Editando») para terminar.
+          - key: help
+            title: «?» Ayuda de cada pantalla
+            body: >-
+              En el repaso, las lecciones, los kanji y el plan verás arriba un botón «?»: abre una
+              guía corta de esa pantalla, paso a paso.
+          - key: collapse
+            target: collapse
+            title: Más espacio
+            body: Colapsa el menú lateral para dejar solo los íconos. La app recuerda tu elección.
+          - key: user_menu
+            target: user_menu
+            title: Tu menú
+            body: Desde aquí puedes volver a ver este tutorial cuando quieras.
+          - key: done
+            title: ¡Listo!
+            body: >-
+              Un buen primer paso: abre la lección de esta semana y sigue su guía. がんばって！
+
+      lesson:
+        name: Guía de la lección
+        steps:
+          - key: intro
+            title: 課 Cómo estudiar una lección
+            body: >-
+              Una lección se estudia de principio a fin en esta misma página: primero sus kanji y
+              su vocabulario, después sus tarjetas, y al final el checklist. Te acompaño.
+          - key: tabs
+            target: lesson_tabs
+            title: Las secciones
+            body: >-
+              Cada pestaña es una parte de la lección. Se ve una a la vez; también puedes moverte
+              entre ellas con ← →.
+          - key: kanji
+            open: lesson_tab_kanji
+            target: lesson_tab_kanji
+            title: 1. Los kanji
+            body: >-
+              Empieza por los kanji de la lección: su significado, sus lecturas y por qué están
+              aquí. Pulsa uno para abrir su ficha, con piezas, palabras y mnemotecnia.
+          - key: vocabulary
+            open: lesson_tab_vocabulary
+            target: lesson_tab_vocabulary
+            title: 2. El vocabulario
+            body: >-
+              Las palabras útiles de la lección, con su lectura en furigana. Las que tienen
+              lectura también se repasan con tarjetas.
+          - key: study
+            target: lesson_study
+            title: 3. Estudiar tarjetas
+            body: >-
+              Cuando hayas leído los kanji y el vocabulario, pasa a las tarjetas: es la acción
+              principal de la lección.
+          - key: card
+            open: lesson_tab_tarjetas
+            target: lesson_card
+            title: Una tarjeta a la vez
+            body: >-
+              Piensa la respuesta antes de girar (espacio o clic). Después respondes con 1–4: Otra
+              vez, Difícil, Bien o Fácil; cada botón dice cuándo volverá. Los kanji nuevos que
+              estudies aquí cuentan para el cupo diario; las palabras, no.
+          - key: undo
+            target: lesson_undo
+            title: Deshacer
+            body: >-
+              Si respondes sin querer, «Deshacer» aparece bajo la tarjeta y solo deshace el último
+              repaso de esta lección.
+          - key: checklist
+            open: lesson_tab_checklist
+            target: lesson_tab_checklist
+            title: 4. El checklist
+            body: Al final, marca lo que ya dominas. Se guarda al marcarlo.
+          - key: done
+            title: Y mañana, al repaso
+            body: >-
+              Lo que estudiaste vuelve solo en 復習 Repaso cuando toque. Puedes volver a esta guía
+              cuando quieras con el botón «?» de arriba.
+
+      review:
+        name: Guía del repaso
+        steps:
+          - key: counts
+            target: review_counts
+            title: 復習 Lo de hoy
+            body: >-
+              Vencidas son las que toca repasar; Nuevas, los kanji que entran hoy (5 al día);
+              Hechas, lo que llevas. La línea de debajo es tu progreso.
+          - key: card
+            target: review_card
+            title: Piensa antes de girar
+            body: >-
+              Mira el kanji y responde de memoria: cómo se lee y qué significa (o, en las de
+              Escribir, escríbelo en papel). Luego gira con espacio o con un clic.
+          - key: rate
+            target: review_card
+            title: Responde con sinceridad
+            body: >-
+              Al girar aparecen 4 botones (o las teclas 1–4): Otra vez si no lo sabías, Difícil si
+              te costó, Bien si lo sabías, Fácil si fue inmediato. Cada uno dice cuándo vuelve.
+              «Deshacer» corrige un botón pulsado sin querer.
+          - key: focus
+            target: focus_exit
+            title: Modo foco
+            body: >-
+              Durante el repaso el menú lateral se esconde. «←» o Esc lo devuelven cuando
+              quieras.
+
+      kanjis:
+        name: Guía de la lista de kanji
+        steps:
+          - key: filters
+            target: kanjis_filters
+            title: Buscar y filtrar
+            body: >-
+              Busca por carácter, lectura (しょう también encuentra ショウ), significado o clave.
+              Los filtros muestran los Sabidos, los Pendientes de completar o los Difíciles, y se
+              combinan con la semana.
+          - key: legend
+            target: kanjis_legend
+            title: El punto ocre
+            body: >-
+              Marca los kanji a los que les faltan lecturas o lección. Pulsa cualquier kanji para
+              abrir su ficha.
+          - key: edit
+            target: edit_toggle
+            title: Añadir o corregir
+            body: Con «Editar» aparecen «Nuevo kanji» y los botones para corregir.
+
+      kanji:
+        name: Guía de la ficha del kanji
+        steps:
+          - key: pager
+            target: kanji_pager
+            title: De kanji en kanji
+            body: >-
+              ← → (o los enlaces) pasan al kanji anterior o siguiente de la misma lección, para
+              repasarla entera sin volver a la lista.
+          - key: readings
+            target: kanji_readings
+            title: Lecturas y palabras
+            body: >-
+              Las lecturas on (en katakana) y kun (en hiragana), y debajo palabras de ejemplo con
+              el kanji resaltado.
+          - key: confusables
+            target: kanji_confusables
+            title: Se confunde con
+            body: >-
+              Los kanji parecidos con los que se confunde. Si el grupo está por confirmar, decide
+              aquí mismo si se practica con tarjeta o en papel.
+          - key: cards
+            target: kanji_cards
+            title: Su repaso
+            body: Cómo va cada tarjeta de este kanji (Leer y Escribir) y cuándo vuelve.
+          - key: edit
+            target: edit_toggle
+            title: Completar la ficha
+            body: >-
+              Con «Editar» puedes corregir el significado, las lecturas o la mnemotecnia, o
+              eliminar el kanji.
+
+      plan:
+        name: Guía del plan
+        steps:
+          - key: weeks
+            target: plan_weeks
+            title: 計画 Las semanas
+            body: >-
+              Cada semana tiene sus kanji y las lecciones que cubre; la de hoy lleva el sello 今日.
+              Pulsa una semana para ver su detalle.
+          - key: current_week
+            target: current_week
+            title: Esta semana
+            body: El atajo de arriba siempre te lleva a la semana en curso.
+          - key: shift
+            target: edit_toggle
+            title: Si te atrasas
+            body: >-
+              Activa «Editar» y abajo aparece «Me atrasé o me adelanté»: corre el plan los días que
+              digas desde una fecha, sin tocar lo que ya pasó.

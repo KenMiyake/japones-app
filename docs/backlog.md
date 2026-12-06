@@ -49,7 +49,7 @@ Con Docker encendido (`docker compose up -d`), comprobar lo que quedó sin verif
 | 5 | Vista de kanji difíciles ("sanguijuelas") | Media | ✅ Hecho (`/difficult`) |
 | 6 | Pack Minna no Nihongo (fases a–g) | Media | En curso: 6a y 6b hechas (lector de lecciones y tarjetas de la lección) |
 | 7 | Avance por lecciones ([ADR 0009](decisions/0009-avance-por-lecciones.md)) | Alta | Por hacer: ficha con bocetos antes de programar |
-| 8 | Tutoriales por funcionalidad | Media | Por hacer |
+| 8 | Tutoriales por funcionalidad | Media | En curso: guía de la lección y «?» por pantalla hechos; falta el de primer uso |
 
 ---
 
@@ -275,11 +275,18 @@ funcionalidad por funcionalidad. Dos enfoques a decidir (pueden convivir):
 - **Desde el inicio del uso de la app:** primer repaso, la ficha de un kanji, las lecciones, el plan
   y el modo edición.
 
+Decisión de Ken (3 de diciembre): **guía de la lección** y **ayuda «?» en cada pantalla** primero;
+el recorrido de primer uso, después del ADR 0009 (que cambiará el Inicio). Cómo funcionan:
+[tutorial e i18n](tutorial-e-i18n.md).
+
 Criterios de aceptación:
 
-- [ ] Ken elige el enfoque (o ambos) y su orden.
-- [ ] Cada tutorial se puede volver a lanzar desde el menú de usuario (私).
-- [ ] Los textos están en los archivos de traducción, como el tutorial actual ([cómo](tutorial-e-i18n.md)).
+- [x] Ken elige el enfoque (o ambos) y su orden.
+- [x] Guía de la lección (abre cada pestaña, arranca sola la primera vez).
+- [x] «?» con la guía de cada pantalla principal (repaso, lista y ficha de kanji, plan).
+- [ ] Recorrido de primer uso (tras el ADR 0009).
+- [x] Cada tutorial se puede volver a lanzar desde el menú de usuario (私).
+- [x] Los textos están en los archivos de traducción, como el tutorial actual ([cómo](tutorial-e-i18n.md)).
 
 ## Descartado
 

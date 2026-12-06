@@ -1,3 +1,4 @@
+<% content_for :page_tour, "kanjis" %>
 <% content_for :title, "Kanji · Japonés" %>
 <% content_for :breadcrumbs, breadcrumbs([ "Kanji" ]) %>
 
@@ -10,7 +11,7 @@
 <%= turbo_frame_tag "kanji_list", data: { turbo_action: "advance" } do %>
   <%# Una sola barra: buscar · estado (segmentos) · semana (selector). %>
   <%= form_with url: kanjis_path, method: :get, class: "mb-6 flex flex-wrap items-center gap-3", role: "search",
-        data: { controller: "search" } do |f| %>
+        data: { controller: "search", tour: "kanjis_filters" } do |f| %>
     <%= hidden_field_tag :status, @status, id: nil if @status %>
     <%= f.search_field :q, value: @query, id: "kanji_search", placeholder: "Buscar: 場, ば, lugar…",
           autocomplete: "off", "aria-label": "Buscar kanji por carácter, lectura, significado o clave",
@@ -47,7 +48,7 @@
     <% end %>
   <% else %>
     <% if @kanjis.any? { |kanji| tile_warnings(kanji).any? } %>
-      <p class="mb-4 flex items-center gap-2 text-xs text-nezumi">
+      <p class="mb-4 flex items-center gap-2 text-xs text-nezumi" data-tour="kanjis_legend">
         <span class="size-1.5 rounded-full bg-kincha" aria-hidden="true"></span>
         Punto ocre: el kanji tiene significado, pero le faltan lecturas o lección.
       </p>
