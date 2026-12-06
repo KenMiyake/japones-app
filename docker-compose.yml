@@ -1,6 +1,12 @@
 # Entorno de desarrollo: app Rails + PostgreSQL.
 #   docker compose up            levanta todo en http://localhost:3000
 #   docker compose run --rm web bin/rails test
+#
+# Uso diario, en modo producción (rápido, sin recargar código): http://localhost:3100
+#   docker compose up -d app           arranca (la primera vez construye la imagen)
+#   docker compose up -d --build app   tras traer cambios de main
+# Tiene su propia base (japones_app_production): lo que estudias no se mezcla con lo que se
+# prueba en desarrollo. Ver docs/uso-local.md.
 
 services:
   db:
@@ -43,6 +49,26 @@ services:
         condition: service_healthy
     tty: true
     stdin_open: true
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    profiles: ["uso"] # no arranca con `docker compose up`; sí al nombrarlo
+    ports:
+      - "3100:80"
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/japones_app_production
+      RAILS_LOCAL_HTTP: "1"
+      # La clave de config/master.key, desde .env (no se sube; montar el archivo no sirve:
+      # en Windows el contenedor no puede leerlo). Ver docs/uso-local.md.
+      RAILS_MASTER_KEY: ${RAILS_MASTER_KEY:?falta RAILS_MASTER_KEY en .env (ver docs/uso-local.md)}
+    volumes:
+      - "${MINNA_GUIDE_DIR:-../material japones repo/Material-Japones}:/material-japones:ro"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   pg_data:
