@@ -9,8 +9,10 @@ module KanjiStudy
   # - Una palabra puede tener una tarjeta Leer (read), sin new_rank: no entra en la cola de
   #   nuevas de /review ni gasta su cupo. La crea quien la usa (las lecciones de minna, al
   #   enlazar su vocabulario): se introduce allí y después vuelve sola como vencida.
-  # - new_rank sigue el orden del plan: semana, posición del kanji y Leer antes que Escribir.
-  #   Los grupos de una semana entran después de sus kanji.
+  # - new_rank sigue el orden de las lecciones (ADR 0009): lección, semana, posición del kanji
+  #   y Leer antes que Escribir. Un kanji sin lección cuenta como la primera lección de su
+  #   semana. Las familias de una semana entran después de sus kanji (con la última lección
+  #   de la semana).
   # - Un kanji sabido pasa sus tarjetas nuevas a "en repaso", repartidas en los próximos 7
   #   días; si se desmarca y nunca se repasó, vuelven a ser nuevas.
   #
@@ -20,8 +22,9 @@ module KanjiStudy
     KANJI_CARD_TYPES = %w[read write].freeze
     GROUP_CARD_TYPE = "distinguish"
     WORD_CARD_TYPE = "read"
-    WEEK_SPAN = 1000      # rangos por semana: S1 = 1000…1999, S2 = 2000…2999
-    GROUPS_OFFSET = 900   # los grupos van después de los kanji de su semana
+    LESSON_SPAN = 100     # por lección, un hueco para cada semana que la cubre
+    WEEK_SPAN = 1000      # dentro de lección y semana: posición del kanji (0…899)
+    GROUPS_OFFSET = 900   # las familias van después de los kanji de su semana
     KNOWN_SPREAD_DAYS = 7 # los sabidos se reparten en una semana
 
     def self.sync_all(now: Time.current)
@@ -47,7 +50,7 @@ module KanjiStudy
 
     def sync_all
       ApplicationRecord.transaction do
-        Kanji.includes(:plan_week).find_each { |kanji| sync_kanji(kanji) }
+        Kanji.includes(:plan_week, :lesson).find_each { |kanji| sync_kanji(kanji) }
         ConfusableGroup.includes(:plan_week).find_each { |group| sync_group(group) }
       end
     end
@@ -74,7 +77,8 @@ module KanjiStudy
 
     def sync_group(group)
       if group.practice_card? && group.plan_week
-        rank = (group.plan_week.position * WEEK_SPAN + GROUPS_OFFSET + group.id % 100) * 10
+        week = group.plan_week
+        rank = (((week.last_lesson * LESSON_SPAN) + week.position) * WEEK_SPAN + GROUPS_OFFSET + group.id % 100) * 10
         card = Srs::Card.for(group, GROUP_CARD_TYPE)
         card.update!(new_rank: rank) if card.new_rank != rank
       else
@@ -90,7 +94,9 @@ module KanjiStudy
     private
 
     def kanji_rank(kanji)
-      kanji.plan_week.position * WEEK_SPAN + (kanji.position || GROUPS_OFFSET - 1)
+      week = kanji.plan_week
+      lesson_number = kanji.lesson&.number || week.first_lesson
+      (((lesson_number * LESSON_SPAN) + week.position) * WEEK_SPAN) + (kanji.position || GROUPS_OFFSET - 1)
     end
 
     # Una tarjeta graduada por "sabido" y nunca repasada de verdad.

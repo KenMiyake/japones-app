@@ -36,7 +36,7 @@ module KanjiStudy
     before_validation :number_readings, unless: -> { @readings_text }
     after_save :relink_words, if: :saved_change_to_character?
     after_save { @readings_text = nil }
-    after_save :sync_cards, if: -> { previously_new_record? || saved_change_to_plan_week_id? || saved_change_to_position? }
+    after_save :sync_cards, if: -> { previously_new_record? || saved_change_to_plan_week_id? || saved_change_to_position? || saved_change_to_lesson_id? }
     before_save :sync_components, if: -> { @component_tokens }
     after_save :forget_component_tokens
 

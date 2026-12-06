@@ -1,12 +1,12 @@
 # typed: true
 
-# Inicio: un saludo (おかえり), el repaso de hoy (con un aviso de los kanji que se resisten)
-# y un acceso a la semana actual.
+# Inicio (ADR 0009, ficha 0009): el repaso de hoy como única acción principal, la lección que
+# toca con sus accesos y el avance del libro.
 class HomeController < ApplicationController
   def show
-    @current_week = PlanWeek.current
-    @next_week = PlanWeek.where(starts_on: Date.current..).ordered.first unless @current_week
     @review_counts = Srs::ReviewQueue.new.counts
     @difficult_count = KanjiStudy::DifficultKanjis.new.count
+    @current = helpers.current_lesson_progress
+    @book = Minna::BookProgress.new(Book::MINNA_I)
   end
 end

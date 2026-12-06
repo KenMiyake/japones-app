@@ -32,62 +32,6 @@
     linear-gradient(to bottom, transparent calc(50% - 0.5px), var(--guide) calc(50% - 0.5px), var(--guide) calc(50% + 0.5px), transparent calc(50% + 0.5px));
 }
 
-/* Inicio: おかえり se dibuja trazo a trazo y luego se rellena de tinta. */
-@layer components {
-  .okaeri-char {
-    fill: transparent;
-    stroke: currentColor;
-    stroke-width: 1.2;
-    stroke-linejoin: round;
-    stroke-dasharray: 1000;
-    stroke-dashoffset: 1000;
-    animation:
-      okaeri-draw 1.6s cubic-bezier(0.6, 0.1, 0.3, 1) forwards,
-      okaeri-ink 0.9s ease-out forwards;
-    animation-delay: calc(var(--i) * 0.35s), calc(var(--i) * 0.35s + 1.2s);
-  }
-
-  .okaeri-fade {
-    opacity: 0;
-    transform: translateY(6px);
-    animation: okaeri-fade 0.9s ease-out forwards;
-    animation-delay: var(--delay, 0s);
-  }
-
-  /* Cruz de guía punteada dentro de cada casilla, como en el cuaderno. */
-  .okaeri-guide {
-    stroke: var(--color-shu);
-    stroke-opacity: 0.35;
-    stroke-width: 1;
-    stroke-dasharray: 3 4;
-  }
-
-  /* Sello (判子) en tinta bermellón: algo girado y con la tinta irregular. */
-  .hanko {
-    background-color: var(--color-shu);
-    box-shadow: inset 0 0 0 2px var(--color-shu), inset 0 0 0 3.5px var(--color-washi);
-    filter: url(#hanko-ink);
-    rotate: -8deg;
-    opacity: 0;
-    animation: hanko-stamp 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) forwards;
-    animation-delay: var(--delay, 0s);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .okaeri-char { animation: none; fill: currentColor; stroke: none; }
-    .okaeri-fade { animation: none; opacity: 1; transform: none; }
-    .hanko { animation: none; opacity: 0.92; }
-  }
-}
-
-@keyframes okaeri-draw { to { stroke-dashoffset: 0; } }
-@keyframes okaeri-ink { to { fill: currentColor; stroke-width: 0; } }
-@keyframes okaeri-fade { to { opacity: 1; transform: none; } }
-@keyframes hanko-stamp {
-  from { opacity: 0; scale: 1.6; }
-  to { opacity: 0.92; scale: 1; }
-}
-
 @layer base {
   ::selection {
     background-color: color-mix(in oklab, var(--color-shu) 20%, transparent);

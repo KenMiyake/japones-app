@@ -12,20 +12,20 @@ class TopbarTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "el atajo lleva a la semana actual" do
-    travel_to Date.new(2026, 12, 9) do
+  test "el atajo lleva a la lección que toca (今課), no a la semana" do
+    travel_to Date.new(2026, 12, 9) do # S4: L08–L09
       get root_path
     end
 
-    assert_select "header a[href=?][title='Semana actual']", plan_week_path(plan_weeks(:s4)), /S4/
+    assert_select "header a#current_lesson[href=?]", lesson_path(lessons(:l08)), /今課\s*L08/
   end
 
-  test "sin semana actual no hay atajo" do
-    travel_to Date.new(2026, 1, 1) do
-      get root_path
-    end
+  test "con todo el libro hecho no hay atajo" do
+    Lesson.update_all(completed_at: Time.current)
 
-    assert_select "header a[title='Semana actual']", count: 0
+    get root_path
+
+    assert_select "header a#current_lesson", count: 0
   end
 
   test "el menú de usuario está cerrado y sus opciones aún no están disponibles" do

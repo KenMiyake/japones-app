@@ -67,6 +67,9 @@ module GeneratedUrlHelpersModule
   def leeches_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def lesson_completion_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def lesson_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }

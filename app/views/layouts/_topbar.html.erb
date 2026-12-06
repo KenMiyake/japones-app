@@ -46,12 +46,12 @@
             <span class="h-5 w-px bg-sumi/10" aria-hidden="true"></span>
           </div>
 
-          <%# Atajo a la semana actual (今週 es «ahora»: lleva 朱) %>
-          <% if (current_week = PlanWeek.current) %>
-            <%= link_to plan_week_path(current_week), title: "Semana actual", data: { tour: "current_week" },
+          <%# Atajo a la lección que toca (今課 es «ahora»: lleva 朱). ADR 0009. %>
+          <% if (current_lesson = current_lesson_progress&.lesson) %>
+            <%= link_to lesson_path(current_lesson), id: "current_lesson", title: "La lección que toca", data: { tour: "current_lesson" },
                   class: "hidden items-center gap-2 rounded-md px-3 py-1.5 text-sm text-sumi/75 transition-colors hover:bg-sumi/[0.05] hover:text-sumi sm:flex" do %>
-              <span class="font-kanji text-xs text-shu" lang="ja">今週</span>
-              <span class="font-medium"><%= current_week.code %></span>
+              <span class="font-kanji text-xs text-shu" lang="ja">今課</span>
+              <span class="font-medium"><%= current_lesson.code %></span>
             <% end %>
             <span class="hidden h-5 w-px bg-sumi/10 sm:block" aria-hidden="true"></span>
           <% end %>
