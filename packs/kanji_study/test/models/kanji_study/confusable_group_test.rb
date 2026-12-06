@@ -17,7 +17,7 @@ module KanjiStudy
         group = ConfusableGroup.new(characters:)
 
         assert_not group.valid?, "#{characters.inspect} no debería ser válido"
-        assert_includes group.errors.full_messages, "Kanji del grupo debe tener al menos 2 kanji distintos (ej.: 人/入)"
+        assert_includes group.errors.full_messages, "Kanji de la familia debe tener al menos 2 kanji distintos (ej.: 人/入)"
       end
     end
 

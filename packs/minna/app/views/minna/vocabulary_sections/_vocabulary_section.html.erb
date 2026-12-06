@@ -4,6 +4,14 @@
 <% if groups.empty? %>
   <p class="text-sumi/40">La guía no trae vocabulario para esta lección.</p>
 <% end %>
+<%# Un solo aviso para las palabras sin lectura, en lugar de uno por fila (decisión de Ken,
+    6 de diciembre): si todo avisa, nada avisa. %>
+<% missing = groups.values.flatten.count { |entry| entry.reading.blank? } %>
+<% if missing.positive? %>
+  <p id="vocabulary_missing_readings" class="mb-8 border-l-2 border-kincha pl-3 text-sm text-nezumi">
+    <%= t("minna.vocabulary.missing_readings", count: missing) %>
+  </p>
+<% end %>
 <div class="space-y-10">
   <% groups.each do |group, entries| %>
     <div>
@@ -11,7 +19,7 @@
       <%# En pantallas anchas, dos columnas que se leen de arriba abajo. %>
       <ul class="border-b border-sumi/15 lg:columns-2 lg:gap-x-12">
         <% entries.each do |entry| %>
-          <li id="<%= dom_id(entry) %>" class="grid break-inside-avoid gap-x-6 gap-y-1 border-t border-sumi/15 py-3 sm:grid-cols-[13rem_1fr] lg:grid-cols-[9rem_1fr]">
+          <li id="<%= dom_id(entry) %>" class="grid break-inside-avoid gap-x-6 gap-y-1 border-t border-sumi/15 py-3 sm:grid-cols-[13rem_1fr] lg:min-h-19 lg:grid-cols-[9rem_1fr]">
             <div>
               <span class="font-kanji text-xl"><%= entry.term %></span>
               <% if entry.reading.present? && entry.reading != entry.term %>
@@ -20,9 +28,8 @@
               <% end %>
             </div>
             <div class="text-sm">
-              <p class="flex flex-wrap items-baseline gap-2 <%= furigana_class(entry.meaning_es || entry.word&.meaning_es) %>">
-                <span><%= furigana(entry.meaning_es || entry.word&.meaning_es) || "—" %></span>
-                <%= badge "sin lectura", tone: :warning if entry.reading.blank? %>
+              <p class="<%= furigana_class(entry.meaning_es || entry.word&.meaning_es) %>">
+                <%= furigana(entry.meaning_es || entry.word&.meaning_es) || "—" %>
               </p>
               <% if entry.note.present? %>
                 <p class="mt-0.5 text-[13px] text-nezumi <%= furigana_class(entry.note) %>"><%= furigana(entry.note) %></p>

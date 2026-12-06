@@ -13,7 +13,7 @@ module KanjiStudy
       @group.update!(practice_mode: mode)
 
       if (return_to = url_from(params[:return_to]))
-        redirect_to return_to, notice: "Grupo #{@group.label}: #{helpers.practice_mode_label(@group.practice_mode)}.",
+        redirect_to return_to, notice: "Familia #{@group.label}: #{helpers.practice_mode_label(@group.practice_mode)}.",
                                status: :see_other
         return
       end

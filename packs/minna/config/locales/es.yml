@@ -3,6 +3,10 @@ es:
     vocabulary_groups:
       verbs: Verbos a dominar
       high_frequency: Alta frecuencia
+    vocabulary:
+      missing_readings:
+        one: "1 palabra todavía no tiene lectura, así que no se repasa con tarjeta. Con «Editar» puedes añadírsela."
+        other: "%{count} palabras todavía no tienen lectura, así que no se repasan con tarjeta. Con «Editar» puedes añadírselas."
   activerecord:
     models:
       minna/lesson_section:

@@ -3,7 +3,7 @@
 <% current = practice_filter %>
 <nav id="confusable_summary" aria-label="Filtrar por modo de práctica"
      class="mb-10 flex flex-wrap items-center gap-x-1 gap-y-2 text-sm text-nezumi">
-  <% items = [ [ nil, counts.values.sum, "grupos" ] ] + practice_modes_pending_first.map { |mode| [ mode, counts.fetch(mode, 0), practice_mode_label(mode) ] } %>
+  <% items = [ [ nil, counts.values.sum, "familias" ] ] + practice_modes_pending_first.map { |mode| [ mode, counts.fetch(mode, 0), practice_mode_label(mode) ] } %>
   <% items.each do |mode, count, label| %>
     <% active = current == mode %>
     <%= link_to confusable_groups_path(practice: mode), "aria-current": (active ? "page" : nil),

@@ -26,7 +26,7 @@ module KanjiStudy
       @group = ConfusableGroup.new(group_params)
 
       if @group.save
-        redirect_to confusable_groups_path, notice: saved_notice("creado")
+        redirect_to confusable_groups_path, notice: saved_notice("creada")
       else
         render :new, status: :unprocessable_content
       end
@@ -37,7 +37,7 @@ module KanjiStudy
 
     def update
       if @group.update(group_params)
-        redirect_to confusable_groups_path, notice: saved_notice("actualizado")
+        redirect_to confusable_groups_path, notice: saved_notice("actualizada")
       else
         render :edit, status: :unprocessable_content
       end
@@ -46,7 +46,7 @@ module KanjiStudy
     def destroy
       label = @group.label
       @group.destroy!
-      redirect_to confusable_groups_path, notice: "Grupo #{label} eliminado.", status: :see_other
+      redirect_to confusable_groups_path, notice: "Familia #{label} eliminada.", status: :see_other
     end
 
     private
@@ -60,7 +60,7 @@ module KanjiStudy
     end
 
     def saved_notice(verb)
-      notice = "Grupo #{@group.label} #{verb}."
+      notice = "Familia #{@group.label} #{verb}."
       created = @group.created_kanjis.to_a.map(&:character)
       created.any? ? "#{notice} Kanji de referencia creados: #{created.join(' ')}." : notice
     end

@@ -2,7 +2,7 @@
     (tarjeta o papel) con la misma actualización que en Distinguir, y se vuelve a la ficha. %>
 <%# locals: (group:, kanji:) -%>
 <li id="<%= dom_id(group, :kanji) %>"
-    class="rounded-md border bg-white/60 px-3 py-2 <%= group.practice_pending? ? "border-dashed border-kincha/40" : "border-sumi/10" %>">
+    class="rounded-md border bg-white/60 px-3 py-2 <%= group.practice_pending? ? "border-kincha/40" : "border-sumi/10" %>">
   <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
     <span class="font-kanji text-xl">
       <% group.kanjis.each_with_index do |member, index| %>

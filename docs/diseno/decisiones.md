@@ -17,7 +17,7 @@ Formato: **decisión**, *por qué* y origen. Si una decisión sustituye a otra, 
 - **Título de la lección («L07») a `text-3xl`.** *Pesaba más que el contenido.*
 - **«Se confunde con» con borde sólido.** *El discontinuo parecía un estado provisional.*
 - **«Familia»** en lugar de «grupo para distinguir» en la interfaz. El modelo guarda el origen de
-  cada familia (la guía o la app), para que la importación no vuelva a crear una que se borró.
+  cada familia: la guía (la importación) o la app.
 - **Inicio (D1):** muestra el avance del libro (por ejemplo, «llevas un x % de Minna no Nihongo I»,
   y lo mismo para cada libro que se añada) y es el menú de acceso rápido a lo que toca hoy en la
   lección en curso.

@@ -4,7 +4,7 @@
 <div class="flex flex-wrap items-start justify-between gap-4">
   <%= render Ui::PageHeaderComponent.new(kanji: "区別", reading: "くべつ", title: "Distinguir",
              subtitle: "Kanji que se confunden y se practican juntos.") %>
-  <%= link_to "Nuevo grupo", new_confusable_group_path, data: { edit_only: true }, class: ui_button_class(:primary, "mt-8 max-lg:hidden") %>
+  <%= link_to "Nueva familia", new_confusable_group_path, data: { edit_only: true }, class: ui_button_class(:primary, "mt-8 max-lg:hidden") %>
 </div>
 
 <%= render "kanji_study/confusable_groups/summary" %>
@@ -13,8 +13,8 @@
   <section id="confusable_pending" class="mb-12">
     <h2 class="mb-4 flex items-baseline gap-3">
       <span class="text-lg font-bold tracking-wide">Por confirmar</span>
-      <span class="text-sm text-nezumi">decide si cada grupo va con tarjeta o en papel</span>
-      <span class="ml-auto text-xs text-nezumi"><%= pluralize(@pending_groups.size, "grupo", plural: "grupos") %></span>
+      <span class="text-sm text-nezumi">decide si cada familia va con tarjeta o en papel</span>
+      <span class="ml-auto text-xs text-nezumi"><%= pluralize(@pending_groups.size, "familia", plural: "familias") %></span>
     </h2>
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <%= render partial: "kanji_study/confusable_groups/confusable_group", collection: @pending_groups, as: :group %>
@@ -24,7 +24,7 @@
 
 <% if @groups_by_week.empty? && @pending_groups.empty? %>
   <%= render Ui::EmptyStateComponent.new do %>
-    <%= practice_filter ? "No hay grupos #{practice_mode_label(practice_filter)}." : "Todavía no hay grupos." %>
+    <%= practice_filter ? "No hay familias #{practice_mode_label(practice_filter)}." : "Todavía no hay familias." %>
   <% end %>
 <% else %>
   <% @groups_by_week.each do |week, groups| %>

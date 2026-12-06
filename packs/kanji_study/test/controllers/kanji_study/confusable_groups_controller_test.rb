@@ -8,7 +8,7 @@ module KanjiStudy
       get confusable_groups_path
 
       assert_response :success
-      assert_select "#confusable_summary", /2\s+grupos/
+      assert_select "#confusable_summary", /2\s+familias/
       assert_select "#confusable_summary", /1\s+tarjeta/
       assert_select "article##{dom_id(confusable_groups(:hito_taberu))}" do
         assert_select "a", /人/
@@ -72,7 +72,8 @@ module KanjiStudy
 
       assert_redirected_to confusable_groups_path
       follow_redirect!
-      assert_select "[role=status]", /Grupo 入\/人 creado. Kanji de referencia creados: 入/
+      assert_select "[role=status]", /Familia 入\/人 creada. Kanji de referencia creados: 入/
+      assert ConfusableGroup.last.from_app?, "la creada en la app lo recuerda"
     end
 
     test "con un solo kanji vuelve al formulario con el error" do

@@ -2,7 +2,7 @@
 <%# locals: (group:) -%>
 <article id="<%= dom_id(group) %>"
          class="flex flex-col rounded-md border bg-white/60 p-5 transition-colors duration-300
-                <%= group.practice_pending? ? "border-dashed border-kincha/40" : "border-sumi/10" %>">
+                <%= group.practice_pending? ? "border-kincha/40" : "border-sumi/10" %>">
   <div class="flex items-center justify-center gap-3 py-2">
     <% group.kanjis.each_with_index do |kanji, index| %>
       <% if index.positive? %><span class="text-2xl font-light text-sumi/30" aria-hidden="true">／</span><% end %>

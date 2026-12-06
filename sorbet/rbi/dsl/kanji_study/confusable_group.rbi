@@ -27,6 +27,9 @@ class KanjiStudy::ConfusableGroup
     def new(attributes = nil, &block); end
 
     sig { returns(T::Hash[T.any(String, Symbol), String]) }
+    def origins; end
+
+    sig { returns(T::Hash[T.any(String, Symbol), String]) }
     def practice_modes; end
   end
 
@@ -458,6 +461,18 @@ class KanjiStudy::ConfusableGroup
 
   module EnumMethodsModule
     sig { void }
+    def from_app!; end
+
+    sig { returns(T::Boolean) }
+    def from_app?; end
+
+    sig { void }
+    def from_guide!; end
+
+    sig { returns(T::Boolean) }
+    def from_guide?; end
+
+    sig { void }
     def practice_card!; end
 
     sig { returns(T::Boolean) }
@@ -584,6 +599,12 @@ class KanjiStudy::ConfusableGroup
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def from(*args, &blk); end
 
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
+    def from_app(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
+    def from_guide(*args, &blk); end
+
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelationGroupChain) }
     def group(*args, &blk); end
 
@@ -622,6 +643,12 @@ class KanjiStudy::ConfusableGroup
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def none(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
+    def not_from_app(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
+    def not_from_guide(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def not_practice_card(*args, &blk); end
@@ -902,6 +929,51 @@ class KanjiStudy::ConfusableGroup
     sig { void }
     def id_will_change!; end
 
+    sig { returns(::String) }
+    def origin; end
+
+    sig { params(value: T.any(::String, ::Symbol)).returns(T.any(::String, ::Symbol)) }
+    def origin=(value); end
+
+    sig { returns(T::Boolean) }
+    def origin?; end
+
+    sig { returns(T.nilable(::String)) }
+    def origin_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def origin_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def origin_came_from_user?; end
+
+    sig { returns(T.nilable([::String, ::String])) }
+    def origin_change; end
+
+    sig { returns(T.nilable([::String, ::String])) }
+    def origin_change_to_be_saved; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def origin_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def origin_in_database; end
+
+    sig { returns(T.nilable([::String, ::String])) }
+    def origin_previous_change; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def origin_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def origin_previously_was; end
+
+    sig { returns(T.nilable(::String)) }
+    def origin_was; end
+
+    sig { void }
+    def origin_will_change!; end
+
     sig { returns(T.nilable(::Integer)) }
     def plan_week_id; end
 
@@ -1005,6 +1077,9 @@ class KanjiStudy::ConfusableGroup
     def restore_id_value!; end
 
     sig { void }
+    def restore_origin!; end
+
+    sig { void }
     def restore_plan_week_id!; end
 
     sig { void }
@@ -1036,6 +1111,12 @@ class KanjiStudy::ConfusableGroup
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def saved_change_to_id_value?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable([::String, ::String])) }
+    def saved_change_to_origin; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def saved_change_to_origin?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { returns(T.nilable([T.nilable(::Integer), T.nilable(::Integer)])) }
     def saved_change_to_plan_week_id; end
@@ -1113,6 +1194,9 @@ class KanjiStudy::ConfusableGroup
     def will_save_change_to_id_value?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def will_save_change_to_origin?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_plan_week_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
@@ -1159,6 +1243,12 @@ class KanjiStudy::ConfusableGroup
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def from(*args, &blk); end
 
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
+    def from_app(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
+    def from_guide(*args, &blk); end
+
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelationGroupChain) }
     def group(*args, &blk); end
 
@@ -1197,6 +1287,12 @@ class KanjiStudy::ConfusableGroup
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def none(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
+    def not_from_app(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
+    def not_from_guide(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def not_practice_card(*args, &blk); end

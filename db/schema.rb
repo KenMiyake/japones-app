@@ -11,7 +11,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_100100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -32,7 +32,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100100) do
     t.text "hint"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "origin", default: "app", null: false
     t.index ["plan_week_id"], name: "index_confusable_groups_on_plan_week_id"
+    t.check_constraint "origin::text = ANY (ARRAY['guide'::character varying, 'app'::character varying]::text[])", name: "confusable_groups_origin"
     t.check_constraint "practice_mode::text = ANY (ARRAY['card'::character varying, 'paper'::character varying, 'pending'::character varying]::text[])", name: "confusable_groups_practice_mode"
   end
 
