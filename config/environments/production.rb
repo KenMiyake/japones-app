@@ -23,11 +23,16 @@ Rails.application.configure do
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
 
+  # Uso local en producción (servicio `app` de docker-compose.yml, http://localhost:3100):
+  # sin HTTPS. Si no, el navegador fijaría HSTS para localhost y rompería también el puerto
+  # 3000 de desarrollo.
+  local_http = ENV["RAILS_LOCAL_HTTP"] == "1"
+
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.
-  config.assume_ssl = true
+  config.assume_ssl = !local_http
 
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
-  config.force_ssl = true
+  config.force_ssl = !local_http
 
   # Skip http-to-https redirect for the default health check endpoint.
   # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }

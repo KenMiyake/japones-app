@@ -10,15 +10,77 @@ contenido a tiempo. La app ayuda con eso:
 - **Organiza los 196 kanji del plan** por semana y por lección del libro.
 - **Guarda todo lo que hace falta para estudiar cada kanji:** significado, lecturas on/kun,
   piezas que lo componen, mnemotecnia y palabras de ejemplo.
-- **Agrupa los kanji que se confunden** (人/入, 待/持/特) para practicarlos juntos.
+- **Agrupa en familias los kanji que se confunden** (人/入, 待/持/特) para practicarlos juntos.
 - **Registra qué kanji ya sabes.**
-- **Muestra qué falta completar,** semana a semana.
+- **Muestra qué falta completar.**
+- **Repasa con repetición espaciada (FSRS)** y sigue el avance **por lecciones** del libro.
 
-La v1 es solo de contenido y de uso personal (sin usuarios ni login). El repaso con
-repetición espaciada queda para la v2.
+Es de uso personal (sin usuarios ni login).
 
-## Levantar el proyecto con Docker
+## Usar la app
 
+Para estudiar se usa el **modo producción** en **<http://localhost:3100>**. Responde en unos
+0,1 s por página; el modo desarrollo del puerto 3000 tarda ~2 s y es solo para programar.
+Detalles en [`docs/uso-local.md`](docs/uso-local.md).
+
+### Arrancar
+
+**La primera vez:**
+
+1. Abre Docker Desktop y espera a *Engine running*.
+2. Crea `.env` con la clave de la app. Git no lo sube.
+
+   ```sh
+   echo "RAILS_MASTER_KEY=$(cat config/master.key)" > .env
+   ```
+
+3. Arranca la app: `docker compose up -d app`. La primera vez construye la imagen en unos
+   minutos.
+
+**Cada día:** abre <http://localhost:3100>. La app queda encendida y vuelve sola al abrir
+Docker. Si no responde: `docker compose up -d app`.
+
+### Estudiar
+
+1. **Inicio (家).**
+   - Arriba, **復習 Repaso**: lo que toca hoy. Es lo primero de cada día.
+   - Debajo, **la lección que toca**, con accesos a sus kanji sin ver, su vocabulario, sus
+     tarjetas y su checklist.
+   - Al final, **cuánto llevas de Minna no Nihongo I**: una casilla por lección; la de hoy, en 朱.
+2. **Repaso.**
+   - Mira la tarjeta y responde de memoria. Gira con **espacio** o con un clic.
+   - Califica con **1–4**: Otra vez, Difícil, Bien o Fácil. Cada botón dice cuándo vuelve la
+     tarjeta.
+   - **Deshacer** corrige un botón pulsado sin querer. **Esc** o **←** devuelven el menú.
+3. **Lección.** Se estudia en orden por sus pestañas: **Kanji → Vocabulario → Tarjetas →
+   Checklist**. «Estudiar tarjetas» es la acción principal. Bajo el título, la lección dice
+   qué le falta. Está **hecha** con el checklist completo y todas sus tarjetas vistas, o con
+   **«Marcar como hecha»** (por ejemplo, si la estudiaste con el libro). Entonces la lección
+   que toca pasa a la siguiente.
+4. **La barra superior** muestra **今課** con la lección de hoy y el botón **«?»**, que guía cada
+   pantalla paso a paso. El tutorial general se reabre desde el menú **私**.
+5. **Corregir o completar datos:** botón **«Editar»** arriba, en las pantallas que lo permiten.
+   Vuelve a pulsarlo («Editando») para terminar.
+
+**Qué lección toca:** la primera sin hacer desde la semana del plan en la que estás. Si te
+adelantas, avanza sola. Si te atrasas o te adelantas mucho, corre el plan desde **計画 Plan**
+→ «Editar» → «Me atrasé o me adelanté».
+
+### Mantener
+
+| Para… | Corre |
+|---|---|
+| Ver los cambios nuevos tras un `git pull` | `docker compose up -d --build app` (las migraciones se aplican solas) |
+| Hacer una copia de seguridad de tu estudio | `docker compose exec -T db pg_dump -U postgres -Fc japones_app_production > copia.dump` |
+| Importar lecciones nuevas de la guía | `docker compose run --rm app bin/rails minna:import kanji_study:import` |
+| Parar la app | `docker compose stop app` |
+
+Tus datos de estudio viven en la base `japones_app_production`, separada de la de desarrollo:
+lo que se prueba en el puerto 3000 no los toca.
+
+## Levantar el proyecto con Docker (desarrollo)
+
+Esta sección es para programar (puerto 3000). Para estudiar, ver [Usar la app](#usar-la-app).
 Solo necesitas **Docker**: Ruby, Rails y PostgreSQL corren dentro de contenedores.
 
 ### Requisitos
@@ -56,7 +118,7 @@ docker compose run --rm web bin/rails db:prepare
 
 Levanta PostgreSQL (servicio `db`), espera a que esté listo, crea las bases de desarrollo y
 test, aplica las migraciones y, como la base es nueva, **carga los datos iniciales**: las
-lecciones L01–L25, las semanas S1–S8, los 196 kanji del plan y los 22 grupos para distinguir
+lecciones L01–L25, las semanas S1–S8, los 196 kanji del plan y las 22 familias de kanji que se confunden
 (con sus 8 kanji de referencia). Al final imprime un resumen de lo creado. `run --rm` usa un
 contenedor temporal que se borra al terminar.
 
@@ -139,15 +201,15 @@ docker compose restart web                       # reiniciar solo la app
 
 | Sección | Qué permite |
 |---|---|
-| Inicio | おかえり escrito en casillas de cuaderno de caligrafía, la semana actual con sus siete días (hoy marcado con un sello 今日) y acceso directo a ella. La primera vez arranca un **tutorial guiado** (se puede volver a ver desde el menú 私); sus textos están en archivos de traducción, listos para otros idiomas ([cómo](docs/tutorial-e-i18n.md)). |
+| Inicio | El repaso de hoy, la lección que toca con sus accesos y el avance de Minna no Nihongo I (lecciones hechas / 25). La primera vez arranca un **tutorial guiado** (se puede volver a ver desde el menú 私); sus textos están en archivos de traducción, listos para otros idiomas ([cómo](docs/tutorial-e-i18n.md)). |
 | 復習 Repaso | La sesión de repaso de cada día: tarjetas vencidas y 5 kanji nuevos, girar con espacio y responder con 1–4. Ver [abajo](#repaso-con-repetición-espaciada). |
-| 計画 Plan | Ver las 8 semanas (la actual y las provisionales marcadas). Cada semana muestra sus kanji, sus grupos para distinguir y sus lecciones. |
+| 計画 Plan | Ver las 8 semanas (la actual y las provisionales marcadas). Cada semana muestra sus kanji, sus familias de kanji que se confunden y sus lecciones. |
 | 課 Lecciones | Las lecciones de Minna importadas de la guía (Material-Japones): kanji curados enlazados con sus fichas, vocabulario útil (verbos y alta frecuencia, que pasa a Palabras) y un checklist que se guarda al marcarlo. Ver [cómo importar](packs/minna/README.md#importar-la-guía). |
 | 未完 Pendientes | Los kanji incompletos, filtrados por semana, lección y lo que falta, para completarlos en la misma fila (lecturas escritas como `ショク、ジキ` / `た.べる`). |
 | 漢字 Kanji | Listar por semana (filtro sin recargar), ver la ficha y editar: significado, lecturas on/kun con okurigana, piezas, mnemotecnia, semana y lección. Avisa qué falta completar y si la lección no calza con la semana. |
 | 言葉 Palabras | Palabras de ejemplo que se enlazan solas con sus kanji (電車 → 電, 車). Búsqueda mientras se escribe. |
 | 部品 Piezas | Componentes de los kanji con tus propios nombres; se crean también desde el formulario del kanji. |
-| 区別 Distinguir | Grupos de kanji que se confunden (人/入, 待/持/特) con su modo de práctica: tarjeta, papel o por confirmar. |
+| 区別 Distinguir | Familias de kanji que se confunden (人/入, 待/持/特) con su modo de práctica: tarjeta, papel o por confirmar. |
 | 既知 Sabidos | Marcar qué kanji ya sabes, uno a uno o por semana. |
 
 Detalle de modelos, reglas, rutas y Hotwire de cada pack:
@@ -169,8 +231,8 @@ con acceso directo desde el inicio. Las tarjetas son **Leer** y **Escribir** por
   piezas, la mnemotecnia y el orden de trazos. Se escribe en papel antes de girar.
 - **Distinguir:** los significados del grupo → cada kanji.
 
-- **Kanji nuevos:** entran **5 por día en el orden del plan**, cada uno con sus dos tarjetas.
-  El primer día son 英 新 場 地 階; el segundo, 何 語 聞 車 円.
+- **Kanji nuevos:** entran **5 por día en el orden de las lecciones** (un kanji sin lección
+  cuenta como la primera lección de su semana), cada uno con sus dos tarjetas.
 - **Si vienes de Anki:**
   1. En **Sabidos**, marca los kanji que ya sabes: sus tarjetas pasan a *en repaso* y se
      reparten en los próximos 7 días.
@@ -225,7 +287,7 @@ helpers que Sorbet todavía no entiende). Un archivo nuevo puede empezar en `tru
 ```
 packs/
   core/          lecciones de Minna y semanas del plan
-  kanji_study/   kanji, lecturas, palabras, piezas, grupos para distinguir, kanji sabidos
+  kanji_study/   kanji, lecturas, palabras, piezas, familias de kanji que se confunden, kanji sabidos
   srs/           repetición espaciada: tarjetas, repasos y el algoritmo FSRS
   minna/         lecciones de Minna por secciones, importadas de la guía
 app/             layout, estilos y lo transversal
@@ -303,7 +365,7 @@ seed, se puede volver a correr cuando haya lecciones nuevas: no duplica ni pisa 
 Detalle en el [README del pack](packs/minna/README.md#importar-la-guía).
 
 `kanji_study:import` completa los kanji con `kanji/anki/kanji.txt` (clave, palabra ancla,
-frase de ejemplo) y crea los grupos para distinguir de `kanji/metodo.md` §5. Detalle en el
+frase de ejemplo) y crea las familias de kanji que se confunden de `kanji/metodo.md` §5. Detalle en el
 [README de kanji_study](packs/kanji_study/README.md#completar-con-la-guía).
 
 ## Aprendizajes: Tailwind vs. Bootstrap 5 + SCSS
