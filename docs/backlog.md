@@ -292,3 +292,51 @@ Criterios de aceptación:
 
 - **Exportar a Anki.** Sigue descartado ([ADR 0004](decisions/0004-repaso-propio-con-fsrs.md)):
   la app reemplaza a Anki. No se reabre.
+
+---
+
+## 9. Ritmo por lecciones y sesiones (idea de Ken, 6 de diciembre)
+
+**Prioridad:** por decidir. **Estado:** idea, falta una ficha.
+
+Medir por semanas no convence. Se propone medir el ritmo en lecciones o sesiones por semana, por
+ejemplo como rachas, aunque no sean diarias. Una lección podría componerse de sesiones. Antes de
+programar, una ficha con Haruki (flujo) y el pedagogo (si ayuda a aprender) que resuelva:
+
+- Qué es una sesión: un bloque de la lección (kanji, vocabulario, tarjetas…) o un rato de estudio.
+- Qué cuenta la racha: sesiones por semana con una meta elegida, sin castigar el día que no se
+  estudia.
+- Qué queda del calendario de semanas del plan.
+
+## 10. Repaso: cronómetro y opción múltiple (idea de Ken, 6 de diciembre)
+
+**Prioridad:** por decidir. **Estado:** idea. **Choca con una decisión vigente:** «Escribir y
+Distinguir se practican produciendo, nunca eligiendo entre opciones. Elegir es reconocer, no
+recordar.»
+
+- **Cronómetro de reconocimiento:** mide cuánto tardas en girar la tarjeta. Sirve para saber si de
+  verdad reconoces el kanji: un acierto lento se parece a «Difícil». No choca con nada; podría
+  sugerir la calificación o alimentar la lista de Difíciles.
+- **Opción múltiple con kanji de la misma familia como distractores:** sirve para *diagnosticar*
+  confusiones (si eliges 待 cuando era 持). Para no romper la decisión, no sustituiría a la tarjeta
+  que se recuerda. Iría aparte, como un modo de diagnóstico, o después de girar, sin que cuente
+  para el repaso con FSRS.
+- Antes de decidir: una ficha con el pedagogo y Haruki.
+
+## 11. Rendimiento en desarrollo
+
+**Medido el 6 de diciembre:**
+
+- Rails resuelve cada página en 0,25–0,4 s, de los cuales la base de datos son 5–20 ms.
+- En el navegador, cada página tarda unos 1,9 s. Un `/up` vacío tarda lo mismo y un archivo
+  estático, 0,03 s.
+- El ~1,5 s de más es del modo desarrollo: Rails revisa en cada petición si cambió el código, a
+  través de la carpeta de Windows y OneDrive que Docker monta. En producción no pasa.
+
+Opciones, de más a menos efecto:
+
+- Mover el proyecto al disco de WSL, fuera de OneDrive.
+- Ajustar cómo vigila los archivos el modo desarrollo.
+- Optimizar la app de verdad (la lección hace 29 consultas). Solo hace falta si después sigue
+  lenta.
+

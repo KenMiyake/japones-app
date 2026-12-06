@@ -1,7 +1,7 @@
 # Ficha: Inicio por lecciones y la lección como unidad (ADR 0009)
 
 - **Fecha:** 6 de diciembre de 2026
-- **Estado:** propuesta. Faltan las decisiones de Ken marcadas abajo; después se programa.
+- **Estado:** decidida por Ken el 6 de diciembre (1A, 2a, 3a, 4c, 5 sí). Se programa.
 - **Origen:** [ADR 0009](../decisions/0009-avance-por-lecciones.md) y las decisiones de Ken del
   6 de diciembre ([`decisiones.md`](../diseno/decisiones.md)). La propuesta del Inicio es de
   Haruki (interacción), a partir de la captura del Inicio actual.
@@ -90,6 +90,21 @@ El hueco real son los datos: lo ideal es que cada kanji tenga su lección. Eso e
 (L8–L25) y queda fuera de esta ficha.
 
 ## Decisiones de Ken
+
+**Decidido el 6 de diciembre:**
+
+- Inicio en columna de foco (A).
+- La lección que toca, por calendario ajustado a lo hecho (a).
+- % del libro: lecciones hechas / 25, con «n de 25 con guía» (a).
+- Lección hecha: checklist completo y tarjetas vistas, o marcada a mano (c).
+- Los kanji sin lección toman la primera lección de su semana.
+
+Ken añade que medir por semanas no le convence. Propone pensar el ritmo en lecciones o sesiones
+por semana, con lecciones compuestas por sesiones. Queda como idea en el backlog (§9) y no cambia
+esta ficha.
+
+Las opciones que se plantearon:
+
 
 1. **¿Opción A (columna de foco) u opción B (dos columnas)?** Recomendación: A.
 2. **¿Qué lección «toca»?**
