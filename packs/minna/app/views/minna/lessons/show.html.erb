@@ -25,7 +25,8 @@
         <% weeks = @lesson.plan_weeks.to_a %>
         <% if weeks.any? %>
           <p class="mt-3 text-sm">
-            Semana <%= safe_join(weeks.map { |week| link_to(week.code, plan_week_path(week), class: "font-medium hover:text-shu") }, ", ") %>
+            <%# La lección es la unidad (D2): las semanas del plan se muestran como fechas. %>
+            En el plan: <%= safe_join(weeks.map { |week| link_to("#{l(week.starts_on, format: '%-d %b')} – #{l(week.ends_on, format: '%-d %b')}", plan_week_path(week), title: week.code, class: "font-medium hover:text-shu") }, ", ") %>
           </p>
         <% end %>
         <%# Estado de la lección (ficha 0009): hecha, o qué le falta; y darla por hecha a mano. %>
@@ -35,12 +36,11 @@
           <% elsif @progress.content? %>
             <span class="text-nezumi">Falta: <%= @progress.missing.to_sentence %></span>
           <% end %>
+          <% action_class = "ml-3 text-sm text-sumi underline decoration-sumi/30 underline-offset-4 transition-colors hover:decoration-sumi max-sm:inline-flex max-sm:min-h-11 max-sm:items-center" %>
           <% if @lesson.marked_done? %>
-            <%= button_to "Desmarcar", lesson_completion_path(@lesson), method: :delete,
-                  class: "text-xs text-nezumi underline-offset-4 hover:text-sumi hover:underline" %>
+            <%= button_to "Desmarcar", lesson_completion_path(@lesson), method: :delete, class: action_class %>
           <% elsif !@progress.done? %>
-            <%= button_to "Marcar como hecha", lesson_completion_path(@lesson),
-                  class: "text-xs text-nezumi underline-offset-4 hover:text-sumi hover:underline" %>
+            <%= button_to "Marcar como hecha", lesson_completion_path(@lesson), class: action_class %>
           <% end %>
         </div>
       </div>

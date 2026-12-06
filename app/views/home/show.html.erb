@@ -101,9 +101,11 @@
                 class: [ "block size-full rounded-[2px] border transition-colors",
                          if item.done then "border-sumi bg-sumi"
                          elsif current then "border-shu bg-shu"
-                         elsif item.content then "border-sumi/40 hover:bg-sumi/10"
-                         else "border-dashed border-sumi/20 hover:bg-sumi/5"
-                         end ] do %>
+                         elsif item.content then "border-sumi/50 hover:bg-sumi/10"
+                         else "border-dashed border-sumi/30 hover:bg-sumi/5"
+                         end,
+                         ("grid place-items-center text-[10px] font-medium text-washi" if current) ] do %>
+            <% if current %><span aria-hidden="true"><%= item.lesson.number %></span><% end %>
             <span class="sr-only"><%= item.lesson.code %>: <%= current ? "la de hoy" : state %></span>
           <% end %>
         </li>
