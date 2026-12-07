@@ -7,10 +7,12 @@ class MenuFuriganaTest < ActionDispatch::IntegrationTest
     get plan_weeks_path
 
     assert_select "body[data-furigana]"
-    assert_select "aside#sidebar ruby.menu-ruby", /復習/ do
-      assert_select "rt", "ふくしゅう"
+    # Cada kanji con su lectura, centrada sobre él.
+    assert_select "aside#sidebar .menu-ruby", /復/ do |rubies|
+      repaso = rubies.find { |ruby| ruby.text.include?("復") }
+      assert_equal %w[ふく しゅう], repaso.css(".menu-ruby-rt").map(&:text)
     end
-    assert_select "aside#sidebar ruby.menu-ruby rt", "けいかく"
+    assert_select "aside#sidebar .menu-ruby-base .menu-ruby-rt[aria-hidden=true]", "けい"
     assert_select "#menu_furigana_toggle[aria-checked=true][data-action='furigana#toggle']", /Furigana del menú/
   end
 

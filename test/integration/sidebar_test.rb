@@ -22,8 +22,8 @@ class SidebarTest < ActionDispatch::IntegrationTest
       assert_equal [ root_path, review_path, plan_weeks_path ], links.map { |a| a["href"] }
     end
     assert_select "aside#sidebar nav > ul > li[data-nav-group] > button", 2 do |buttons|
-      # Sin el furigana del menú (rt y rp), que es aparte.
-      labels = buttons.map { |b| b.dup.tap { |copy| copy.css("rt, rp").each(&:remove) }.text.squish }
+      # Sin el furigana del menú, que es aparte.
+      labels = buttons.map { |b| b.dup.tap { |copy| copy.css(".menu-ruby-rt").each(&:remove) }.text.squish }
       assert_equal [ "漢字 Kanji", "課 Lecciones" ], labels
     end
   end
