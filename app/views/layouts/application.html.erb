@@ -22,7 +22,7 @@
 
   <%# Estado en el body: data-collapsed (sidebar en el escritorio), data-open (cajón del móvil),
       data-focus (modo enfocado: sin menú lateral), data-editing (modo edición, LayoutHelper#editing?)
-      y data-furigana (furigana del menú, NavigationHelper#menu_furigana?). %>
+      y data-furigana (furigana del menú: hover, always o never; NavigationHelper#menu_furigana_mode). %>
   <%= tag.body class: "group/sidebar min-h-screen bg-washi font-sans text-sumi antialiased",
                data: { controller: [ "sidebar", "tour", ("focus-mode" if focus_mode?) ].compact.join(" "),
                        action: [ "keydown.esc@window->sidebar#close", "tour:reveal->sidebar#revealGroup",
@@ -30,7 +30,7 @@
                        collapsed: (sidebar_collapsed? ? "" : nil),
                        focus: (focus_mode? ? "" : nil),
                        editing: (editing? ? "" : nil),
-                       furigana: (menu_furigana? ? "" : nil),
+                       furigana: menu_furigana_mode,
                        tour_config_value: tutorial_config.to_json,
                        tour_autostart_value: tutorial_autostart } do %>
     <%= render "layouts/sidebar" %>

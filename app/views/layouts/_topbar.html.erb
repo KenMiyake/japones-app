@@ -91,14 +91,22 @@
                   <span class="flex-1 text-left"><%= t("tutorial.open_page") %></span>
                 </button>
               <% end %>
-              <%# Furigana del menú: se aplica al instante (controlador furigana) y se recuerda. %>
-              <button type="button" role="menuitemcheckbox" aria-checked="<%= menu_furigana? %>" id="menu_furigana_toggle"
-                      data-controller="furigana" data-action="furigana#toggle"
-                      class="flex w-full items-center gap-3 rounded px-3 py-2 text-sm text-sumi transition-colors hover:bg-sumi/[0.05]">
-                <span class="w-5 text-center font-kanji text-xs text-nezumi" aria-hidden="true">あ</span>
-                <span class="flex-1 text-left">Furigana del menú</span>
-                <span class="text-xs text-nezumi" data-furigana-target="state"><%= menu_furigana? ? "Sí" : "No" %></span>
-              </button>
+              <%# Furigana del menú: al pasar el ratón, siempre o nunca. Se aplica al instante
+                  (controlador furigana) y se recuerda. %>
+              <div id="menu_furigana" role="group" aria-labelledby="menu_furigana_label" data-controller="furigana" class="px-3 py-2">
+                <p id="menu_furigana_label" class="flex items-center gap-3 text-sm text-sumi">
+                  <span class="w-5 text-center font-kanji text-xs text-nezumi" aria-hidden="true">あ</span>
+                  Furigana del menú
+                </p>
+                <div class="mt-2 ml-8 flex flex-wrap gap-1">
+                  <% NavigationHelper::MENU_FURIGANA_MODES.each do |mode, label| %>
+                    <button type="button" role="menuitemradio" aria-checked="<%= mode == menu_furigana_mode %>"
+                            data-furigana-target="option" data-action="furigana#set" data-furigana-mode-param="<%= mode %>"
+                            class="rounded border border-sumi/15 px-2 py-1 text-xs text-nezumi transition-colors hover:border-sumi/40 hover:text-sumi
+                                   aria-checked:border-sumi aria-checked:bg-sumi aria-checked:text-washi"><%= label %></button>
+                  <% end %>
+                </div>
+              </div>
               <div class="my-1 h-px bg-sumi/10"></div>
               <% user_menu_items.each do |item| %>
                 <% if item == :divider %>

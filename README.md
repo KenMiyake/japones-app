@@ -57,8 +57,10 @@ Docker. Si no responde: `docker compose up -d app`.
    qué le falta. Está **hecha** con el checklist completo y todas sus tarjetas vistas, o con
    **«Marcar como hecha»** (por ejemplo, si la estudiaste con el libro). Entonces la lección
    que toca pasa a la siguiente.
-4. **La barra superior** muestra **今日の課** (con furigana, que se apaga desde el menú 私) con la lección de hoy y el botón **«?»**, que guía cada
+4. **La barra superior** muestra **今日の課** con la lección de hoy y el botón **«?»**, que guía cada
    pantalla paso a paso. El tutorial general se reabre desde el menú **私**.
+   El furigana del menú aparece **al pasar el ratón**; en el menú 私 → «Furigana del menú» se
+   cambia a **Siempre** o **Nunca**.
 5. **Corregir o completar datos:** botón **«Editar»** arriba, en las pantallas que lo permiten.
    Vuelve a pulsarlo («Editando») para terminar.
 
