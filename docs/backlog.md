@@ -340,3 +340,17 @@ Opciones, de más a menos efecto:
 - Optimizar la app de verdad (la lección hace 29 consultas). Solo hace falta si después sigue
   lenta.
 
+## 12. Furigana según la lección (idea de Ken, 6 de diciembre)
+
+**Prioridad:** por decidir. **Estado:** idea, falta una ficha. Ya existe el furigana del menú,
+con su interruptor en el menú 私 (decisión de Ken: activado por defecto).
+
+- En cada lección, poner furigana automático a los kanji que **todavía no se espera que sepas**:
+  los de lecciones posteriores o los que no están en el plan. Los que ya tocan se leen sin ayuda.
+- Un **interruptor general** para desactivarlo, y quizá otro por lección.
+- Hay que definir qué es «saber» un kanji en un momento dado: que su lección ya pasó, que su
+  tarjeta Leer ya se vio, o que está en Sabidos. Encaja con la regla de «lección hecha»
+  (ficha 0009).
+- Antes de programar: una ficha con el pedagogo (cuándo la ayuda estorba) y con Aiko (ruby en
+  el texto corrido).
+

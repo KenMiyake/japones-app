@@ -63,7 +63,7 @@ es:
               ficha de cada kanji, ← → pasa al anterior o al siguiente de la lección.
           - key: current_lesson
             target: current_lesson
-            title: 今課 La lección de hoy
+            title: 今日の課 La lección de hoy
             body: >-
               Un atajo a la lección que toca: la primera sin hacer desde la semana del plan en
               la que estás. Si te adelantas, avanza sola.
@@ -245,7 +245,7 @@ es:
               Pulsa una semana para ver su detalle.
           - key: current_lesson
             target: current_lesson
-            title: 今課 La lección de hoy
+            title: 今日の課 La lección de hoy
             body: >-
               El plan dice qué lecciones caen en cada semana; el atajo de arriba te lleva a la
               lección que toca hoy.

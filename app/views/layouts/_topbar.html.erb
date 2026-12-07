@@ -46,11 +46,11 @@
             <span class="h-5 w-px bg-sumi/10" aria-hidden="true"></span>
           </div>
 
-          <%# Atajo a la lección que toca (今課 es «ahora»: lleva 朱). ADR 0009. %>
+          <%# Atajo a la lección que toca (今日の課 es «ahora»: lleva 朱). ADR 0009. %>
           <% if (current_lesson = current_lesson_progress&.lesson) %>
             <%= link_to lesson_path(current_lesson), id: "current_lesson", title: "La lección que toca", data: { tour: "current_lesson" },
                   class: "hidden items-center gap-2 rounded-md px-3 py-1.5 text-sm text-sumi/75 transition-colors hover:bg-sumi/[0.05] hover:text-sumi sm:flex" do %>
-              <span class="font-kanji text-xs text-shu" lang="ja">今課</span>
+              <span class="font-kanji text-xs text-shu" lang="ja"><%= menu_kanji("今日の課") %></span>
               <span class="font-medium"><%= current_lesson.code %></span>
             <% end %>
             <span class="hidden h-5 w-px bg-sumi/10 sm:block" aria-hidden="true"></span>
@@ -62,7 +62,7 @@
             <button type="button" data-dropdown-target="button" data-action="dropdown#toggle" data-tour="user_menu"
                     aria-haspopup="menu" aria-expanded="false" aria-controls="user-menu" aria-label="Menú de usuario"
                     class="flex items-center gap-2 rounded-full p-1 pr-2 transition-colors hover:bg-sumi/[0.05]">
-              <span class="grid size-8 place-items-center rounded-full border border-sumi/15 bg-white/70 font-kanji text-sm">私</span>
+              <span class="grid size-8 place-items-center rounded-full border border-sumi/15 bg-white/70 font-kanji text-sm"><%= menu_kanji("私") %></span>
               <svg class="size-3.5 text-nezumi transition-transform duration-200 group-data-open/menu:rotate-180 motion-reduce:transition-none"
                    viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                 <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
@@ -91,6 +91,14 @@
                   <span class="flex-1 text-left"><%= t("tutorial.open_page") %></span>
                 </button>
               <% end %>
+              <%# Furigana del menú: se aplica al instante (controlador furigana) y se recuerda. %>
+              <button type="button" role="menuitemcheckbox" aria-checked="<%= menu_furigana? %>" id="menu_furigana_toggle"
+                      data-controller="furigana" data-action="furigana#toggle"
+                      class="flex w-full items-center gap-3 rounded px-3 py-2 text-sm text-sumi transition-colors hover:bg-sumi/[0.05]">
+                <span class="w-5 text-center font-kanji text-xs text-nezumi" aria-hidden="true">あ</span>
+                <span class="flex-1 text-left">Furigana del menú</span>
+                <span class="text-xs text-nezumi" data-furigana-target="state"><%= menu_furigana? ? "Sí" : "No" %></span>
+              </button>
               <div class="my-1 h-px bg-sumi/10"></div>
               <% user_menu_items.each do |item| %>
                 <% if item == :divider %>

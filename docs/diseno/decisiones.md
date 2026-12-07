@@ -9,6 +9,10 @@ Formato: **decisión**, *por qué* y origen. Si una decisión sustituye a otra, 
 ## Diciembre de 2026
 
 ### Decididas por Ken el 6 de diciembre
+- **Furigana en el menú** (sidebar, barra inferior y barra superior), con un interruptor en el
+  menú 私 activado por defecto. En sans a 10 px; se oculta con el menú colapsado. *Ayuda a leer
+  el menú desde el primer día, y se apaga cuando ya no hace falta.*
+- **«今日の課»** en lugar de «今課», que no es una palabra real del japonés.
 - **Repaso con cabecera mínima:** una línea discreta con el tipo de tarjeta y los contadores, y la
   tarjeta centrada con el kanji grande. Ken eligió la opción B de Aiko; la A quitaba la cabecera
   entera. *El kanji sigue siendo el protagonista, pero se sabe dónde se está.*
