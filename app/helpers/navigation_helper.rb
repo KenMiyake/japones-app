@@ -1,6 +1,32 @@
 # typed: false
 
 module NavigationHelper
+  # Furigana de las palabras del menú (sidebar, barra inferior y barra superior). Se muestra
+  # u oculta con el interruptor del menú 私 (cookie menu_furigana; activado por defecto).
+  # Cada palabra: su lectura, o una lista de [texto, lectura] si mezcla kana (今日の課).
+  MENU_READINGS = {
+    "家" => "いえ", "復習" => "ふくしゅう", "計画" => "けいかく", "漢字" => "かんじ", "課" => "か",
+    "言葉" => "ことば", "部品" => "ぶひん", "区別" => "くべつ", "全" => "ぜん", "他" => "ほか",
+    "私" => "わたし", "今日の課" => [ [ "今日", "きょう" ], [ "の", nil ], [ "課", "か" ] ]
+  }.freeze
+
+  def menu_furigana?
+    cookies[:menu_furigana] != "0"
+  end
+
+  # 復習 → <ruby class="menu-ruby">復習<rp>(</rp><rt>ふくしゅう</rt><rp>)</rp></ruby>
+  def menu_kanji(text)
+    reading = MENU_READINGS[text]
+    return text unless reading
+
+    segments = reading.is_a?(String) ? [ [ text, reading ] ] : reading
+    tag.ruby(class: "menu-ruby") do
+      safe_join(segments.map do |base, rt|
+        rt ? safe_join([ base, tag.rp("("), tag.rt(rt), tag.rp(")") ]) : base
+      end)
+    end
+  end
+
   # La lección que toca (Minna::CurrentLesson), una sola vez por petición: la usan la barra
   # superior y el Inicio.
   def current_lesson_progress

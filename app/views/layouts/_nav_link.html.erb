@@ -13,7 +13,7 @@
               item.path && !active ? "text-sumi/75 hover:bg-sumi/[0.04] hover:text-sumi" : "",
               item.path ? "" : "cursor-default text-sumi/35"]) do %>
   <span class="grid size-9 shrink-0 place-items-center font-kanji text-[15px] tracking-tight
-               <%= active ? "text-shu" : "" %>"><%= item.kanji %></span>
+               <%= active ? "text-shu" : "" %>"><%= menu_kanji(item.kanji) %></span>
   <span class="flex min-w-0 flex-1 items-center justify-between gap-2 whitespace-nowrap text-sm transition-opacity duration-200 motion-reduce:transition-none
                lg:group-data-collapsed/sidebar:opacity-0">
     <span class="truncate"><%= item.label %></span>

@@ -14,7 +14,7 @@
         <%= link_to item.path, "aria-current": (active ? "page" : nil),
               class: [ item_class, active ? active_class : inactive_class ] do %>
           <span class="relative font-kanji text-lg leading-none <%= active ? "text-shu" : "" %>" aria-hidden="true">
-            <%= item.kanji %>
+            <%= menu_kanji(item.kanji) %>
             <% if pending.positive? %>
               <span class="absolute -right-3.5 -top-2 grid min-w-5 place-items-center rounded-full bg-shu px-1 font-sans text-[10px] font-medium leading-5 text-washi"
                     data-review-count><%= pending > 99 ? "99+" : pending %></span>
@@ -33,7 +33,7 @@
       <button type="button" data-action="sidebar#open" data-sidebar-target="opener"
               aria-controls="sidebar" aria-expanded="false"
               class="<%= [ item_class, more_active ? active_class : inactive_class ].join(" ") %>">
-        <span class="font-kanji text-lg leading-none <%= more_active ? "text-shu" : "" %>" aria-hidden="true">他</span>
+        <span class="font-kanji text-lg leading-none <%= more_active ? "text-shu" : "" %>" aria-hidden="true"><%= menu_kanji("他") %></span>
         <span>Más</span>
       </button>
     </li>
