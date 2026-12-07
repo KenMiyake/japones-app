@@ -46,7 +46,9 @@ decisión se anota en `decisiones.md`. Así las decisiones se acumulan de forma 
 1. **Ficha** con el objetivo, el alcance, los criterios y, si hay interfaz, un boceto. Si hay
    decisiones de diseño, pasada de Aiko (y de Haruki si es de flujo) sobre capturas o bocetos.
    Ken decide.
-2. **Implementación** por el coordinador, en una rama corta desde `main`.
-3. **Verificación:** tests, CI y capturas de antes y después. Pasada de diseño sobre las capturas
-   si hubo cambio visual. Evaluador ciego solo si el cambio es de riesgo.
-4. **PR** con las capturas y lo que quede por decidir. Merge.
+2. **Implementación** por el coordinador, directo en `main` (por ahora; ver
+   [PR, CI y directo a main](metodologia/2026-12-06-pr-ci-y-directo-a-main.md)).
+3. **Verificación:** tests locales y capturas. Pasada de diseño sobre las capturas si hubo cambio
+   visual. Evaluador ciego solo si el cambio es de riesgo.
+4. **Push a main** y reconstruir la app de uso (`docker compose up -d --build app`). Lo que quede
+   por decidir va en el mensaje a Ken. El CI corre solo tras el push y no se espera.
