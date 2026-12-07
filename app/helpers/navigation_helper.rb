@@ -2,7 +2,8 @@
 
 module NavigationHelper
   # Furigana de las palabras del menú (sidebar, barra inferior y barra superior). Se muestra
-  # u oculta con el interruptor del menú 私 (cookie menu_furigana; activado por defecto).
+  # u oculta según el ajuste del menú 私 (cookie menu_furigana): al pasar el ratón (por
+  # defecto), siempre o nunca.
   # Cada kanji lleva su propia lectura, centrada sobre él (復 ふく, 習 しゅう); 今日 se lee
   # entero (きょう). nil: sin lectura (el の de 今日の課).
   MENU_READINGS = {
@@ -13,8 +14,12 @@ module NavigationHelper
     "今日の課" => [ %w[今日 きょう], [ "の", nil ], %w[課 か] ]
   }.freeze
 
-  def menu_furigana?
-    cookies[:menu_furigana] != "0"
+  MENU_FURIGANA_MODES = { "hover" => "Al pasar el ratón", "always" => "Siempre", "never" => "Nunca" }.freeze
+
+  # Valores antiguos de la cookie: "1" (sí) y "0" (no).
+  def menu_furigana_mode
+    value = { "1" => "always", "0" => "never" }.fetch(cookies[:menu_furigana].to_s, cookies[:menu_furigana].to_s)
+    MENU_FURIGANA_MODES.key?(value) ? value : "hover"
   end
 
   # 復習 → <span class="menu-ruby"><span class="menu-ruby-base">復<span class="menu-ruby-rt">ふく</span></span>…

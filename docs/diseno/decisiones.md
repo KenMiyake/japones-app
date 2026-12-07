@@ -9,8 +9,9 @@ Formato: **decisión**, *por qué* y origen. Si una decisión sustituye a otra, 
 ## Diciembre de 2026
 
 ### Decididas por Ken el 6 de diciembre
-- **Furigana en el menú** (sidebar, barra inferior y barra superior), con un interruptor en el
-  menú 私 activado por defecto. En sans a **7 px** (a 10 y a 8 px Ken lo vio demasiado grande;
+- **Furigana en el menú** (sidebar, barra inferior y barra superior), con un ajuste de tres
+  estados en el menú 私: **al pasar el ratón** (por defecto; en pantallas táctiles, siempre),
+  siempre o nunca. *Primero intentas leer el kanji y miras la lectura solo si la necesitas.* En sans a **7 px** (a 10 y a 8 px Ken lo vio demasiado grande;
   el furigana del vocabulario sigue en 10 px), **cada lectura centrada sobre su kanji** (復 ふく,
   習 しゅう; 今日 entero, きょう) y sin ocupar sitio, así que el menú no se mueve al apagarlo. Se
   oculta con el menú colapsado. *Ayuda a leer

@@ -54,9 +54,21 @@
     color: var(--color-nezumi);
     pointer-events: none;
   }
-  body:not([data-furigana]) .menu-ruby-rt { display: none; }
+  /* Nunca: oculto. Al pasar el ratón (por defecto): aparece al apuntar a la entrada o al
+     llegar con el teclado; en pantallas táctiles, que no tienen ratón, siempre. Con el
+     sidebar colapsado (solo iconos) aparece solo al pasar el ratón. */
+  body[data-furigana="never"] .menu-ruby-rt { display: none; }
+  body[data-furigana="hover"] .menu-ruby-rt { opacity: 0; transition: opacity 150ms ease-out; }
+  body[data-furigana="hover"] :is(a, button):is(:hover, :focus-visible) .menu-ruby-rt { opacity: 1; }
+  @media (hover: none) {
+    body[data-furigana="hover"] .menu-ruby-rt { opacity: 1; }
+  }
   @media (min-width: 1024px) {
-    body[data-collapsed] #sidebar .menu-ruby-rt { display: none; }
+    body[data-collapsed] #sidebar .menu-ruby-rt { opacity: 0; transition: opacity 150ms ease-out; }
+    body[data-collapsed]:not([data-furigana="never"]) #sidebar :is(a, button):is(:hover, :focus-visible) .menu-ruby-rt { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .menu-ruby-rt { transition: none !important; }
   }
 }
 
