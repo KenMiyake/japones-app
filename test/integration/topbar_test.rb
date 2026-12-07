@@ -18,7 +18,7 @@ class TopbarTest < ActionDispatch::IntegrationTest
     end
 
     assert_select "header a#current_lesson[href=?]", lesson_path(lessons(:l08)), /L08/
-    assert_select "header a#current_lesson ruby", /今日.*の.*課/
+    assert_select "header a#current_lesson .menu-ruby .menu-ruby-rt", %w[きょう か].size
   end
 
   test "con todo el libro hecho no hay atajo" do

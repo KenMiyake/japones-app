@@ -3,26 +3,34 @@
 module NavigationHelper
   # Furigana de las palabras del menú (sidebar, barra inferior y barra superior). Se muestra
   # u oculta con el interruptor del menú 私 (cookie menu_furigana; activado por defecto).
-  # Cada palabra: su lectura, o una lista de [texto, lectura] si mezcla kana (今日の課).
+  # Cada kanji lleva su propia lectura, centrada sobre él (復 ふく, 習 しゅう); 今日 se lee
+  # entero (きょう). nil: sin lectura (el の de 今日の課).
   MENU_READINGS = {
-    "家" => "いえ", "復習" => "ふくしゅう", "計画" => "けいかく", "漢字" => "かんじ", "課" => "か",
-    "言葉" => "ことば", "部品" => "ぶひん", "区別" => "くべつ", "全" => "ぜん", "他" => "ほか",
-    "私" => "わたし", "今日の課" => [ [ "今日", "きょう" ], [ "の", nil ], [ "課", "か" ] ]
+    "家" => [ %w[家 いえ] ], "復習" => [ %w[復 ふく], %w[習 しゅう] ], "計画" => [ %w[計 けい], %w[画 かく] ],
+    "漢字" => [ %w[漢 かん], %w[字 じ] ], "課" => [ %w[課 か] ], "言葉" => [ %w[言 こと], %w[葉 ば] ],
+    "部品" => [ %w[部 ぶ], %w[品 ひん] ], "区別" => [ %w[区 く], %w[別 べつ] ], "全" => [ %w[全 ぜん] ],
+    "他" => [ %w[他 ほか] ], "私" => [ %w[私 わたし] ],
+    "今日の課" => [ %w[今日 きょう], [ "の", nil ], %w[課 か] ]
   }.freeze
 
   def menu_furigana?
     cookies[:menu_furigana] != "0"
   end
 
-  # 復習 → <ruby class="menu-ruby">復習<rp>(</rp><rt>ふくしゅう</rt><rp>)</rp></ruby>
-  def menu_kanji(text)
-    reading = MENU_READINGS[text]
-    return text unless reading
+  # 復習 → <span class="menu-ruby"><span class="menu-ruby-base">復<span class="menu-ruby-rt">ふく</span></span>…
+  # La lectura va en posición absoluta sobre su kanji (CSS): no ocupa sitio, así que el menú
+  # no se mueve al encenderla o apagarla. Se oculta a los lectores de pantalla: al lado ya
+  # está el nombre de la sección.
+  # rt_class: clases extra para la lectura (p. ej. un fondo si cruza un borde, como en 私).
+  def menu_kanji(text, rt_class: nil)
+    segments = MENU_READINGS[text]
+    return text unless segments
 
-    segments = reading.is_a?(String) ? [ [ text, reading ] ] : reading
-    tag.ruby(class: "menu-ruby") do
-      safe_join(segments.map do |base, rt|
-        rt ? safe_join([ base, tag.rp("("), tag.rt(rt), tag.rp(")") ]) : base
+    tag.span(class: "menu-ruby") do
+      safe_join(segments.map do |base, reading|
+        next base unless reading
+
+        tag.span(class: "menu-ruby-base") { safe_join([ base, tag.span(reading, class: [ "menu-ruby-rt", rt_class ], "aria-hidden": "true") ]) }
       end)
     end
   end

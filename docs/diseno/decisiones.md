@@ -10,8 +10,10 @@ Formato: **decisión**, *por qué* y origen. Si una decisión sustituye a otra, 
 
 ### Decididas por Ken el 6 de diciembre
 - **Furigana en el menú** (sidebar, barra inferior y barra superior), con un interruptor en el
-  menú 私 activado por defecto. En sans a **8 px** (a 10 px Ken lo vio demasiado grande; el
-  furigana del vocabulario sigue en 10 px); se oculta con el menú colapsado. *Ayuda a leer
+  menú 私 activado por defecto. En sans a **7 px** (a 10 y a 8 px Ken lo vio demasiado grande;
+  el furigana del vocabulario sigue en 10 px), **cada lectura centrada sobre su kanji** (復 ふく,
+  習 しゅう; 今日 entero, きょう) y sin ocupar sitio, así que el menú no se mueve al apagarlo. Se
+  oculta con el menú colapsado. *Ayuda a leer
   el menú desde el primer día, y se apaga cuando ya no hace falta.*
 - **«今日の課»** en lugar de «今課», que no es una palabra real del japonés.
 - **Repaso con cabecera mínima:** una línea discreta con el tipo de tarjeta y los contadores, y la
