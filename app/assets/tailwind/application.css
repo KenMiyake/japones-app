@@ -32,8 +32,8 @@
     linear-gradient(to bottom, transparent calc(50% - 0.5px), var(--guide) calc(50% - 0.5px), var(--guide) calc(50% + 0.5px), transparent calc(50% + 0.5px));
 }
 
-/* Furigana del menú (NavigationHelper#menu_kanji): en sans, a 10 px como el resto del
-   furigana, y sin ensanchar la casilla del icono. Se oculta con el interruptor del menú 私
+/* Furigana del menú (NavigationHelper#menu_kanji): en sans, a 8 px (Ken: a 10 px pesaba
+   demasiado; el del vocabulario sigue en 10 px), y sin ensanchar la casilla del icono. Se oculta con el interruptor del menú 私
    (body sin data-furigana) y con el sidebar colapsado, que solo deja los iconos. */
 @layer components {
   /* La palabra no se separa aunque la lectura sea más ancha (ふくしゅう sobre 復習). */
@@ -41,9 +41,9 @@
   .menu-ruby rt { ruby-align: center; }
   .menu-ruby rt {
     font-family: var(--font-sans);
-    font-size: 10px;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
+    font-size: 8px;
+    line-height: 1;
+    letter-spacing: 0;
     color: var(--color-nezumi);
     font-weight: 400;
   }
