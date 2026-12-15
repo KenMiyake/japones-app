@@ -49,7 +49,7 @@ Con Docker encendido (`docker compose up -d`), comprobar lo que quedó sin verif
 | 5 | Vista de kanji difíciles ("sanguijuelas") | Media | ✅ Hecho (`/difficult`) |
 | 6 | Pack Minna no Nihongo (fases a–g) | Media | En curso: 6a y 6b hechas (lector de lecciones y tarjetas de la lección) |
 | 7 | Avance por lecciones ([ADR 0009](decisions/0009-avance-por-lecciones.md)) | Alta | ✅ Hecho (PR #18, [ficha 0009](fichas/0009-inicio-y-leccion-como-unidad.md)) |
-| 8 | Tutoriales por funcionalidad | Media | En curso: guía de la lección y «?» por pantalla hechos; el de primer uso, en [ficha 0010](fichas/0010-recorrido-de-primer-uso.md) |
+| 8 | Tutoriales por funcionalidad | Media | Programado: guía de la lección, «?» por pantalla y el recorrido de primer uso ([ficha 0010](fichas/0010-recorrido-de-primer-uso.md)); faltan las capturas y la revisión de Aiko |
 
 ---
 
@@ -269,7 +269,7 @@ resolvió:
 
 ## 8. Tutoriales por funcionalidad
 
-**Prioridad:** media. Hoy hay un único tutorial guiado (inicio y menú). Falta guiar el uso real,
+**Prioridad:** media. Al principio había un único tutorial guiado (inicio y menú). Faltaba guiar el uso real,
 funcionalidad por funcionalidad. Dos enfoques a decidir (pueden convivir):
 
 - **Desde el inicio de una lección:** abrir la lección, revisar sus kanji y vocabulario, estudiar
@@ -286,7 +286,7 @@ Criterios de aceptación:
 - [x] Ken elige el enfoque (o ambos) y su orden.
 - [x] Guía de la lección (abre cada pestaña, arranca sola la primera vez).
 - [x] «?» con la guía de cada pantalla principal (repaso, lista y ficha de kanji, plan).
-- [ ] Recorrido de primer uso: [ficha 0010](fichas/0010-recorrido-de-primer-uso.md), decidida el 15 de diciembre.
+- [x] Recorrido de primer uso: [ficha 0010](fichas/0010-recorrido-de-primer-uso.md), decidida y programada el 15 de diciembre. Falta verlo en capturas (1440 px y móvil) y que Aiko lo revise.
 - [x] Cada tutorial se puede volver a lanzar desde el menú de usuario (私).
 - [x] Los textos están en los archivos de traducción, como el tutorial actual ([cómo](tutorial-e-i18n.md)).
 
