@@ -175,7 +175,7 @@ docker compose run --rm web bin/rails minna:import kanji_study:import
 ```
 
 `minna:import` importa las lecciones escritas en el repositorio Material-Japones (por defecto en
-`../material japones repo/Material-Japones`; otra ruta con `MINNA_GUIDE_DIR`). Igual que el
+`../../repo-estudio-japones/Material-Japones`; otra ruta con `MINNA_GUIDE_DIR`). Igual que el
 seed, se puede volver a correr cuando haya lecciones nuevas: no duplica ni pisa lo editado.
 Detalle en el [README del pack](../packs/minna/README.md#importar-la-guía).
 

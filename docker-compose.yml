@@ -43,7 +43,7 @@ services:
       - bundle:/usr/local/bundle
       # Guía de Minna (repo Material-Japones), solo lectura, para bin/rails minna:import.
       # Otra ubicación: MINNA_GUIDE_DIR=/ruta/al/repo docker compose up
-      - "${MINNA_GUIDE_DIR:-../material japones repo/Material-Japones}:/material-japones:ro"
+      - "${MINNA_GUIDE_DIR:-../../repo-estudio-japones/Material-Japones}:/material-japones:ro"
     depends_on:
       db:
         condition: service_healthy
@@ -64,7 +64,7 @@ services:
       # en Windows el contenedor no puede leerlo). Ver docs/uso-local.md.
       RAILS_MASTER_KEY: ${RAILS_MASTER_KEY:?falta RAILS_MASTER_KEY en .env (ver docs/uso-local.md)}
     volumes:
-      - "${MINNA_GUIDE_DIR:-../material japones repo/Material-Japones}:/material-japones:ro"
+      - "${MINNA_GUIDE_DIR:-../../repo-estudio-japones/Material-Japones}:/material-japones:ro"
     depends_on:
       db:
         condition: service_healthy
