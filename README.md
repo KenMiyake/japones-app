@@ -31,6 +31,17 @@ Más abajo: el [índice](#índice) de toda la documentación y
 | [Usar la app a diario](docs/uso-local.md) | Arrancar, actualizar, parar y hacer copias de seguridad en modo producción (puerto 3100). |
 | [Qué hace la app y cómo se estudia](docs/funcionalidades.md) | El estudio de cada día, qué hay en cada pantalla y cómo funciona el repaso con FSRS. |
 
+### Aprender y entender la app
+
+Una ruta de lectura, de cero a entender la app entera:
+
+| Documento | Qué cuenta |
+|---|---|
+| 1. [Ruby y Rails desde cero](docs/ruby-y-rails/README.md) | Un curso en 9 capítulos: el lenguaje (objetos, bloques, clases, metaprogramación) y las convenciones de Rails (modelos, rutas, controladores, vistas, tests), con ejemplos de esta app y ejercicios. |
+| 2. [Por dentro](docs/por-dentro/README.md) | Cómo funciona en ejecución, en 6 capítulos: el arranque, el camino de una request, los datos, la vista y el navegador, la arquitectura con su teoría (MVC, REST, patrones, ACID, modularidad) y cómo leer cualquier app Rails. |
+| 3. [Un día de estudio por dentro](#cómo-funciona-por-dentro-un-día-de-estudio) | Abajo, en este README: el Inicio, el repaso, calificar y deshacer, request a request. |
+| 4. «Por dentro» de cada pack: [`core`](packs/core/README.md#por-dentro) · [`kanji_study`](packs/kanji_study/README.md#por-dentro) · [`srs`](packs/srs/README.md#por-dentro) · [`minna`](packs/minna/README.md#por-dentro) | Los flujos, las reglas y los patrones de cada dominio. |
+
 ### Desarrollar
 
 | Documento | Qué cuenta |
