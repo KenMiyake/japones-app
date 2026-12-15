@@ -45,6 +45,14 @@ module Minna
       assert_equal "&lt;b&gt; <ruby>人<rt>ひと</rt></ruby>", furigana("<b> 人[ひと]")
     end
 
+    test "grammar_inline convierte las negritas de la guía" do
+      assert_equal "N1 <strong>は</strong> N2 です", grammar_inline("N1 **は** N2 です")
+    end
+
+    test "grammar_inline escapa cualquier otro HTML" do
+      assert_equal "&lt;script&gt;alert(1)&lt;/script&gt; <strong>x</strong>", grammar_inline("<script>alert(1)</script> **x**")
+    end
+
     test "deja igual los corchetes que no son furigana" do
       assert_equal "nota [L3]", furigana("nota [L3]")
     end

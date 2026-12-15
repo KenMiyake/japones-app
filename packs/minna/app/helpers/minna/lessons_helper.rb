@@ -60,6 +60,13 @@ module Minna
       end.join(", ")
     end
 
+    # Texto de la gramática (§2) con sus negritas: **x** → <strong>x</strong>. Todo lo demás se
+    # escapa, así que la guía no puede colar otro HTML.
+    def grammar_inline(text)
+      escaped = ERB::Util.html_escape(text.to_s).to_str
+      escaped.gsub(/\*\*(.+?)\*\*/, "<strong>\\1</strong>").html_safe
+    end
+
     private
 
     # La parte de `base` que corresponde a `reading`: se prueban los trozos de más largo a

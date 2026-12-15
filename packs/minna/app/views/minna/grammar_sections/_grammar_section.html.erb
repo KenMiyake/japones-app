@@ -6,9 +6,9 @@
   <div class="max-w-prose space-y-4 text-base leading-relaxed text-sumi/90" lang="ja">
     <% paragraphs.each do |paragraph| %>
       <% if (heading = paragraph[/\A#+\s+(.+)\z/, 1]) %>
-        <h3 class="pt-4 text-lg font-bold text-sumi first:pt-0"><%= heading %></h3>
+        <h3 class="pt-4 text-lg font-bold text-sumi first:pt-0"><%= grammar_inline(heading) %></h3>
       <% else %>
-        <p class="whitespace-pre-line"><%= paragraph %></p>
+        <p class="whitespace-pre-line"><%= grammar_inline(paragraph) %></p>
       <% end %>
     <% end %>
   </div>
