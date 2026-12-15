@@ -11,7 +11,14 @@
 
   <%# 1. El repaso de hoy: la única acción principal. %>
   <% pending = @review_counts.values.sum %>
-  <%= link_to review_path, id: "home_review",
+  <%# Estados que cambian los pasos del recorrido general (ficha 0010, TutorialHelper). %>
+  <% content_for :tour_variants, [
+       ("no_cards" if pending.zero?),
+       ("no_cards_with_lesson" if pending.zero? && @current),
+       ("finished" unless @current),
+       ("no_guide" if @current && !@current.content?)
+     ].compact.join(" ") %>
+  <%= link_to review_path, id: "home_review", data: { tour: "home_review" },
         class: "group #{@difficult_count.positive? ? 'mb-1' : 'mb-10'} flex items-center justify-between gap-4 rounded-md px-5 py-4 transition-colors " \
                "#{pending.zero? ? 'border border-sumi/15 bg-white/60 hover:border-sumi/30' : 'bg-sumi text-washi hover:bg-sumi/90'}" do %>
     <span>
@@ -38,7 +45,7 @@
   <% end %>
 
   <%# 2. La lección que toca, con accesos a lo que tiene pendiente. %>
-  <section id="home_lesson" aria-labelledby="home_lesson_title" class="border-t-2 border-sumi pt-5">
+  <section id="home_lesson" data-tour="home_lesson" aria-labelledby="home_lesson_title" class="border-t-2 border-sumi pt-5">
     <% if @current %>
       <% lesson = @current.lesson %>
       <div class="flex items-baseline justify-between gap-6">
@@ -46,7 +53,7 @@
           <span class="text-3xl font-semibold leading-none tracking-tight"><%= lesson.code %></span>
           <span class="ml-3 text-sm text-nezumi"><%= lesson.title.presence || "Sin título" %></span>
         </h2>
-        <%= link_to "Ver lección →", lesson_path(lesson), class: "shrink-0 text-sm text-nezumi transition-colors hover:text-sumi" %>
+        <%= link_to "Ver lección →", lesson_path(lesson), data: { tour: "home_lesson_link" }, class: "shrink-0 text-sm text-nezumi transition-colors hover:text-sumi" %>
       </div>
 
       <% if @current.content? %>
@@ -86,7 +93,7 @@
 
   <%# 3. El avance del libro: lecciones hechas / lecciones del libro, sin esconder las que
       aún no tienen guía (decisión de Ken, 6 de diciembre). %>
-  <section id="home_book" aria-labelledby="home_book_title" class="mt-10">
+  <section id="home_book" data-tour="home_book" aria-labelledby="home_book_title" class="mt-10">
     <h2 id="home_book_title" class="text-sm">
       <span class="font-medium"><%= @book.book.name %></span>
       <span class="text-nezumi">· llevas un <%= @book.percent %> %</span>

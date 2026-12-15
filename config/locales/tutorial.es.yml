@@ -14,6 +14,8 @@
 #           el elemento no está visible, la tarjeta aparece centrada.
 #   open:   (opcional) elemento que se pulsa antes del paso, p. ej. la pestaña de una lección.
 #   title / body: lo que se muestra.
+#   action / action_label: (opcional, solo el último paso) botón final que pulsa ese elemento.
+#   variants: (opcional) cambios del paso según el estado de la pantalla (ver general).
 es:
   tutorial:
     open: Ver tutorial general
@@ -25,73 +27,62 @@ es:
       finish: Empezar
       progress: "%{current} de %{total}"
     tours:
+      # El recorrido de primer uso (ficha 0010): enseña el Inicio y acaba en el primer repaso.
+      # Siempre se muestra en el Inicio; desde otra pantalla, 私 lleva al Inicio y arranca ahí.
+      # variants: textos según el estado del Inicio (content_for :tour_variants en la vista);
+      #           gana la primera variante activa, en el orden en que aparecen.
+      # action:   el último paso cambia «Empezar» por un botón que pulsa ese elemento
+      #           (data-tour), con el texto de action_label.
       general:
         name: Tutorial general
         steps:
           - key: welcome
             title: おかえり — Te damos la bienvenida
             body: >-
-              Esta app reúne todo lo que necesitas para estudiar los kanji de Minna no Nihongo:
-              las lecciones de tu guía, el contenido de cada kanji, el repaso diario y el plan.
-              Te muestro dónde está cada cosa.
+              Aquí estudias los kanji de Minna no Nihongo, una lección cada vez. Te enseño el
+              Inicio en un minuto.
           - key: review
-            target: review
-            title: 復習 Repaso
+            target: home_review
+            title: 復習 Lo primero, cada día
             body: >-
-              El repaso de cada día: las tarjetas vencidas y 5 kanji nuevos. Se abre en modo foco,
-              solo con la tarjeta: la giras (espacio o clic), respondes con 1–4 y se reprograma
-              sola. Si te equivocas de botón, «Deshacer».
-          - key: plan
-            target: plan
-            title: 計画 Plan
+              Tarjetas vencidas y 5 kanji nuevos. Es lo único que tienes que hacer hoy; con eso
+              basta.
+            variants:
+              no_cards:
+                body: >-
+                  Hoy estás al día. Cuando haya tarjetas para repasar, estarán aquí: es lo primero
+                  de cada día.
+          - key: lesson
+            target: home_lesson
+            title: 今日の課 Tu lección
             body: >-
-              El calendario: qué lecciones caen en cada semana, con sus kanji y sus familias de
-              kanji que se confunden. Si te atrasas o te adelantas, se corre desde «Me atrasé o me adelanté».
-          - key: lessons
-            target: lessons
-            title: 課 Lecciones
+              La que toca ahora. Desde aquí saltas a sus kanji, su vocabulario, sus tarjetas o su
+              checklist.
+            variants:
+              finished:
+                body: Ya no queda lección por estudiar en este libro; queda el repaso diario.
+              no_guide:
+                body: >-
+                  La que toca ahora. Todavía no tiene guía en la app: estúdiala con el libro y
+                  márcala como hecha desde su página.
+          - key: book
+            target: home_book
+            title: El libro
             body: >-
-              Cada lección en pestañas: sus kanji, su vocabulario, sus tarjetas y su checklist.
-              «Estudiar tarjetas» abre la pestaña Tarjetas. La primera vez que entres en una
-              lección te acompaña una guía.
-          - key: kanji
-            target: kanji_menu
-            title: 漢字 Kanji
+              Cada casilla es una lección: en tinta, las hechas; en 朱, la de hoy; punteadas, las
+              que aún no tienen guía.
+          - key: start
+            title: Empieza por el repaso
             body: >-
-              Todos los kanji, con un buscador y los filtros Sabidos, Pendientes y Difíciles; y
-              también las palabras, las piezas y las familias de kanji que se confunden (Distinguir). En la
-              ficha de cada kanji, ← → pasa al anterior o al siguiente de la lección.
-          - key: current_lesson
-            target: current_lesson
-            title: 今日の課 La lección de hoy
-            body: >-
-              Un atajo a la lección que toca: la primera sin hacer desde la semana del plan en
-              la que estás. Si te adelantas, avanza sola.
-          - key: edit
-            target: edit_toggle
-            title: Editar
-            body: >-
-              Lo que sirve para crear, editar y borrar está escondido para que estudiar sea lo
-              primero. En las pantallas con algo editable aparece arriba el botón «Editar»;
-              actívalo para completar datos y vuelve a pulsarlo («Editando») para terminar.
-          - key: help
-            title: «?» Ayuda de cada pantalla
-            body: >-
-              En el repaso, las lecciones, los kanji y el plan verás arriba un botón «?»: abre una
-              guía corta de esa pantalla, paso a paso.
-          - key: collapse
-            target: collapse
-            title: Más espacio
-            body: Colapsa el menú lateral para dejar solo los íconos. La app recuerda tu elección.
-          - key: user_menu
-            target: user_menu
-            title: Tu menú
-            body: Desde aquí puedes volver a ver este tutorial cuando quieras.
-          - key: done
-            title: ¡Listo!
-            body: >-
-              Un buen primer paso: abre la lección de hoy desde el inicio y sigue su guía.
-              がんばって！
+              El menú (a la izquierda; abajo en el móvil) lleva al plan, las lecciones y los
+              kanji, y el «?» de cada pantalla la explica. Este recorrido se vuelve a ver desde 私.
+            action: home_review
+            action_label: Hacer el primer repaso →
+            variants:
+              no_cards_with_lesson:
+                title: Empieza por tu lección
+                action: home_lesson_link
+                action_label: Abrir la lección de hoy →
 
       lesson:
         name: Guía de la lección

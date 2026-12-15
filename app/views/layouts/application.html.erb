@@ -32,7 +32,8 @@
                        editing: (editing? ? "" : nil),
                        furigana: menu_furigana_mode,
                        tour_config_value: tutorial_config.to_json,
-                       tour_autostart_value: tutorial_autostart } do %>
+                       tour_autostart_value: tutorial_autostart,
+                       tour_force_value: (tutorial_forced? || nil) } do %>
     <%= render "layouts/sidebar" %>
 
     <%# En el modo enfocado el menú lateral se oculta también en el escritorio (CSS) y el

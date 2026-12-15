@@ -10,30 +10,39 @@ Hay **varios recorridos**, todos en `config/locales/tutorial.es.yml`, bajo `tuto
 
 | Recorrido | Qué enseña | Cómo se abre |
 |---|---|---|
-| `general` | El mapa de la app | Solo, la primera vez, en el inicio; y desde 私 → «Ver tutorial general» |
-| `lesson` | **Guía de la lección:** kanji → vocabulario → «Estudiar tarjetas» → una tarjeta → «Deshacer» → checklist | Sola, la primera vez que se abre una lección; y con «?» |
+| `general` | **Recorrido de primer uso** ([ficha 0010](fichas/0010-recorrido-de-primer-uso.md)): el Inicio (repaso, lección de hoy, libro) en 5 pasos, y acaba con un botón al primer repaso | Solo, la primera vez, en el inicio; y desde 私 → «Ver tutorial general» (fuera del inicio, lleva al inicio y arranca allí) |
+| `lesson` | **Guía de la lección:** kanji → vocabulario → «Estudiar tarjetas» → una tarjeta → «Deshacer» → checklist | Sola, la primera vez que se abre una lección (salvo en la visita en que se vio el general); y con «?» |
 | `review`, `kanjis`, `kanji`, `plan` | La guía de esa pantalla | Con el botón **«?»** de la barra superior (o 私 → «Ayuda de esta pantalla») |
 
 - Una vista ofrece su guía con `content_for :page_tour, "<clave>"`. El layout entrega al
   controlador el recorrido general y el de la pantalla (`TutorialHelper#tutorial_config`).
 - Un paso puede llevar `open`: el elemento que se pulsa antes de mostrarlo (p. ej. la pestaña
   de la lección). Si el elemento del paso está fuera de la vista, la página se desplaza hasta él.
+- **Variantes:** un paso puede cambiar según el estado de la pantalla. La vista declara sus
+  estados con `content_for :tour_variants, "no_cards finished"` y el paso toma la primera de
+  sus `variants` activa (el Inicio: sin tarjetas, libro terminado, lección sin guía).
+- **Acción final:** el último paso puede llevar `action` (un `data-tour`) y `action_label`. Su
+  botón principal pulsa ese elemento (p. ej. el enlace al repaso) en lugar de solo cerrar.
 - Que un recorrido ya se vio se guarda por recorrido: `localStorage` `tutorial:v2:<clave>:done`.
+  `/?tour=general` lo abre aunque ya se haya visto.
+- Una guía de pantalla no arranca sola en la misma visita (`sessionStorage`) en que se vio el
+  general: se pospone, para no encadenar recorridos.
 - `test/integration/tutorial_test.rb` comprueba los textos de todos los recorridos y que cada
   `target` y cada `open` existan en su pantalla (salvo los que dependen del estado, listados en
   el test).
 
 ## Qué es el tutorial
 
-Un recorrido sobre la interfaz: oscurece la pantalla, resalta un elemento (una sección del
-sidebar, el atajo a la semana actual, el menú) con un foco animado y muestra al lado una
-tarjeta que explica para qué sirve.
+Un recorrido sobre la interfaz: oscurece la pantalla, resalta un elemento (el repaso del
+inicio, la pestaña de una lección, el menú) con un foco animado y muestra al lado una tarjeta
+que explica para qué sirve.
 
 - **Cuándo aparece:** la primera vez que se entra al inicio, después de la animación de おかえり.
-  Que ya se vio se guarda en el navegador (`localStorage`, clave `tutorial:v1:done`).
-- **Volver a verlo:** menú 私 → **Ver tutorial**.
+  Que ya se vio se guarda en el navegador (`localStorage`, clave `tutorial:v2:general:done`).
+- **Volver a verlo:** menú 私 → **Ver tutorial general**.
 - **Teclado:** → o Enter avanza, ← retrocede, Esc cierra.
-- **En móvil** el sidebar está oculto: los pasos que lo resaltan muestran la tarjeta centrada.
+- **En móvil** el sidebar está oculto: los pasos que lo resaltan muestran la tarjeta centrada. Los
+  del recorrido general señalan el inicio, que sí se ve.
 
 ## Cómo está armado
 
@@ -69,7 +78,7 @@ flowchart LR
    ```
 
 3. Si el paso tiene que volver a mostrarse a quien ya vio el tutorial, cambia la versión de
-   la clave en `tour_controller.js` (`tutorial:v1:done` → `tutorial:v2:done`).
+   la clave en `tour_controller.js` (`STORAGE_PREFIX`: `tutorial:v2:` → `tutorial:v3:`).
 4. Corre los tests: `test/integration/tutorial_test.rb` verifica que cada paso tenga título y
    texto y que cada `target` exista en la interfaz.
 

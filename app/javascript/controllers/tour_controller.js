@@ -9,21 +9,32 @@ import { Controller } from "@hotwired/stimulus"
 // pestaña de una lección). Si el elemento no está visible, la tarjeta va centrada.
 //
 // tour#start abre el recorrido de data-tour-tour-param (por defecto, el general). Algunos
-// arrancan solos la primera vez (autostart = su clave). Teclado: → o Enter avanza,
-// ← retrocede, Esc cierra.
+// arrancan solos la primera vez (autostart = su clave); con force, aunque ya se hayan visto
+// (el general pedido desde 私 en otra pantalla llega al inicio con ?tour=general). Una guía de
+// pantalla no arranca sola en la misma visita (sesión del navegador) en que se vio el general:
+// se pospone a la siguiente, para no encadenar recorridos (ficha 0010).
+//
+// El último paso puede llevar `action`: su botón principal pulsa ese elemento (p. ej. el
+// enlace al repaso) en lugar de solo cerrar. Teclado: → o Enter avanza, ← retrocede, Esc cierra.
 const GENERAL = "general"
 const STORAGE_PREFIX = "tutorial:v2:"
+const GENERAL_SEEN_THIS_VISIT = "tutorial:general:seen-this-visit"
 const AUTOSTART_DELAY = { general: 3800 } // el general deja terminar la animación de おかえり
 const DEFAULT_DELAY = 700
 
 export default class extends Controller {
-  static values = { config: Object, autostart: String }
+  static values = { config: Object, autostart: String, force: Boolean }
 
   connect() {
     this.onKeydown = this.onKeydown.bind(this)
     this.onResize = () => this.position()
     const tour = this.autostartValue
-    if (tour && this.tours[tour] && !localStorage.getItem(this.storageKey(tour))) {
+    if (!tour || !this.tours[tour]) return
+
+    if (this.forceValue) {
+      this.clearTourParam()
+      this.timeout = setTimeout(() => this.start({ params: { tour } }), DEFAULT_DELAY)
+    } else if (!localStorage.getItem(this.storageKey(tour)) && !this.postponed(tour)) {
       this.timeout = setTimeout(() => this.start({ params: { tour } }), AUTOSTART_DELAY[tour] ?? DEFAULT_DELAY)
     }
   }
@@ -38,6 +49,7 @@ export default class extends Controller {
     clearTimeout(this.timeout)
     this.tour = this.tours[event?.params?.tour] ? event.params.tour : GENERAL
     if (this.steps.length === 0) return
+    if (this.tour === GENERAL) sessionStorage.setItem(GENERAL_SEEN_THIS_VISIT, "1")
     this.index = 0
     this.build()
     document.addEventListener("keydown", this.onKeydown)
@@ -50,7 +62,9 @@ export default class extends Controller {
       this.index += 1
       this.render()
     } else {
+      const action = this.actionElement
       this.finish()
+      action?.click()
     }
   }
 
@@ -78,6 +92,27 @@ export default class extends Controller {
 
   storageKey(tour) {
     return `${STORAGE_PREFIX}${tour}:done`
+  }
+
+  postponed(tour) {
+    return tour !== GENERAL && sessionStorage.getItem(GENERAL_SEEN_THIS_VISIT) === "1"
+  }
+
+  // Quita ?tour=general de la dirección y el atributo force del <body>, para que ni recargar ni
+  // volver atrás (Turbo restaura la página de su caché) lo abran otra vez.
+  clearTourParam() {
+    this.element.removeAttribute("data-tour-force-value")
+    const url = new URL(window.location.href)
+    if (!url.searchParams.has("tour")) return
+    url.searchParams.delete("tour")
+    history.replaceState(history.state, "", url)
+  }
+
+  // El elemento que pulsa el botón final del último paso, si existe en la pantalla.
+  get actionElement() {
+    const step = this.steps[this.index]
+    if (!step?.action || this.index !== this.steps.length - 1) return null
+    return document.querySelector(`[data-tour="${step.action}"]`)
   }
 
   get labels() {
@@ -149,9 +184,10 @@ export default class extends Controller {
       .replace("%{total}", this.steps.length)
 
     const last = this.index === this.steps.length - 1
-    this.nextButton.textContent = last ? this.labels.finish : this.labels.next
+    const action = this.actionElement
+    this.nextButton.textContent = action ? (step.action_label || this.labels.finish) : (last ? this.labels.finish : this.labels.next)
     this.previousButton.hidden = this.index === 0
-    this.skipButton.hidden = last
+    this.skipButton.hidden = last && !action
 
     this.position()
     this.nextButton.focus()

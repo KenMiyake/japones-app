@@ -78,12 +78,19 @@
                 <p class="text-xs text-nezumi">Sin cuenta: la app es de uso personal</p>
               </div>
               <div class="my-1 h-px bg-sumi/10"></div>
-              <%# Funciona ya: abre el tutorial (controlador tour, en el <body>) %>
-              <button type="button" role="menuitem" data-action="tour#start dropdown#close" data-tour-tour-param="general"
-                      class="flex w-full items-center gap-3 rounded px-3 py-2 text-sm text-sumi transition-colors hover:bg-sumi/[0.05]">
+              <%# El tutorial general enseña el inicio: ahí se abre en el sitio (controlador tour, en el
+                  <body>); desde otra pantalla, lleva al inicio y arranca allí. %>
+              <% general_classes = "flex w-full items-center gap-3 rounded px-3 py-2 text-sm text-sumi transition-colors hover:bg-sumi/[0.05]" %>
+              <% general_label = capture do %>
                 <span class="w-5 text-center font-kanji text-xs text-nezumi" aria-hidden="true">案</span>
                 <span class="flex-1 text-left"><%= t("tutorial.open") %></span>
-              </button>
+              <% end %>
+              <% if home_page? %>
+                <button type="button" role="menuitem" data-action="tour#start dropdown#close" data-tour-tour-param="general"
+                        class="<%= general_classes %>"><%= general_label %></button>
+              <% else %>
+                <%= link_to general_label, tutorial_general_path, role: "menuitem", id: "tutorial_general_link", class: general_classes %>
+              <% end %>
               <% if (tour = page_tour) %>
                 <button type="button" role="menuitem" data-action="tour#start dropdown#close" data-tour-tour-param="<%= tour %>"
                         class="flex w-full items-center gap-3 rounded px-3 py-2 text-sm text-sumi transition-colors hover:bg-sumi/[0.05]">
