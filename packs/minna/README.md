@@ -1,7 +1,7 @@
 # Pack `minna`
 
 Las **lecciones de *Minna no Nihongo I***, armadas por secciones (Kanji, Vocabulario,
-Checklist) e importadas desde la guía del repositorio Material-Japones. Depende de
+Checklist, Gramática) e importadas desde la guía del repositorio Material-Japones. Depende de
 [`core`](../core/README.md) (Lesson) y de [`kanji_study`](../kanji_study/README.md)
 (el vocabulario son sus palabras; los kanji, sus kanji), y de [`srs`](../srs/README.md)
 (la sección Tarjetas usa sus tarjetas y su componente de repaso). Decisión en el
@@ -15,7 +15,8 @@ Namespace: `Minna`, con tablas `minna_*` y nombres relativos (`dom_id` → `chec
 Lesson (core) ──< LessonSection ──▶ sectionable (delegated_type)
                                      ├─ KanjiSection ──────< KanjiEntry ──▶ KanjiStudy::Kanji (opcional)
                                      ├─ VocabularySection ─< VocabularyEntry ──▶ KanjiStudy::Word (opcional)
-                                     └─ ChecklistSection ──< ChecklistItem
+                                     ├─ ChecklistSection ──< ChecklistItem
+                                     └─ GrammarSection (body: el §2 en Markdown)
 ```
 
 | Modelo | Qué es |
@@ -24,13 +25,14 @@ Lesson (core) ──< LessonSection ──▶ sectionable (delegated_type)
 | `KanjiEntry` | Una fila de la tabla de kanji de la guía (§4): significado, on/kun, compuestos, por qué ahora, prioridad, JLPT. Enlazada con el kanji de la app si existe. |
 | `VocabularyEntry` | Un término útil, de los grupos `verbs` (§5) o `high_frequency` (§6). Con lectura, se enlaza con su `KanjiStudy::Word`. |
 | `ChecklistItem` | Una casilla del checklist (§12), con su subtítulo y `checked_at`. |
+| `GrammarSection` | La gramática de la lección (§2), como texto: un párrafo por bloque y los títulos `###` como títulos. La importación solo la rellena si está vacía. |
 
 ## Rutas y pantallas
 
 | Ruta | Pantalla |
 |---|---|
 | `GET /lessons` | Las lecciones importadas enlazan a su página; las demás, en una línea («L08–L12 · sin escribir»). |
-| `GET /lessons/L07` | La lección en pestañas: sus secciones y, después del vocabulario, sus tarjetas. El ancla elige la pestaña (`#kanji`, `#vocabulary`, `#tarjetas`, `#checklist`) y también `?tab=`; sin JavaScript se ven todas. |
+| `GET /lessons/L07` | La lección en pestañas: sus secciones y, después del vocabulario, sus tarjetas. El ancla elige la pestaña (`#kanji`, `#vocabulary`, `#tarjetas`, `#checklist`, `#grammar`) y también `?tab=`; sin JavaScript se ven todas. |
 | `PATCH /checklist_items/:id` | Marcar o desmarcar una casilla (Turbo Stream: casilla y contador). |
 | `GET/PATCH /vocabulary_entries/:id/edit` | Completar la lectura de un término; al guardarla se crea su palabra. |
 
@@ -44,7 +46,7 @@ Lee `lecciones/L*.md` de la guía, montada en el contenedor en `/material-japone
 `docker-compose.yml`; por defecto `../material japones repo/Material-Japones`, o la ruta de
 `MINNA_GUIDE_DIR`). También acepta una ruta: `bin/rails "minna:import[/otra/ruta]"`.
 
-- [`GuideParser`](app/services/minna/guide_parser.rb) lee §4 (kanji curados; salta las
+- [`GuideParser`](app/services/minna/guide_parser.rb) lee §2 (la gramática, tal cual), §4 (kanji curados; salta las
   listas de repaso pasivo), §5 (la tabla principal de verbos), §6 (las tablas *Palabra | Uso*
   o la lista de "Alta frecuencia") y §12 (checklist con sus subtítulos).
 - [`ReadingResolver`](app/services/minna/reading_resolver.rb) saca la lectura de la
@@ -97,7 +99,7 @@ Cómo funciona `minna` por debajo de sus pantallas. Lo general de Rails está en
 
 ```mermaid
 flowchart LR
-    MD["lecciones/L*.md<br/>(la guía)"] --> GP["GuideParser<br/>Markdown → structs<br/>(§4 kanji, §5–6 vocabulario, §12 checklist)"]
+    MD["lecciones/L*.md<br/>(la guía)"] --> GP["GuideParser<br/>Markdown → structs<br/>(§2 gramática, §4 kanji, §5–6 vocabulario, §12 checklist)"]
     GP --> RR["ReadingResolver<br/>¿cómo se lee cada palabra?<br/>furigana, kana, conocidas, kun"]
     RR --> L
     subgraph TXN["Una sola transacción"]

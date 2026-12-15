@@ -5,7 +5,7 @@ module Minna
   #
   #   Minna::Importer.call(source_dir: "/material-japones")
   #
-  # Por cada lección crea sus secciones (Kanji, Vocabulario, Checklist) y sus entradas.
+  # Por cada lección crea sus secciones (Kanji, Vocabulario, Checklist, Gramática) y sus entradas.
   # Es idempotente y no destructivo, como los seeds: crea lo que falta y nunca sobrescribe
   # lo que ya existe (ni lo editado en la app, ni las casillas marcadas). Así se puede
   # volver a correr cuando la guía tenga lecciones nuevas.
