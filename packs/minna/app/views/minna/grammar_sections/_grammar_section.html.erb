@@ -1,10 +1,15 @@
 <%# Gramática de la lección (§2), como texto. Cada bloque de la guía es un párrafo; los
-    saltos de línea dentro de un bloque (ejemplos numerados) se conservan. %>
+    saltos de línea dentro de un bloque (ejemplos numerados) se conservan. Un bloque que
+    empieza con «#» es el título de un punto de gramática. %>
 <% paragraphs = grammar_section.paragraphs %>
 <% if paragraphs.any? %>
   <div class="max-w-prose space-y-4 text-base leading-relaxed text-sumi/90" lang="ja">
     <% paragraphs.each do |paragraph| %>
-      <p class="whitespace-pre-line"><%= paragraph %></p>
+      <% if (heading = paragraph[/\A#+\s+(.+)\z/, 1]) %>
+        <h3 class="pt-4 text-lg font-bold text-sumi first:pt-0"><%= heading %></h3>
+      <% else %>
+        <p class="whitespace-pre-line"><%= paragraph %></p>
+      <% end %>
     <% end %>
   </div>
 <% else %>
