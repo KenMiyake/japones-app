@@ -210,7 +210,7 @@ palabras de `kanji_study` y las tarjetas serán las mismas de `srs`.
       Lo que no tiene lectura se completa desde la lección.
 - [x] Checklist (§12), con casillas que se guardan.
 - [ ] Mapa de la lección con su estado 🟢 / 🟡 / 🔴 (§1).
-- [ ] Puntos de gramática de la lección (§2), como texto con su furigana.
+- [x] Puntos de gramática de la lección (§2), como texto (pestaña Gramática). Falta el furigana y editarla en la app.
 
 ### 6b. Sección de tarjetas
 
