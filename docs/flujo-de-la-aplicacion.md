@@ -416,8 +416,6 @@ comentario que explica qué hace. Tres viven en el `<body>` y sirven a todas las
 | `nested-form` | Formulario del kanji | Agregar y quitar lecturas |
 | `tokens` | Formulario del kanji | Piezas como chips |
 
-(`hello_controller.js` es el ejemplo que genera Rails al crear la app; no se usa.)
-
 ---
 
 ## 10. CSS y JavaScript: de dónde salen
