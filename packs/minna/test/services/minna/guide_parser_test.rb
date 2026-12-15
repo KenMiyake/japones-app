@@ -81,5 +81,48 @@ module Minna
     test "sin el título de la lección avisa" do
       assert_raises(ArgumentError) { GuideParser.new("## 4. Kanji curados").parse }
     end
+
+    test "lee el mapa de la §1: qué cubre, objetivos y el estado de cada punto" do
+      lesson = GuideParser.new(<<~MD).parse
+        # Lección 9 — Mapa
+
+        ## 1. Mapa de la lección
+
+        **Qué cubre.** Oraciones nominales y el tema con は.
+
+        **Al terminar deberías poder:**
+
+        - Presentarte en 4 registros.
+        - Usar も sin confundirlo con と.
+
+        **Mapeo JLPT**
+
+        | Punto | Nivel | Estado para ti |
+        | --- | --- | --- |
+        | N は N です | N5 | 🟢 |
+        | N も | N5 | 🟡 (se cuela tras は: はも ✗) |
+        | Vますたいです | N5 | 🟢 por oído, 🟡 en cortesía (〜たいですか al jefe) |
+        | でした 🔧 | N5 | 🔴 |
+        | Sin estado | N4 | por ver |
+
+        **Qué ya usas por oído.** Texto que no se importa.
+
+        ## 2. Puntos gramaticales
+      MD
+
+      map = lesson.map
+      assert_equal "Oraciones nominales y el tema con は.", map.summary
+      assert_equal [ "Presentarte en 4 registros.", "Usar も sin confundirlo con と." ], map.goals
+      assert_equal [ "green", "yellow", "green", "red", nil ], map.points.map(&:status)
+      assert_equal [ "N は N です", "N5" ], [ map.points.first.point, map.points.first.level ]
+      assert_nil map.points.first.note
+      assert_equal "se cuela tras は: はも ✗", map.points[1].note
+      assert_equal "por oído, 🟡 en cortesía (〜たいですか al jefe)", map.points[2].note
+      assert_equal "por ver", map.points.last.note
+    end
+
+    test "sin §1 el mapa es nil" do
+      assert_nil GuideParser.new("# Lección 9 — Sin mapa\n\n## 2. Gramática\n\nAlgo.\n").parse.map
+    end
   end
 end

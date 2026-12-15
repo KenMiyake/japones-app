@@ -4,14 +4,20 @@ module Minna
   # Lee una lección de la guía (Material-Japones/lecciones/LNN.md) y devuelve sus partes
   # importables. No toca la base de datos: el Importer decide qué crear.
   #
-  # Secciones que entiende: §2 Gramática (el Markdown tal cual, sin su encabezado), §4 Kanji
+  # Secciones que entiende: §1 Mapa (qué cubre, objetivos y el mapeo JLPT con su estado
+  # 🟢 / 🟡 / 🔴), §2 Gramática (el Markdown tal cual, sin su encabezado), §4 Kanji
   # curados, §5 Verbos a dominar, §6 Vocabulario (el bloque "Alta frecuencia", en tabla o en
   # lista) y §12 Checklist.
   class GuideParser
-    Lesson = Data.define(:number, :title, :grammar, :kanji, :verbs, :high_frequency, :checklist)
+    Lesson = Data.define(:number, :title, :map, :grammar, :kanji, :verbs, :high_frequency, :checklist)
+    MapInfo = Data.define(:summary, :goals, :points)
+    MapPointRow = Data.define(:point, :level, :status, :note)
     KanjiRow = Data.define(:character, :meaning_es, :on_text, :kun_text, :compounds, :why_now, :priority, :jlpt)
     Term = Data.define(:raw, :meaning_es, :note)
     ChecklistRow = Data.define(:group, :text, :checked)
+
+    # El primer emoji de la columna «Estado» del mapeo JLPT (§1).
+    MAP_STATUSES = { "🟢" => "green", "🟡" => "yellow", "🔴" => "red" }.freeze
 
     def self.parse_file(path)
       new(File.read(path, encoding: "UTF-8")).parse
@@ -23,7 +29,7 @@ module Minna
 
     def parse
       number, title = heading
-      Lesson.new(number:, title:, grammar: section(2).strip.presence, kanji: kanji_rows, verbs: verb_terms,
+      Lesson.new(number:, title:, map: map_info, grammar: section(2).strip.presence, kanji: kanji_rows, verbs: verb_terms,
                  high_frequency: high_frequency_terms, checklist: checklist_rows)
     end
 
@@ -38,6 +44,32 @@ module Minna
 
     def section(number)
       @markdown[/^##\s+#{number}\.[^\n]*\n(.*?)(?=^##\s+\d+\.|\z)/m, 1].to_s
+    end
+
+    # §1: «**Qué cubre.** texto», la lista bajo «**Al terminar deberías poder:**» y la tabla
+    # «Mapeo JLPT» (Punto | Nivel | Estado). nil si la lección no tiene §1.
+    def map_info
+      text = section(1)
+      return nil if text.strip.empty?
+
+      summary = text[/^\*\*Qué cubre\.?\*\*\s*(.+)$/, 1]&.strip.presence
+      goals_block = text[/^\*\*Al terminar[^\n]*\*\*\s*\n(.*?)(?=^\*\*|\z)/m, 1].to_s
+      goals = goals_block.lines.filter_map { |line| line[/^\s*[-*]\s+(.+)$/, 1]&.strip.presence }
+      points = table_rows(text).filter_map { |row| map_point(row) }
+      MapInfo.new(summary:, goals:, points:)
+    end
+
+    # "🟡 (se cuela tras は: はも ✗)" → status "yellow", nota "se cuela tras は: はも ✗".
+    def map_point(row)
+      point = row["punto"].to_s.strip
+      return nil if point.empty?
+
+      cell = row.find { |key, _| key.start_with?("estado") }&.last.to_s.strip
+      emoji = MAP_STATUSES.keys.min_by { |key| cell.index(key) || cell.length + 1 }
+      status = cell.include?(emoji) ? MAP_STATUSES[emoji] : nil
+      note = status ? cell.sub(emoji, "").strip : cell
+      note = note[1..-2].strip if note.start_with?("(") && note.end_with?(")") && note.count("(") == 1
+      MapPointRow.new(point:, level: row["nivel"].presence, status:, note: note.presence)
     end
 
     # Filas de la primera tabla de un texto, como hashes con los encabezados en minúscula.
