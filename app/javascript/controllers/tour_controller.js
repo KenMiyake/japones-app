@@ -12,13 +12,16 @@ import { Controller } from "@hotwired/stimulus"
 // arrancan solos la primera vez (autostart = su clave); con force, aunque ya se hayan visto
 // (el general pedido desde 私 en otra pantalla llega al inicio con ?tour=general). Una guía de
 // pantalla no arranca sola en la misma visita (sesión del navegador) en que se vio el general:
-// se pospone a la siguiente, para no encadenar recorridos (ficha 0010).
+// se pospone a la siguiente, para no encadenar recorridos (ficha 0010). La excepción es la
+// pantalla a la que lleva el propio recorrido con su botón final (p. ej. la lección de hoy,
+// sin tarjetas): ahí la guía sí arranca, porque ir a ella fue lo que se eligió.
 //
 // El último paso puede llevar `action`: su botón principal pulsa ese elemento (p. ej. el
 // enlace al repaso) en lugar de solo cerrar. Teclado: → o Enter avanza, ← retrocede, Esc cierra.
 const GENERAL = "general"
 const STORAGE_PREFIX = "tutorial:v2:"
 const GENERAL_SEEN_THIS_VISIT = "tutorial:general:seen-this-visit"
+const HANDOFF = "tutorial:handoff" // el botón final llevó a esta pantalla: su guía no se pospone
 const AUTOSTART_DELAY = { general: 3800 } // el general deja terminar la animación de おかえり
 const DEFAULT_DELAY = 700
 
@@ -28,13 +31,19 @@ export default class extends Controller {
   connect() {
     this.onKeydown = this.onKeydown.bind(this)
     this.onResize = () => this.position()
+    // En la vista previa que Turbo pinta desde su caché no se hace nada: enseguida llega la
+    // página de verdad, y es esa la que debe consumir el traspaso.
+    if (document.documentElement.hasAttribute("data-turbo-preview")) return
+
+    const handoff = sessionStorage.getItem(HANDOFF) === "1"
+    sessionStorage.removeItem(HANDOFF)
     const tour = this.autostartValue
     if (!tour || !this.tours[tour]) return
 
     if (this.forceValue) {
       this.clearTourParam()
       this.timeout = setTimeout(() => this.start({ params: { tour } }), DEFAULT_DELAY)
-    } else if (!localStorage.getItem(this.storageKey(tour)) && !this.postponed(tour)) {
+    } else if (!localStorage.getItem(this.storageKey(tour)) && (handoff || !this.postponed(tour))) {
       this.timeout = setTimeout(() => this.start({ params: { tour } }), AUTOSTART_DELAY[tour] ?? DEFAULT_DELAY)
     }
   }
@@ -64,7 +73,10 @@ export default class extends Controller {
     } else {
       const action = this.actionElement
       this.finish()
-      action?.click()
+      if (action) {
+        sessionStorage.setItem(HANDOFF, "1")
+        action.click()
+      }
     }
   }
 

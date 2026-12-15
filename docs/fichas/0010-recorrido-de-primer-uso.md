@@ -60,7 +60,9 @@ hago», «dónde voy» y «cuánto llevo». Son 5 pasos, y el menú se nombra en
   arranca sola**: se abre con «?», como hoy (decisión de Ken).
 - **Una sola capa al empezar:** 5 globos y, después, el repaso de verdad. La guía de la lección
   **no se encadena**: sigue arrancando sola la primera vez que se abre una lección por cuenta
-  propia. Si en esa visita ya se vio el recorrido general, se pospone a la siguiente visita.
+  propia. Si en esa visita ya se vio el recorrido general, se pospone a la siguiente visita,
+  salvo que se llegue a la lección con el botón final del recorrido (el caso sin tarjetas):
+  entonces arranca, porque ir a la lección fue lo que se eligió.
 - En el móvil, los pasos 2 a 4 señalan algo.
 - Salen del recorrido los pasos de Editar, colapsar y 私. Editar ya está en las guías «?» de
   kanji, ficha y plan.
@@ -119,6 +121,10 @@ página.
 - La guía de la lección se pospone si en esa visita ya se vio el recorrido general.
 - Salen del recorrido Editar, colapsar el menú y 私. A quien ya vio el recorrido no se le repite.
 
+**Decidido el 15 de diciembre, después de programarlo:** sin tarjetas, el botón final lleva a la
+lección de hoy, y su guía quedaba pospuesta por haberse visto el general en esa visita. Ken
+decide que en ese caso la guía de la lección sí arranque.
+
 Las preguntas que se plantearon:
 
 1. **¿A', A, B o C?** Recomendación: A'.
@@ -138,7 +144,8 @@ Las preguntas que se plantearon:
       En el móvil también.
 - [ ] El último paso lleva al repaso (o a la lección, sin tarjetas). La guía del repaso no
       arranca sola.
-- [ ] La guía de la lección no arranca en la misma visita en que se vio el recorrido general.
+- [ ] La guía de la lección no arranca en la misma visita en que se vio el recorrido general,
+      salvo si se llega a la lección con el botón final del recorrido.
 - [ ] Los estados límite tienen su texto.
 - [ ] `test/integration/tutorial_test.rb` cubre los `target` nuevos.
 - [ ] Capturas del recorrido a 1440 px y en el móvil, con el paso del libro incluido. Aiko las

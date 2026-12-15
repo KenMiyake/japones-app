@@ -11,7 +11,7 @@ Hay **varios recorridos**, todos en `config/locales/tutorial.es.yml`, bajo `tuto
 | Recorrido | Qué enseña | Cómo se abre |
 |---|---|---|
 | `general` | **Recorrido de primer uso** ([ficha 0010](fichas/0010-recorrido-de-primer-uso.md)): el Inicio (repaso, lección de hoy, libro) en 5 pasos, y acaba con un botón al primer repaso | Solo, la primera vez, en el inicio; y desde 私 → «Ver tutorial general» (fuera del inicio, lleva al inicio y arranca allí) |
-| `lesson` | **Guía de la lección:** kanji → vocabulario → «Estudiar tarjetas» → una tarjeta → «Deshacer» → checklist | Sola, la primera vez que se abre una lección (salvo en la visita en que se vio el general); y con «?» |
+| `lesson` | **Guía de la lección:** kanji → vocabulario → «Estudiar tarjetas» → una tarjeta → «Deshacer» → checklist | Sola, la primera vez que se abre una lección (salvo en la visita en que se vio el general, a menos que se llegue con su botón final); y con «?» |
 | `review`, `kanjis`, `kanji`, `plan` | La guía de esa pantalla | Con el botón **«?»** de la barra superior (o 私 → «Ayuda de esta pantalla») |
 
 - Una vista ofrece su guía con `content_for :page_tour, "<clave>"`. El layout entrega al
@@ -26,7 +26,9 @@ Hay **varios recorridos**, todos en `config/locales/tutorial.es.yml`, bajo `tuto
 - Que un recorrido ya se vio se guarda por recorrido: `localStorage` `tutorial:v2:<clave>:done`.
   `/?tour=general` lo abre aunque ya se haya visto.
 - Una guía de pantalla no arranca sola en la misma visita (`sessionStorage`) en que se vio el
-  general: se pospone, para no encadenar recorridos.
+  general: se pospone, para no encadenar recorridos. La excepción es la pantalla a la que lleva
+  el botón final del general (la lección de hoy, cuando no hay tarjetas): al pulsarlo se deja
+  la marca `tutorial:handoff`, y la página siguiente la consume y arranca su guía.
 - `test/integration/tutorial_test.rb` comprueba los textos de todos los recorridos y que cada
   `target` y cada `open` existan en su pantalla (salvo los que dependen del estado, listados en
   el test).
