@@ -22,8 +22,17 @@ module Minna
       result = import
 
       assert_equal [ "L08" ], result.lessons
-      assert_equal %w[kanji vocabulary checklist], LessonSection.of_lesson(@lesson).ordered.pluck(:key)
+      assert_equal %w[kanji vocabulary checklist grammar], LessonSection.of_lesson(@lesson).ordered.pluck(:key)
       assert_equal "Prueba de importación", @lesson.reload.title
+    end
+
+    test "importa la gramática (§2) y no pisa la que ya se editó" do
+      import
+      assert_includes section("grammar").body, "この 本は おもしろいです。"
+
+      section("grammar").update!(body: "Editada en la app")
+      import
+      assert_equal "Editada en la app", section("grammar").reload.body
     end
 
     test "las entradas de kanji se enlazan con los kanji que existen" do

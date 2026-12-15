@@ -5,7 +5,7 @@ module Minna
   # propio modelo (sectionable) con delegated_type: agregar un tipo de sección es agregar
   # un modelo, su partial y su nombre a TYPES. Ver docs/decisions/0005.
   class LessonSection < ApplicationRecord
-    TYPES = %w[Minna::KanjiSection Minna::VocabularySection Minna::ChecklistSection].freeze
+    TYPES = %w[Minna::KanjiSection Minna::VocabularySection Minna::ChecklistSection Minna::GrammarSection].freeze
 
     belongs_to :lesson
     delegated_type :sectionable, types: TYPES, dependent: :destroy

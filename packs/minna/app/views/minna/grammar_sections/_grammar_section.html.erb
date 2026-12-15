@@ -1,0 +1,12 @@
+<%# Gramática de la lección (§2), como texto. Cada bloque de la guía es un párrafo; los
+    saltos de línea dentro de un bloque (ejemplos numerados) se conservan. %>
+<% paragraphs = grammar_section.paragraphs %>
+<% if paragraphs.any? %>
+  <div class="max-w-prose space-y-4 text-base leading-relaxed text-sumi/90" lang="ja">
+    <% paragraphs.each do |paragraph| %>
+      <p class="whitespace-pre-line"><%= paragraph %></p>
+    <% end %>
+  </div>
+<% else %>
+  <p class="text-sm text-nezumi">Esta lección aún no tiene gramática en la guía.</p>
+<% end %>

@@ -19,7 +19,9 @@ module Minna
     SECTIONS = [
       { key: "kanji", title: "Kanji", type: KanjiSection },
       { key: "vocabulary", title: "Vocabulario", type: VocabularySection },
-      { key: "checklist", title: "Checklist", type: ChecklistSection }
+      { key: "checklist", title: "Checklist", type: ChecklistSection },
+      # Al final: las secciones ya importadas conservan su posición.
+      { key: "grammar", title: "Gramática", type: GrammarSection }
     ].freeze
 
     Result = Data.define(:lessons, :entries_created, :words_created, :kanji_completed, :word_cards_created, :warnings)
@@ -66,6 +68,7 @@ module Minna
       import_kanji(sections["kanji"], guide.kanji, lesson)
       import_vocabulary(sections["vocabulary"], guide, lesson)
       import_checklist(sections["checklist"], guide.checklist)
+      import_grammar(sections["grammar"], guide.grammar)
     end
 
     def import_kanji(section, rows, lesson)
@@ -172,6 +175,11 @@ module Minna
         end
       end
       ->(character, okurigana) { guide.dig(character, okurigana) || ReadingResolver.registered_kun(character, okurigana) }
+    end
+
+    # Solo si está vacía: no pisa lo que se haya editado.
+    def import_grammar(section, text)
+      section.update!(body: text) if section.body.blank? && text.present?
     end
 
     def import_checklist(section, rows)
