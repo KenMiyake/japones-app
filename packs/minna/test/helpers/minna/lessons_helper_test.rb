@@ -4,6 +4,7 @@ require "test_helper"
 
 module Minna
   class LessonsHelperTest < ActionView::TestCase
+    include GrammarHelper
     test "convierte la furigana de la guía en ruby" do
       assert_equal "お<ruby>父<rt>とう</rt></ruby>さん", furigana("お父[とう]さん")
     end
@@ -51,6 +52,38 @@ module Minna
 
     test "grammar_inline escapa cualquier otro HTML" do
       assert_equal "&lt;script&gt;alert(1)&lt;/script&gt; <strong>x</strong>", grammar_inline("<script>alert(1)</script> **x**")
+    end
+
+    test "grammar_inline pone la furigana y la itálica" do
+      assert_equal "<ruby>私<rt>わたし</rt></ruby>は <em>Watashi wa</em>", grammar_inline("私[わたし]は *Watashi wa*")
+    end
+
+    test "grammar_html: una tabla con cabecera, sin la fila de guiones" do
+      html = grammar_html([ "| Punto | Nivel |\n| --- | --- |\n| N は N です | N5 |" ])
+
+      assert_includes html, "<thead>"
+      assert_includes html, ">Punto</th>"
+      assert_includes html, ">N は N です</td>"
+      assert_not_includes html, "---"
+    end
+
+    test "grammar_html: listas numeradas y con guiones, y títulos" do
+      html = grammar_html([ "### 2.1 N1 は N2 です", "1. 私[わたし]は学生[がくせい]です。\n2. マリアさんです。", "- uno\n- dos" ])
+
+      assert_includes html, "<h3"
+      assert_includes html, ">2.1 N1 は N2 です</h3>"
+      assert_includes html, "<ol"
+      assert_includes html, "<ruby>学生<rt>がくせい</rt></ruby>"
+      assert_includes html, "<ul"
+      assert_includes html, ">dos</li>"
+    end
+
+    test "grammar_html escapa el HTML de la guía" do
+      html = grammar_html([ "<script>alert(1)</script>", "| <b>a</b> |\n| --- |\n| x |" ])
+
+      assert_not_includes html, "<script>"
+      assert_not_includes html, "<b>"
+      assert_includes html, "&lt;script&gt;"
     end
 
     test "deja igual los corchetes que no son furigana" do

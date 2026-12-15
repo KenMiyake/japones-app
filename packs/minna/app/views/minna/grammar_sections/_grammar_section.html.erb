@@ -1,16 +1,9 @@
-<%# Gramática de la lección (§2), como texto. Cada bloque de la guía es un párrafo; los
-    saltos de línea dentro de un bloque (ejemplos numerados) se conservan. Un bloque que
-    empieza con «#» es el título de un punto de gramática. %>
+<%# Gramática de la lección (§2): títulos, tablas, listas y párrafos de la guía, con su
+    furigana (Minna::GrammarHelper). %>
 <% paragraphs = grammar_section.paragraphs %>
 <% if paragraphs.any? %>
-  <div class="max-w-prose space-y-4 text-base leading-relaxed text-sumi/90" lang="ja">
-    <% paragraphs.each do |paragraph| %>
-      <% if (heading = paragraph[/\A#+\s+(.+)\z/, 1]) %>
-        <h3 class="pt-4 text-lg font-bold text-sumi first:pt-0"><%= grammar_inline(heading) %></h3>
-      <% else %>
-        <p class="whitespace-pre-line"><%= grammar_inline(paragraph) %></p>
-      <% end %>
-    <% end %>
+  <div class="max-w-3xl space-y-4 text-base leading-relaxed text-sumi/90" lang="ja">
+    <%= grammar_html(paragraphs) %>
   </div>
 <% else %>
   <p class="text-sm text-nezumi">Esta lección aún no tiene gramática en la guía.</p>
