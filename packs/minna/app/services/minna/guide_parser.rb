@@ -4,10 +4,11 @@ module Minna
   # Lee una lección de la guía (Material-Japones/lecciones/LNN.md) y devuelve sus partes
   # importables. No toca la base de datos: el Importer decide qué crear.
   #
-  # Secciones que entiende: §4 Kanji curados, §5 Verbos a dominar, §6 Vocabulario (el bloque
-  # "Alta frecuencia", en tabla o en lista) y §12 Checklist.
+  # Secciones que entiende: §2 Gramática (el Markdown tal cual, sin su encabezado), §4 Kanji
+  # curados, §5 Verbos a dominar, §6 Vocabulario (el bloque "Alta frecuencia", en tabla o en
+  # lista) y §12 Checklist.
   class GuideParser
-    Lesson = Data.define(:number, :title, :kanji, :verbs, :high_frequency, :checklist)
+    Lesson = Data.define(:number, :title, :grammar, :kanji, :verbs, :high_frequency, :checklist)
     KanjiRow = Data.define(:character, :meaning_es, :on_text, :kun_text, :compounds, :why_now, :priority, :jlpt)
     Term = Data.define(:raw, :meaning_es, :note)
     ChecklistRow = Data.define(:group, :text, :checked)
@@ -22,7 +23,7 @@ module Minna
 
     def parse
       number, title = heading
-      Lesson.new(number:, title:, kanji: kanji_rows, verbs: verb_terms,
+      Lesson.new(number:, title:, grammar: section(2).strip.presence, kanji: kanji_rows, verbs: verb_terms,
                  high_frequency: high_frequency_terms, checklist: checklist_rows)
     end
 

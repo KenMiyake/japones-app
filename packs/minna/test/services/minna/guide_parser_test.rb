@@ -58,6 +58,26 @@ module Minna
       assert_equal "Leo 人 sin furigana.", rows.first.text
     end
 
+    test "lee la gramática de la §2 como Markdown, sin su encabezado" do
+      lesson = GuideParser.new(<<~MD).parse
+        # Lección 9 — Gramática
+
+        ## 2. Gramática
+
+        ### は y が
+
+        1. わたしは学生です。 — Soy estudiante.
+
+        ## 3. Otra sección
+      MD
+
+      assert_equal "### は y が\n\n1. わたしは学生です。 — Soy estudiante.", lesson.grammar
+    end
+
+    test "sin §2 la gramática es nil" do
+      assert_nil GuideParser.new("# Lección 9 — Sin gramática\n\n## 4. Kanji curados\n").parse.grammar
+    end
+
     test "sin el título de la lección avisa" do
       assert_raises(ArgumentError) { GuideParser.new("## 4. Kanji curados").parse }
     end
