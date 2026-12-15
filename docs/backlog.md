@@ -1,6 +1,6 @@
 # Backlog
 
-Trabajo futuro, ordenado por prioridad. Nada de esto está implementado todavía.
+Trabajo futuro, ordenado por prioridad. Lo ya hecho queda marcado con ✅ y su estado.
 
 ## Contexto: integración con la guía de Minna
 
@@ -48,8 +48,8 @@ Con Docker encendido (`docker compose up -d`), comprobar lo que quedó sin verif
 | 4 | Desplazar el plan | Media | ✅ Hecho (por día: «Me atrasé / adelanté N días») |
 | 5 | Vista de kanji difíciles ("sanguijuelas") | Media | ✅ Hecho (`/difficult`) |
 | 6 | Pack Minna no Nihongo (fases a–g) | Media | En curso: 6a y 6b hechas (lector de lecciones y tarjetas de la lección) |
-| 7 | Avance por lecciones ([ADR 0009](decisions/0009-avance-por-lecciones.md)) | Alta | Por hacer: ficha con bocetos antes de programar |
-| 8 | Tutoriales por funcionalidad | Media | En curso: guía de la lección y «?» por pantalla hechos; falta el de primer uso |
+| 7 | Avance por lecciones ([ADR 0009](decisions/0009-avance-por-lecciones.md)) | Alta | ✅ Hecho (PR #18, [ficha 0009](fichas/0009-inicio-y-leccion-como-unidad.md)) |
+| 8 | Tutoriales por funcionalidad | Media | En curso: guía de la lección y «?» por pantalla hechos; el de primer uso, en [ficha 0010](fichas/0010-recorrido-de-primer-uso.md) |
 
 ---
 
@@ -257,8 +257,10 @@ escribirán en la app.
 
 ## 7. Avance por lecciones (ADR 0009)
 
-**Prioridad:** alta. Directriz de Ken: el avance principal se organiza por lecciones, no por
-semanas. Antes de programar, una ficha con bocetos que resuelva:
+**Prioridad:** alta. **Estado:** hecho en el PR #18, con los ajustes de Aiko, según la
+[ficha 0009](fichas/0009-inicio-y-leccion-como-unidad.md) (decidida por Ken el 6 de diciembre).
+Directriz de Ken: el avance principal se organiza por lecciones, no por semanas. La ficha
+resolvió:
 
 - Inicio (D1): qué muestra al abrir la app (repaso como acción principal y la lección en curso).
 - La lección como unidad en la interfaz (D2): la barra superior dice «L05», no «S2», y las semanas
@@ -284,7 +286,7 @@ Criterios de aceptación:
 - [x] Ken elige el enfoque (o ambos) y su orden.
 - [x] Guía de la lección (abre cada pestaña, arranca sola la primera vez).
 - [x] «?» con la guía de cada pantalla principal (repaso, lista y ficha de kanji, plan).
-- [ ] Recorrido de primer uso (tras el ADR 0009).
+- [ ] Recorrido de primer uso: [ficha 0010](fichas/0010-recorrido-de-primer-uso.md), decidida el 15 de diciembre.
 - [x] Cada tutorial se puede volver a lanzar desde el menú de usuario (私).
 - [x] Los textos están en los archivos de traducción, como el tutorial actual ([cómo](tutorial-e-i18n.md)).
 
@@ -343,7 +345,8 @@ Opciones, de más a menos efecto:
 ## 12. Furigana según la lección (idea de Ken, 6 de diciembre)
 
 **Prioridad:** por decidir. **Estado:** idea, falta una ficha. Ya existe el furigana del menú,
-con su interruptor en el menú 私 (decisión de Ken: activado por defecto).
+con su ajuste de tres estados en el menú 私: al pasar el ratón (por defecto desde el PR #23),
+siempre o nunca.
 
 - En cada lección, poner furigana automático a los kanji que **todavía no se espera que sepas**:
   los de lecciones posteriores o los que no están en el plan. Los que ya tocan se leen sin ayuda.

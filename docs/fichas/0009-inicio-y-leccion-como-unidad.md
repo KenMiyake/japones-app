@@ -1,7 +1,8 @@
 # Ficha: Inicio por lecciones y la lección como unidad (ADR 0009)
 
 - **Fecha:** 6 de diciembre de 2026
-- **Estado:** decidida por Ken el 6 de diciembre (1A, 2a, 3a, 4c, 5 sí). Se programa.
+- **Estado:** decidida por Ken el 6 de diciembre (1A, 2a, 3a, 4c, 5 sí). Programada en el
+  PR #18, con los ajustes de Aiko (`ff3113d`).
 - **Origen:** [ADR 0009](../decisions/0009-avance-por-lecciones.md) y las decisiones de Ken del
   6 de diciembre ([`decisiones.md`](../diseno/decisiones.md)). La propuesta del Inicio es de
   Haruki (interacción), a partir de la captura del Inicio actual.
@@ -126,11 +127,11 @@ Las opciones que se plantearon:
      («Faltan 2 tarjetas por ver»), y una lección sin contenido nunca está hecha.
 5. **Kanji sin lección en la cola:** ¿toman la primera lección de su semana, como se propone?
 
-## Criterios de aceptación (después de decidir)
+## Criterios de aceptación
 
-- [ ] El Inicio muestra el repaso, la lección que toca con sus 4 accesos y el avance del libro.
-- [ ] La barra superior dice «L05» y enlaza a la lección que toca.
-- [ ] Los kanji nuevos entran en el orden de las lecciones; los tests de `CardSync` lo cubren.
-- [ ] La lección muestra si está hecha o qué le falta.
-- [ ] Aiko revisa las capturas del Inicio a 1440 px, incluida la legibilidad de la tira de 25.
-- [ ] Al acabar, el recorrido de primer uso (backlog §8).
+- [x] El Inicio muestra el repaso, la lección que toca con sus 4 accesos y el avance del libro.
+- [x] La barra superior dice «L05» y enlaza a la lección que toca (hoy, «今日の課», PR #20).
+- [x] Los kanji nuevos entran en el orden de las lecciones; los tests de `CardSync` lo cubren.
+- [x] La lección muestra si está hecha o qué le falta.
+- [x] Aiko revisa las capturas del Inicio a 1440 px, incluida la legibilidad de la tira de 25.
+- [ ] Al acabar, el recorrido de primer uso (backlog §8): [ficha 0010](0010-recorrido-de-primer-uso.md).
