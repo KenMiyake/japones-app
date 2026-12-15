@@ -22,7 +22,7 @@ module Minna
       result = import
 
       assert_equal [ "L08" ], result.lessons
-      assert_equal %w[kanji vocabulary checklist grammar], LessonSection.of_lesson(@lesson).ordered.pluck(:key)
+      assert_equal %w[kanji vocabulary checklist grammar map], LessonSection.of_lesson(@lesson).ordered.pluck(:key)
       assert_equal "Prueba de importación", @lesson.reload.title
     end
 
@@ -33,6 +33,20 @@ module Minna
       section("grammar").update!(body: "Editada en la app")
       import
       assert_equal "Editada en la app", section("grammar").reload.body
+    end
+
+    test "importa el mapa (§1) y no pisa el estado que se cambió en la app" do
+      import
+      map = section("map")
+      assert_equal "Adjetivos y cómo describir cosas.", map.summary
+      assert_equal [ "Describir un objeto con un adjetivo.", "Negar un adjetivo い." ], map.goals
+      assert_equal %w[green yellow red], map.points.map(&:status)
+      assert_equal "dices いじゃない", map.points.second.note
+
+      map.points.first.update!(status: "yellow")
+      import
+      assert_equal %w[yellow yellow red], map.reload.points.map(&:status)
+      assert_equal 3, map.points.count
     end
 
     test "las entradas de kanji se enlazan con los kanji que existen" do
@@ -99,7 +113,7 @@ module Minna
       item = section("checklist").items.first
       item.check!(true)
 
-      counts = -> { [ LessonSection, KanjiEntry, VocabularyEntry, ChecklistItem, KanjiStudy::Word ].map(&:count) }
+      counts = -> { [ LessonSection, KanjiEntry, VocabularyEntry, ChecklistItem, MapPoint, KanjiStudy::Word ].map(&:count) }
       before = counts.call
       result = import
 

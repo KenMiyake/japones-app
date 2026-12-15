@@ -33,6 +33,10 @@ module Minna
       assert_select "section#vocabulary li", text: /sin lectura/, count: 0
       assert_select "section#checklist", /1 de 3/
       assert_select "section#checklist [data-edit-only]", count: 0
+      assert_select "section#grammar h3", "い-adjetivos"
+      assert_select "section#map", /Adjetivos y cómo describir cosas/
+      assert_select "section#map li[id^=map_point_]", count: 3
+      assert_select "section#map li", text: /Pendiente/, count: 1
     end
 
     test "las secciones son pestañas accesibles y, sin JavaScript, se ven todas" do
@@ -40,8 +44,8 @@ module Minna
 
       get lesson_path(lessons(:l08))
 
-      assert_select "[role=tablist] a[role=tab]", count: 4 do |tabs|
-        assert_equal %w[Kanji Vocabulario Tarjetas Checklist], tabs.map(&:text)
+      assert_select "[role=tablist] a[role=tab]", count: 6 do |tabs|
+        assert_equal %w[Kanji Vocabulario Tarjetas Checklist Gramática Mapa], tabs.map(&:text)
       end
       assert_select "a[role=tab][aria-selected=true]", count: 1
       assert_select "a#tab-kanji[href='#kanji'][aria-controls=kanji][aria-selected=true][tabindex='0']"
@@ -49,9 +53,9 @@ module Minna
       assert_select "section#kanji[role=tabpanel][aria-labelledby=tab-kanji]"
       assert_select "section#tarjetas[role=tabpanel][aria-labelledby=tab-tarjetas]"
       # El servidor oculta los paneles no elegidos; sin JavaScript, el <noscript> los muestra.
-      assert_select "section[role=tabpanel]", count: 4
+      assert_select "section[role=tabpanel]", count: 6
       assert_select "section#kanji[data-tab-inactive]", count: 0
-      assert_select "section[role=tabpanel][data-tab-inactive]", count: 3
+      assert_select "section[role=tabpanel][data-tab-inactive]", count: 5
       assert_select "noscript", /\[data-tab-inactive\] *\{ *display: *block/
     end
 

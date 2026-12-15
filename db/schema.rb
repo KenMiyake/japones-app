@@ -11,7 +11,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_000100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -175,6 +175,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_000000) do
     t.index ["sectionable_type", "sectionable_id"], name: "index_minna_lesson_sections_on_sectionable", unique: true
   end
 
+  create_table "minna_map_points", force: :cascade do |t|
+    t.bigint "map_section_id", null: false
+    t.text "point", null: false
+    t.string "level"
+    t.string "status"
+    t.text "note"
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["map_section_id", "point"], name: "index_minna_map_points_on_map_section_id_and_point", unique: true
+    t.index ["map_section_id"], name: "index_minna_map_points_on_map_section_id"
+  end
+
+  create_table "minna_map_sections", force: :cascade do |t|
+    t.text "summary"
+    t.text "goals", default: [], null: false, array: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "minna_vocabulary_entries", force: :cascade do |t|
     t.bigint "vocabulary_section_id", null: false
     t.bigint "word_id"
@@ -289,6 +309,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_000000) do
   add_foreign_key "minna_kanji_entries", "kanjis", on_delete: :nullify
   add_foreign_key "minna_kanji_entries", "minna_kanji_sections", column: "kanji_section_id", on_delete: :cascade
   add_foreign_key "minna_lesson_sections", "lessons", on_delete: :cascade
+  add_foreign_key "minna_map_points", "minna_map_sections", column: "map_section_id", on_delete: :cascade
   add_foreign_key "minna_vocabulary_entries", "minna_vocabulary_sections", column: "vocabulary_section_id", on_delete: :cascade
   add_foreign_key "minna_vocabulary_entries", "words", on_delete: :nullify
   add_foreign_key "srs_reviews", "srs_cards", column: "card_id", on_delete: :cascade

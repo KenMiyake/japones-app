@@ -5,7 +5,8 @@ module Minna
   #
   #   Minna::Importer.call(source_dir: "/material-japones")
   #
-  # Por cada lección crea sus secciones (Kanji, Vocabulario, Checklist, Gramática) y sus entradas.
+  # Por cada lección crea sus secciones (Kanji, Vocabulario, Checklist, Gramática, Mapa) y sus
+  # entradas.
   # Es idempotente y no destructivo, como los seeds: crea lo que falta y nunca sobrescribe
   # lo que ya existe (ni lo editado en la app, ni las casillas marcadas). Así se puede
   # volver a correr cuando la guía tenga lecciones nuevas.
@@ -21,7 +22,8 @@ module Minna
       { key: "vocabulary", title: "Vocabulario", type: VocabularySection },
       { key: "checklist", title: "Checklist", type: ChecklistSection },
       # Al final: las secciones ya importadas conservan su posición.
-      { key: "grammar", title: "Gramática", type: GrammarSection }
+      { key: "grammar", title: "Gramática", type: GrammarSection },
+      { key: "map", title: "Mapa", type: MapSection }
     ].freeze
 
     Result = Data.define(:lessons, :entries_created, :words_created, :kanji_completed, :word_cards_created, :warnings)
@@ -69,6 +71,7 @@ module Minna
       import_vocabulary(sections["vocabulary"], guide, lesson)
       import_checklist(sections["checklist"], guide.checklist)
       import_grammar(sections["grammar"], guide.grammar)
+      import_map(sections["map"], guide.map)
     end
 
     def import_kanji(section, rows, lesson)
@@ -180,6 +183,24 @@ module Minna
     # Solo si está vacía: no pisa lo que se haya editado.
     def import_grammar(section, text)
       section.update!(body: text) if section.body.blank? && text.present?
+    end
+
+    # Resumen y objetivos, solo si están vacíos. Los puntos que faltan se crean; los que ya
+    # existen no se tocan, para no pisar el estado (🟢 / 🟡 / 🔴) que se cambie en la app.
+    def import_map(section, map)
+      return unless map
+
+      section.summary = map.summary if section.summary.blank?
+      section.goals = map.goals if section.goals.blank?
+      section.save! if section.changed?
+
+      map.points.each_with_index do |row, position|
+        point = section.points.find_or_initialize_by(point: row.point)
+        next if point.persisted?
+
+        point.update!(level: row.level, status: row.status, note: row.note, position:)
+        @entries_created += 1
+      end
     end
 
     def import_checklist(section, rows)
