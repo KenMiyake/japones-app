@@ -138,6 +138,130 @@ card.reviews.last       # el repaso, con el estado previo
 s.undo!(card)           # vuelve a "new"
 ```
 
+## Por dentro
+
+Cómo funciona `srs` por debajo de su API. Lo general de Rails está en la serie
+[Por dentro](../../docs/por-dentro/README.md). El recorrido de un repaso, request a request,
+está en el [README](../../README.md#cómo-funciona-por-dentro-un-día-de-estudio).
+
+### El modelo de datos
+
+```mermaid
+erDiagram
+    REVIEWABLE ||--o{ SRS_CARDS : "reviewable_type + reviewable_id"
+    SRS_CARDS ||--o{ SRS_REVIEWS : "card_id (on_delete cascade)"
+    SRS_CARDS {
+        string reviewable_type "KanjiStudy::Kanji, KanjiStudy::Word…"
+        bigint reviewable_id
+        string card_type "read, write, distinguish"
+        string state "new, learning, review, relearning (CHECK)"
+        datetime due_at "cuándo vence"
+        float stability "días hasta caer al 90 % de recuerdo"
+        float difficulty "1–10"
+        integer reps
+        integer lapses "veces olvidada"
+        integer new_rank "orden de entrada; null = fuera de la cola de nuevas"
+    }
+    SRS_REVIEWS {
+        string rating "again, hard, good, easy"
+        datetime reviewed_at
+        string state "estado ANTES de responder"
+        float stability "ídem"
+        datetime due_at "ídem"
+    }
+```
+
+Las garantías que da la base, aunque el código falle:
+
+| Garantía | Cómo |
+|---|---|
+| Una tarjeta por repasable y tipo | Índice único `(reviewable_type, reviewable_id, card_type)`. `Card.for(kanji, :read)` hace `find_or_create_by` sobre él |
+| Un estado válido | `CHECK state IN ('new','learning','review','relearning')` |
+| Borrar una tarjeta borra su historial | `srs_reviews.card_id` con `on_delete: :cascade` |
+| La cola es rápida | Índices en `due_at` (vencidas) y en `(state, new_rank)` (nuevas) |
+
+La relación con lo que se repasa es **polimórfica**, así que no puede haber una clave foránea
+hacia `kanjis` ni hacia `words`. Ese es el precio de que `srs` sea genérico
+([capítulo 3](../../docs/por-dentro/03-datos.md#37-asociaciones-polimórficas-y-delegated_type)).
+La limpieza la hace cada dominio: `has_many :srs_cards, as: :reviewable, dependent: :destroy`.
+
+### Por qué cada repaso guarda el estado anterior
+
+Un repaso no guarda solo la respuesta: guarda **cómo estaba la tarjeta antes**. Eso permite
+dos cosas:
+
+1. **Deshacer sin recalcular.** `undo!` le pasa ese estado a `fsrs.rollback` y la tarjeta
+   vuelve exactamente a donde estaba. Es el patrón ***Memento*** (GoF): guardar una instantánea
+   para poder volver a ella.
+2. **Reconstruir la historia.** Con la secuencia de repasos se puede volver a simular una
+   tarjeta, o recalibrar FSRS con otros parámetros.
+
+### Datos que se calculan, no se guardan
+
+| Dato | Cómo se obtiene | Por qué no es una columna |
+|---|---|---|
+| «Difícil» (*leech*) | `lapses >= 2` o un `again` en los últimos 7 días (`Card.leeches`) | Si fuera un estado, habría que mantenerlo al deshacer. Calculado, deshacer un repaso lo deshace solo |
+| La cola de hoy | `ReviewQueue`, en cada request | Depende de la hora: lo que vence a las 15:00 no estaba vencido a las 14:59 |
+| Los intervalos de los botones | `Scheduler#preview`, simulando las 4 respuestas sin guardar nada | Cambian con cada repaso |
+
+La regla general es **una sola fuente de verdad**. Lo derivable se calcula, salvo que
+calcularlo sea caro. Guardar un dato derivado obliga a mantenerlo sincronizado, y es fácil
+equivocarse al hacerlo.
+
+### El tiempo
+
+- `due_at` y `reviewed_at` se guardan en **UTC**, como todo `datetime` en Rails.
+- «Hoy» se calcula en la zona de la app: `now.beginning_of_day..now.end_of_day`, con
+  `Time.current` en Santiago (`config.time_zone`). Así el cupo diario se reinicia a medianoche
+  de Santiago, no de Greenwich.
+- Todos los servicios aceptan `now:` (`ReviewQueue.new(now:)`, `review!(card, rating, now:)`).
+  Los tests fijan el reloj (`travel_to`) o pasan una hora concreta. Una dependencia del reloj
+  que se puede **inyectar** hace el código determinista y fácil de probar.
+
+### Deshacer con seguridad: ids firmados y bloqueo
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant L as Lección (LastReviewComponent)
+    participant C as ReviewUndosController
+    participant S as Scheduler
+    participant DB as PostgreSQL
+
+    L->>L: review.signed_id(purpose: :undo, expires_in: …)
+    Note over L: id firmado con secret_key_base:<br/>no se puede fabricar otro
+    L->>C: POST /review/undo, review=«firmado», return_to=/lessons/L05
+    C->>C: Review.find_signed(…, purpose: :undo)
+    C->>S: undo!(card, review:)
+    S->>DB: SELECT … FOR UPDATE (la tarjeta)
+    S->>DB: ¿el último repaso de la tarjeta sigue siendo este?
+    alt sí
+        S->>DB: DELETE el repaso, UPDATE la tarjeta al estado previo
+    else no (otra pestaña respondió después)
+        S-->>C: nil → «No hay repasos para deshacer.»
+    end
+```
+
+- **`signed_id`** firma el id con una clave del servidor (`MessageVerifier` y `secret_key_base`).
+  Cambiar el número en el formulario no sirve: la firma no cuadraría. El `purpose` impide
+  reutilizar un id firmado para otra cosa.
+- **El bloqueo pesimista** (`with_lock`) serializa dos «Deshacer» simultáneos: el segundo
+  espera y, al entrar, ve que ya no hay nada que deshacer.
+
+### Por qué `Scheduler` es la única puerta a FSRS
+
+FSRS (*Free Spaced Repetition Scheduler*) es el algoritmo moderno de Anki. Modela cada recuerdo
+con **estabilidad** (cuánto aguanta) y **dificultad**, y programa el siguiente repaso para
+cuando la probabilidad de recordar caiga al 90 % (`request_retention`). `Srs::Scheduler`
+envuelve la gema `fsrs_ruby` (patrón **Adapter**):
+
+- traduce `Srs::Card` al objeto de la gema y de vuelta (`to_fsrs`, `card_attributes`);
+- fija los parámetros de la app (`DEFAULTS`);
+- es el único archivo que nombra la gema (`FsrsRuby`) en todo el código.
+
+Si mañana se cambia de gema, o se escribe el algoritmo a mano, solo cambia ese archivo
+([ADR 0004](../../docs/decisions/0004-repaso-propio-con-fsrs.md)).
+
 ## Tests
 
 `packs/srs/test/`: modelo, adaptador, cola, registro de caras, la tarjeta y la pantalla de repaso. Usan `Lesson` de `core` como "repasable" para no

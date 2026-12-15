@@ -67,13 +67,13 @@ Los controladores de Stimulus viven en `app/javascript/controllers/` (se compart
 
 | Qué | Tarjetas | Orden de entrada (`new_rank`) |
 |---|---|---|
-| Kanji del plan | **Leer** (`read`) y **Escribir** (`write`) | Semana, posición del kanji, Leer antes que Escribir (S1 · 1 → `10010`, `10011`) |
+| Kanji del plan | **Leer** (`read`) y **Escribir** (`write`) | Lección, semana, posición del kanji, Leer antes que Escribir ([ADR 0009](../../docs/decisions/0009-avance-por-lecciones.md); detalle en [Por dentro](#el-orden-de-entrada-new_rank)) |
 | Kanji de referencia (sin semana) | Ninguna | — |
 | Grupo para distinguir en modo *tarjeta* | **Distinguir** (`distinguish`) | Después de los kanji de su semana |
 
 Cuándo se sincronizan (callbacks):
 
-- **Kanji:** al crearse en una semana o al cambiar de semana o de posición. Si sale del plan,
+- **Kanji:** al crearse en una semana o al cambiar de semana, de lección o de posición. Si sale del plan,
   se borran sus tarjetas nunca repasadas (las que tienen historial se conservan).
 - **Sabidos:** al marcar un kanji, sus tarjetas nuevas pasan a *en repaso* con
   `Srs::Scheduler#mark_known!`, repartidas en los próximos 7 días (sin registrar repasos).
@@ -149,6 +149,127 @@ La importación no recuerda lo que hizo antes. Por eso:
 `db/seeds/confusable_groups.csv` y `ConfusableGroupSeeder` se retiraron (quedan en el
 historial de git): los grupos salen del §5 de la guía y, lo que la guía no trae, de
 `confusable_groups_extra.csv`. Se pueden seguir creando y editando en la app.
+
+## Por dentro
+
+Cómo funciona `kanji_study` por debajo de sus pantallas. Lo general de Rails está en la serie
+[Por dentro](../../docs/por-dentro/README.md).
+
+### Al arrancar
+
+Dos initializers, los dos en `to_prepare` porque los registros se vacían con cada recarga en
+desarrollo ([capítulo 1](../../docs/por-dentro/01-arranque.md#17-desarrollo-recargar-el-código-sin-reiniciar)):
+
+| Initializer | Llena el hueco de… | Para que… |
+|---|---|---|
+| `plan_week_sections.rb` | `PlanWeekSections` (core) | La página de una semana muestre sus kanji y sus familias |
+| `srs_card_faces.rb` | `Srs::CardFaces` (srs) | La tarjeta de repaso de un kanji se dibuje con `KanjiCardFacesComponent` |
+
+`kanji_study` depende de `core` y de `srs`, y les **entrega** su contenido por registro.
+Ninguno de los dos lo conoce.
+
+### Lo que pasa al guardar un kanji
+
+Guardar un kanji desencadena varias cosas. Este es el orden real de los callbacks de
+`KanjiStudy::Kanji`:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant F as Formulario o importación
+    participant K as Kanji
+    participant DB as PostgreSQL
+    participant W as Word
+    participant CS as CardSync
+    participant S as srs (Card, Scheduler)
+
+    F->>K: kanji.update(on_readings_text: "ショク、ジキ", component_tokens: […], plan_week: S3)
+    K->>K: before_validation: apply_readings_text<br/>(texto → filas KanjiReading)
+    K->>K: validaciones (un carácter Han, on en katakana…)
+    K->>K: before_save: sync_components<br/>(crea las piezas nuevas)
+    K->>DB: UPDATE kanjis …
+    alt cambió el carácter
+        K->>W: relink_words: link_kanjis! de cada palabra que lo contiene
+    end
+    alt es nuevo o cambió semana, lección o posición
+        K->>CS: sync_cards → CardSync.sync_kanji(self)
+        CS->>S: Card.for(kanji, :read / :write) + new_rank
+        CS->>S: si está en Sabidos: Scheduler#mark_known!
+    end
+    K->>DB: COMMIT (todo en la misma transacción)
+```
+
+- **Atributos virtuales.** `on_readings_text=` y `component_tokens=` no son columnas: guardan
+  el texto en una variable de instancia, y un callback lo convierte en filas al guardar. Así
+  el formulario trabaja con texto (`ショク、ジキ`) y el modelo con registros.
+- **Todo en una transacción.** Los callbacks `after_save` corren dentro de la transacción del
+  guardado: si `CardSync` falla, el kanji tampoco se guarda.
+- **Solo cuando hace falta.** Los `if:` con *dirty tracking*
+  (`saved_change_to_plan_week_id?`) evitan rehacer tarjetas cuando solo cambió la mnemotecnia.
+
+### El orden de entrada: `new_rank`
+
+`srs` saca las tarjetas nuevas por `new_rank`, y es `kanji_study` quien lo calcula:
+
+```
+new_rank = ((lección × 100 + posición de la semana) × 1000 + posición del kanji) × 10 + (0 Leer | 1 Escribir)
+```
+
+| Kanji | Lección | Semana | Posición | Leer | Escribir |
+|---|---|---|---|---|---|
+| Caso | Lección | Semana (posición) | Posición del kanji | Leer | Escribir |
+|---|---|---|---|---|---|
+| Primer kanji de L05, en S2 | L05 | S2 (2) | 1 | 5 020 010 | 5 020 011 |
+| Cuarto kanji de S3, sin lección | L06 (la primera de S3) | S3 (3) | 4 | 6 030 040 | 6 030 041 |
+
+- Es un **orden lexicográfico en un solo número**: primero manda la lección, después la
+  semana, después la posición. Cada nivel tiene sitio de sobra (100 semanas, 1000 posiciones).
+- Un kanji sin lección toma **la primera lección de su semana**. Un kanji sin posición usa
+  899 (`GROUPS_OFFSET - 1`).
+- Las familias en modo tarjeta toman la **última** lección de su semana y una posición de 900
+  en adelante (`GROUPS_OFFSET`). Así entran después de todos los kanji de esa semana
+  (`CardSync#sync_group`).
+- Como el número se recalcula al cambiar la lección, la semana o la posición, la cola se
+  reordena sola. Nunca se edita a mano.
+
+### Palabras que se enlazan solas
+
+```mermaid
+flowchart LR
+    W["Word.text = '電車'"] -- "after_save<br/>(si cambió el texto)" --> L["link_kanjis!"]
+    L --> X["Extrae los caracteres Han: 電, 車"]
+    X --> F["Busca los kanji que existen"]
+    F --> R["Borra los enlaces viejos y crea<br/>WordKanji(position: 0, 1)"]
+    K["Kanji 車 creado o renombrado"] -- "after_save" --> RW["relink_words: cada Word que<br/>contiene 車 vuelve a enlazarse"]
+    RW --> L
+```
+
+El enlace se **deduce del texto**, no se edita. Por eso crear un kanji que faltaba completa
+solo las palabras que ya lo usaban.
+
+### Sabidos: progreso, no contenido
+
+`KnownKanji` es una fila por kanji sabido. Al crearla o borrarla (`after_create`,
+`after_destroy`), `CardSync.sync_kanji`:
+
+- **al marcar:** pasa las tarjetas nuevas a *en repaso* con `Scheduler#mark_known!` y las
+  reparte en los próximos 7 días (`1 + new_rank % 7`), para que no venzan todas el mismo día;
+- **al desmarcar:** si nunca se repasaron de verdad, vuelven a ser nuevas (`reset!`). Si ya
+  tienen historial, se respeta.
+
+### Consultas con nombre propio
+
+| Objeto | Responde a | Patrón |
+|---|---|---|
+| `PendingQuery` | Los kanji incompletos según los filtros de semana, lección y campo | **Query Object**: guarda los filtros y sabe volver a escribirlos como parámetros (`to_params`) |
+| `DifficultKanjis` | Los kanji con tarjetas *leech*, una fila por kanji | Agrupa lo que devuelve `Srs::Card.leeches` |
+
+### Importar sin pisar
+
+`GuideImporter` y `MnemonicSeeder` siguen la misma regla que todos los seeders: **rellenar
+solo lo vacío y por bloques**. La palabra ancla va siempre con su lectura, y la frase con su
+hueco y su traducción. Una importación repetida no cambia nada. Es **idempotente**, y lo que
+editaste en la app prevalece.
 
 ## Tests
 

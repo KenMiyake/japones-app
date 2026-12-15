@@ -85,6 +85,116 @@ No es una `LessonSection` (no se guarda): la dibuja `Minna::LessonCardsComponent
 3. Su partial: `app/views/minna/<tipo>s/_<tipo>.html.erb` (recibe el local `<tipo>`).
 4. Crearlo desde el importador (`Importer::SECTIONS`) o desde la app.
 
+## Por dentro
+
+Cómo funciona `minna` por debajo de sus pantallas. Lo general de Rails está en la serie
+[Por dentro](../../docs/por-dentro/README.md).
+
+### La importación: de Markdown a filas
+
+`bin/rails minna:import` es una tarea de Rake (`packs/minna/lib/tasks/minna.rake`) que llama a
+`Minna::Importer`. Es una tubería en tres etapas: leer, resolver y escribir.
+
+```mermaid
+flowchart LR
+    MD["lecciones/L*.md<br/>(la guía)"] --> GP["GuideParser<br/>Markdown → structs<br/>(§4 kanji, §5–6 vocabulario, §12 checklist)"]
+    GP --> RR["ReadingResolver<br/>¿cómo se lee cada palabra?<br/>furigana, kana, conocidas, kun"]
+    RR --> L
+    subgraph TXN["Una sola transacción"]
+        L["Lesson.find_or_create_by!"] --> S["LessonSection.ensure!<br/>(kanji, vocabulary, checklist)"]
+        S --> E["Entradas:<br/>find_or_initialize_by"]
+        E --> KS["kanji_study: completa<br/>solo lo vacío"]
+        E --> WC["Tarjetas Leer de<br/>las palabras enlazadas"]
+    end
+    TXN --> RES["Result: qué se creó<br/>y avisos (sin lectura)"]
+```
+
+- **Separar el análisis de la escritura.** `GuideParser` no toca la base: devuelve datos.
+  Así se prueba con un archivo de ejemplo (`test/fixtures/files/guide`) y sin base de datos.
+- **Todo o nada.** Si una lección falla a mitad, no queda ninguna a medias.
+- **Idempotente.** `find_or_create_by!` y `find_or_initialize_by` solo crean lo que falta, y lo
+  existente nunca se pisa. Se puede correr cada vez que la guía crece.
+- **Completa otro pack sin adueñarse de él.** A los kanji les pone lección, significado y
+  lecturas solo si están vacíos, y no crea kanji. Las palabras sí las crea, porque el
+  vocabulario de la lección las necesita.
+
+### Secciones con `delegated_type`: cómo se dibuja una lección
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as LessonsController (show)
+    participant DB as PostgreSQL
+    participant V as lessons/show
+    participant P as Partial de cada tipo
+
+    C->>DB: Lesson.find_by_code!("L07")
+    C->>DB: LessonSection.of_lesson(...).ordered.includes(:sectionable)
+    Note over C,DB: includes: una consulta por tipo de sección, no una por sección
+    C->>C: LessonCards y LessonProgress
+    V->>V: pestañas (una por sección + Tarjetas)
+    loop cada pestaña
+        V->>P: render del contenido de la sección (sectionable)
+        Note over P: Rails elige el partial por la clase:<br/>Minna::KanjiSection → minna/kanji_sections/_kanji_section
+    end
+```
+
+- `render objeto` busca el partial con `objeto.to_partial_path`, que por convención sale del
+  nombre de la clase. Agregar un tipo de sección es agregar un modelo, su tabla y su partial:
+  **la vista de la lección no cambia**. Es polimorfismo en la vista.
+- Cada contenido incluye `Minna::Sectionable` (un *concern*): `has_one :lesson_section` y
+  `delegate :lesson, :title`. Así el contenido puede preguntar por su lección.
+
+### El progreso: tres servicios que se apoyan
+
+```mermaid
+flowchart TB
+    LC["LessonCards<br/>las tarjetas de una lección:<br/>kanji (por new_rank) + palabras"] --> LP["LessonProgress<br/>¿hecha? ¿qué falta?<br/>(checklist, tarjetas sin ver)"]
+    LP --> CL["CurrentLesson<br/>la primera sin hacer desde<br/>la semana actual"]
+    LP --> BP["BookProgress<br/>% del libro: hechas / 25"]
+    CL --> HOME["Inicio y barra superior<br/>(今日の課)"]
+    BP --> HOME
+```
+
+- **Una lección está hecha** si `completed_at` (marcada a mano), o si tiene contenido, todas
+  sus casillas marcadas y ninguna tarjeta sin ver. `missing` devuelve qué falta en palabras
+  («2 tarjetas por ver»), y la página de la lección y el Inicio usan las mismas frases.
+- **Sin estado guardado.** Ni «hecha» ni «la lección que toca» son columnas, salvo la marca
+  manual. Se calculan en cada request a partir del checklist y de las tarjetas, igual que
+  los *leeches* de `srs`. Cuando respondes la última tarjeta, la lección pasa a hecha sin que
+  nadie lo anote.
+- `CurrentLesson` evalúa `LessonProgress` lección a lección hasta encontrar una sin hacer.
+  Para no preguntar a cada lección si tiene contenido, carga de una vez los ids con secciones
+  (`with_content`) y se los pasa (`content:`).
+
+### Las tarjetas dentro de la lección
+
+La pestaña Tarjetas no es una sección guardada: la arma `LessonCards` en cada request y la
+dibuja `Minna::LessonCardsComponent` con el componente de `srs`.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as Tú (pestaña Tarjetas)
+    participant RC as Srs::ReviewCardComponent
+    participant A as POST /review/answers
+    participant L as GET /lessons/L07?tab=tarjetas
+
+    RC->>U: tarjeta, con return_to=/lessons/L07?tab=tarjetas#tarjetas
+    U->>A: «Bien»
+    A-->>U: 303 a return_to
+    U->>L: Turbo: refresco con scroll preservado
+    L-->>U: la siguiente tarjeta de la lección, y el progreso al día
+```
+
+- **El mismo motor, otro sitio.** No hay un «repaso de lección» aparte: es la misma tarjeta,
+  el mismo POST y el mismo `Scheduler`. `return_to` es lo único que cambia.
+- `?tab=tarjetas` deja abierta la pestaña: el servidor la marca con `aria-selected` y el
+  controlador de Stimulus `tabs` la abre. Hace falta porque Turbo pierde el ancla `#tarjetas`
+  al seguir una redirección.
+- Las palabras tienen tarjeta Leer **sin `new_rank`**: se introducen aquí y no gastan el cupo
+  diario de `/review`.
+
 ## Tests
 
 `packs/minna/test/`: parser (con una lección de ejemplo en `test/fixtures/files/guide`),
