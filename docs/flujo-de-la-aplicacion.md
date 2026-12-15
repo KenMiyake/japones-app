@@ -1,4 +1,4 @@
-# Cómo funciona la app por dentro
+# Flujo de la aplicación: de la request al navegador
 
 Qué pasa desde que haces clic en el navegador hasta que ves la página: el camino de una
 request por el servidor, cómo se arma el HTML, cómo llegan el CSS y el JavaScript, y cómo
@@ -7,6 +7,13 @@ SPA.
 
 Los ejemplos son de esta app. Los diagramas usan [Mermaid](https://mermaid.js.org); GitHub
 y VS Code (con una extensión de Mermaid) los muestran como gráficos.
+
+> **Dónde encaja.** Esta guía es un mapa práctico, centrado en Hotwire y en el navegador.
+> Para el detalle de cada capa (el arranque, el middleware, Active Record, la teoría detrás)
+> está la serie [Por dentro](por-dentro/README.md); para un día de estudio real, request a
+> request (el inicio, el repaso, deshacer), la sección
+> [Cómo funciona por dentro](../README.md#cómo-funciona-por-dentro-un-día-de-estudio) del
+> README; y si Ruby o Rails son nuevos para ti, el curso [Ruby y Rails desde cero](ruby-y-rails/README.md).
 
 ## Índice
 
@@ -80,8 +87,8 @@ sequenceDiagram
     DB-->>AR: fila del kanji (+ lecturas, semana, piezas…)
     AR-->>C: objeto KanjiStudy::Kanji en @kanji
     C->>V: renderiza show.html.erb dentro del layout
-    V->>AR: el layout pide la semana actual (barra superior)
-    AR->>DB: SELECT … FROM plan_weeks WHERE starts_on BETWEEN …
+    V->>AR: el layout pide la lección que toca (barra superior) y las tarjetas pendientes (menú)
+    AR->>DB: SELECT … FROM plan_weeks / lessons / srs_cards …
     V-->>C: HTML completo
     C-->>N: 200 OK, Content-Type text/html
 ```
@@ -95,25 +102,31 @@ Paso a paso:
 | 4 | Middleware | Una cadena de capas ([Rack](https://github.com/rack/rack)) por la que pasa toda request: sirve archivos estáticos, lee cookies y sesión, verifica el token CSRF de los formularios, registra en el log. Se pueden ver con `bin/rails middleware`. |
 | 5 | Router | Compara la URL con las rutas. `/kanjis/食` coincide con `resources :kanjis` (en `packs/kanji_study/config/routes/kanji_study.rb`), así que `params[:id] = "食"`. Se pueden ver con `bin/rails routes`. |
 | 6–9 | Controlador y modelo | `set_kanji` busca el kanji con Active Record, que traduce Ruby a SQL. Con `includes(...)` trae también sus lecturas, semana y piezas, en pocas consultas. |
-| 10–13 | Vista | Rails renderiza la plantilla de la acción (`show.html.erb`) y la mete dentro del layout (`application.html.erb`), que agrega sidebar, barra superior y avisos. |
+| 10–13 | Vista | Rails renderiza la plantilla de la acción (`show.html.erb`) y la mete dentro del layout (`application.html.erb`), que agrega el menú lateral, la barra superior, los avisos y, en el móvil, la barra inferior. El layout también hace sus consultas: la lección que toca para el atajo 今日の課 de la barra superior (`Minna::CurrentLesson`, a través de `NavigationHelper#current_lesson_progress`) y el número de tarjetas pendientes junto a «Repaso» (`Srs::ReviewQueue#counts`). |
 | 14 | Respuesta | HTML completo con estado `200 OK`. |
 
-Así se ve esa misma request en el log real del servidor (abreviado):
+Así se ve esa misma request en el log del servidor. Es un esquema abreviado: los tiempos
+(`…ms`), los ids y el número de consultas cambian según los datos y la máquina.
 
 ```text
 Started GET "/kanjis/%E9%A3%9F" for 172.18.0.1
-Processing by KanjiStudy::KanjisController#show as */*
+Processing by KanjiStudy::KanjisController#show as HTML
   Parameters: {"id" => "食"}
-  KanjiStudy::Kanji Load (0.4ms)  SELECT "kanjis".* FROM "kanjis" WHERE "kanjis"."character" = '食' LIMIT 1
-  KanjiStudy::KanjiReading Load (0.5ms)  SELECT "kanji_readings".* … WHERE "kanji_readings"."kanji_id" = 45 …
-  PlanWeek Load (0.6ms)  SELECT "plan_weeks".* FROM "plan_weeks" WHERE "plan_weeks"."id" = 3
+  KanjiStudy::Kanji Load (…ms)  SELECT "kanjis".* FROM "kanjis" WHERE "kanjis"."character" = '食' LIMIT 1
+  KanjiStudy::KanjiReading Load (…ms)  SELECT "kanji_readings".* … WHERE "kanji_readings"."kanji_id" = 45 …
+  PlanWeek Load (…ms)  SELECT "plan_weeks".* FROM "plan_weeks" WHERE "plan_weeks"."id" = 3
   …
   Rendering packs/kanji_study/app/views/kanji_study/kanjis/show.html.erb within layouts/application
-  Rendered layouts/_sidebar.html.erb (Duration: 1.3ms)
-  PlanWeek Load (0.6ms)  SELECT "plan_weeks".* … WHERE "plan_weeks"."starts_on" BETWEEN '2026-11-11' AND '2026-11-17' …
-  ↳ app/views/layouts/_topbar.html.erb:21
-  Rendered layout layouts/application.html.erb (Duration: 21.0ms)
-Completed 200 OK in 411ms (Views: 29.9ms | ActiveRecord: 16.6ms (8 queries, 0 cached))
+  Rendered layouts/_sidebar.html.erb (Duration: …ms)
+  Srs::Card Count (…ms)  SELECT COUNT(*) FROM "srs_cards" WHERE …   (las que vencen)
+  Srs::Card Count (…ms)  SELECT COUNT(*) FROM "srs_cards" WHERE …   (las nuevas de hoy)
+  ↳ packs/srs/app/services/srs/review_queue.rb:…
+  PlanWeek Load (…ms)  SELECT "plan_weeks".* FROM "plan_weeks" WHERE … LIMIT 1
+  Lesson Load (…ms)  SELECT "lessons".* FROM "lessons" WHERE "lessons"."number" >= … ORDER BY …
+  ↳ packs/minna/app/services/minna/current_lesson.rb:…
+  Rendered layouts/_topbar.html.erb (Duration: …ms)
+  Rendered layout layouts/application.html.erb (Duration: …ms)
+Completed 200 OK in …ms (Views: …ms | ActiveRecord: …ms (… queries, … cached))
 ```
 
 ---
@@ -127,10 +140,12 @@ resultado (escapado, para que no se pueda inyectar HTML) se escribe en la salida
 flowchart TB
     subgraph L["layouts/application.html.erb"]
         H["head: título, CSS de Tailwind, importmap"]
+        BD["body: estado (data-collapsed, data-focus, data-editing, data-furigana)<br/>y los recorridos del tutorial (data-tour-config-value)"]
         SB["render layouts/_sidebar"]
-        TB["render layouts/_topbar"]
+        TB["render layouts/_topbar<br/>(lección que toca, «?», Editar, menú 私)"]
         FL["render layouts/_flash"]
         Y["yield: aquí va la vista de la acción"]
+        BN["render layouts/_bottom_nav (solo móvil)"]
     end
     subgraph SV["kanji_study/kanjis/show.html.erb"]
         K["kanji grande, significado, lecturas"]
@@ -142,13 +157,18 @@ flowchart TB
 ```
 
 - **Variables de instancia:** lo que el controlador asigna (`@kanji`) queda disponible en la vista.
-- **Layout:** el marco común de todas las páginas. `yield` marca dónde va la vista de la acción;
-  `content_for :title` y `content_for :breadcrumbs` permiten que la vista rellene partes del layout.
+- **Layout:** el marco común de todas las páginas. `yield` marca dónde va la vista de la acción.
+  Con `content_for` la vista le pasa datos al layout, aunque este se renderice después:
+  `:title` y `:breadcrumbs` (título y ruta de navegación), `:page_tour` (qué guía abre el «?»),
+  `:focus_mode` (el repaso oculta el menú lateral) y `:tour_variants` (qué
+  variante de un paso del recorrido toca, según los datos).
 - **Partials:** trozos reutilizables (`_sidebar`, `_kanji`, `_reading_fields`). Se renderizan con
   `render` y reciben datos como *locals*.
-- **Componentes:** piezas de interfaz con su propia clase Ruby (ViewComponent), en
-  `app/components`: `render Ui::PageHeaderComponent.new(title: "Plan", …)`. A diferencia de un
-  partial, declaran sus argumentos, pueden decidir no mostrarse (`render?`) y se prueban solos
+- **Componentes:** piezas de interfaz con su propia clase Ruby (ViewComponent). Los genéricos
+  están en `app/components/ui` (`render Ui::PageHeaderComponent.new(title: "Plan", …)`) y cada
+  pack tiene los suyos en `packs/<pack>/app/components`, como las caras de cada tipo de
+  tarjeta de repaso. A diferencia de un partial, declaran sus argumentos, pueden decidir no
+  mostrarse (`render?`) y se prueban solos
   ([ADR 0006](decisions/0006-componentes-con-viewcomponent.md)).
 - **Helpers:** métodos de Ruby para la vista (`badge`, `date_range`, `reading_tag`), en `app/helpers`
   o en el `app/helpers` de cada pack. `badge` es un atajo que renderiza `Ui::BadgeComponent`.
@@ -221,8 +241,14 @@ sequenceDiagram
 ```
 
 - **El servidor no se entera** de que es Turbo: responde la misma página HTML de siempre.
-- **El sidebar no "parpadea"** al navegar. Su estado colapsado se guarda en una cookie, así que
-  el servidor ya lo renderiza colapsado (`data-collapsed` en el `<body>`).
+- **Nada "parpadea"** al navegar. Las preferencias de la interfaz se guardan en cookies, así
+  que el servidor ya renderiza la página en su estado, con atributos en el `<body>`: el menú
+  lateral colapsado (`data-collapsed`, cookie `sidebar_collapsed`), el modo edición
+  (`data-editing`, cookie `edit_mode`) y el furigana del menú (`data-furigana`, cookie
+  `menu_furigana`). Si ese estado viviera solo en JavaScript, cada página llegaría primero en
+  el estado por defecto y después saltaría al tuyo.
+- **Lo que no necesita el servidor va en el navegador:** qué recorridos del tutorial ya viste
+  se guarda en `localStorage`, porque solo lo consulta JavaScript.
 - **Barra de progreso:** si la respuesta tarda, Turbo muestra una barra fina arriba.
 
 ---
@@ -368,14 +394,29 @@ toggle() {
 - **Con Turbo:** al navegar, los elementos viejos desaparecen (`disconnect()`) y los nuevos
   se conectan (`connect()`) solos. No hay que inicializar nada a mano.
 
-| Controlador | Para qué |
-|---|---|
-| `sidebar` | Colapsar en escritorio (y guardar la cookie), abrir y cerrar el cajón en móvil |
-| `dropdown` | Menú de usuario |
-| `flash` | Ocultar los avisos tras unos segundos |
-| `search` | Enviar la búsqueda mientras escribes (con espera de 250 ms) |
-| `nested-form` | Agregar y quitar lecturas en el formulario del kanji |
-| `tokens` | Piezas como chips en el formulario del kanji |
+Los controladores están en `app/javascript/controllers/`; cada archivo empieza con un
+comentario que explica qué hace. Tres viven en el `<body>` y sirven a todas las páginas
+(`sidebar`, `tour` y, en el repaso, `focus-mode`); el resto se conecta solo donde aparece su
+`data-controller`.
+
+| Controlador | Dónde | Para qué |
+|---|---|---|
+| `sidebar` | `<body>` | Colapsar el menú lateral en el escritorio (y guardar la cookie), abrir y cerrar el cajón en el móvil |
+| `tour` | `<body>` | Los recorridos del tutorial: lee los pasos que manda el servidor (`data-tour-config-value`), resalta cada elemento con `data-tour="…"` y recuerda en `localStorage` cuáles viste |
+| `focus-mode` | `<body>`, en el repaso | Modo enfocado: Esc o «←» devuelven el menú lateral sin salir del repaso |
+| `dropdown` | Barra superior | El menú de usuario 私 |
+| `edit-mode` | Barra superior | El interruptor «Editar»: muestra u oculta lo marcado con `data-edit-only` y guarda la cookie |
+| `furigana` | Menú 私 | El furigana del menú: al pasar el ratón, siempre o nunca |
+| `flash` | Avisos | Ocultarlos tras unos segundos |
+| `reveal` | Tarjeta de repaso | Girar la tarjeta y responder con el teclado (espacio, 1–4) |
+| `tabs` | Página de una lección | Pestañas accesibles, con la pestaña abierta en el ancla de la URL |
+| `pager` | Ficha de un kanji | Anterior y siguiente con las flechas ← → |
+| `plan-shift` | Plan, modo edición | Vista previa de «Me atrasé o me adelanté»; quien valida es el servidor |
+| `search` | Palabras | Enviar la búsqueda mientras escribes (con espera de 250 ms) |
+| `nested-form` | Formulario del kanji | Agregar y quitar lecturas |
+| `tokens` | Formulario del kanji | Piezas como chips |
+
+(`hello_controller.js` es el ejemplo que genera Rails al crear la app; no se usa.)
 
 ---
 
@@ -415,7 +456,7 @@ Los packs cambian **dónde vive el código**, no cómo fluye la request. Al arra
 
 ```mermaid
 flowchart LR
-    R["Router<br/>config/routes.rb"] -- "draw(:core)<br/>draw(:kanji_study)<br/>draw(:minna)" --> PR["packs/*/config/routes/*.rb"]
+    R["Router<br/>config/routes.rb"] -- "draw(:core)<br/>draw(:kanji_study)<br/>draw(:minna)<br/>draw(:srs)" --> PR["packs/*/config/routes/*.rb"]
     PR --> CT["Controlador<br/>packs/kanji_study/app/controllers/kanji_study/"]
     CT --> MD["Modelos<br/>packs/*/app/models/"]
     CT --> VW["Vistas<br/>packs/kanji_study/app/views/"]
@@ -444,6 +485,20 @@ sequenceDiagram
     V->>V: render de cada partial con plan_week: @plan_week
 ```
 
+El repaso usa el mismo truco. `srs` repasa tarjetas de cosas que no conoce (un kanji, una
+palabra, un grupo para distinguir): `kanji_study` registra, para cada tipo, el
+componente que dibuja sus caras, y la tarjeta de repaso lo pide al registro.
+
+```ruby
+# packs/kanji_study/config/initializers/srs_card_faces.rb
+Srs::CardFaces.register("KanjiStudy::Kanji", "KanjiStudy::KanjiCardFacesComponent")
+```
+
+Así las dependencias van en un solo sentido: `kanji_study` conoce a `core` y a `srs`, pero
+ninguno de los dos conoce a `kanji_study`. El detalle está en
+[Por dentro, 5.4](por-dentro/05-arquitectura-y-teoria.md#54-modularidad-por-qué-hay-packs) y
+en el README de cada pack.
+
 ---
 
 ## 12. Cómo leer lo que pasa
@@ -460,10 +515,10 @@ sequenceDiagram
 
 Pistas para leer el log:
 
-- `Processing by KanjiStudy::KanjisController#show as */*`: la acción que respondió y el
+- `Processing by KanjiStudy::KanjisController#show as HTML`: la acción que respondió y el
   formato pedido. En una marca de sabido se ve `as TURBO_STREAM`.
-- Cada línea `… Load (0.4ms) SELECT …` es una consulta. Si aparecen decenas iguales con
+- Cada línea `… Load (…ms) SELECT …` es una consulta. Si aparecen decenas iguales con
   distinto `id`, es un problema N+1: falta un `includes`.
-- `↳ app/views/layouts/_topbar.html.erb:21` indica qué línea de código lanzó la consulta.
-- `Completed 200 OK in 411ms (Views: 29.9ms | ActiveRecord: 16.6ms (8 queries…))`: el
+- `↳ packs/minna/app/services/minna/current_lesson.rb:…` indica qué línea de código lanzó la consulta.
+- `Completed 200 OK in …ms (Views: …ms | ActiveRecord: …ms (… queries…))`: el
   resultado y en qué se fue el tiempo.
