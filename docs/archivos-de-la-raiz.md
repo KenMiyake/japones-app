@@ -215,9 +215,9 @@ configura qué se carga para generarlas.
 
 ### `README.md`
 
-**La portada del repositorio**: de qué va la app, cómo levantarla con Docker, qué
-funcionalidades tiene, el stack, la calidad y el CI, la estructura, las decisiones, la carga
-de datos y los aprendizajes de Tailwind vs. Bootstrap. Desde ahí se enlaza el resto de la documentación.
+**La portada del repositorio y el índice de la documentación**: de qué va la app, un arranque
+rápido y los enlaces a todos los documentos, agrupados por tema (usar la app, desarrollar,
+arquitectura, producto, diseño, forma de trabajo y aprendizajes). El detalle vive en `docs/`.
 
 ---
 
@@ -230,7 +230,7 @@ de datos y los aprendizajes de Tailwind vs. Bootstrap. Desde ahí se enlaza el r
 | `bin/` | Scripts ejecutables del proyecto (ver [anexo](#anexo-bin)). |
 | `config/` | Configuración de Rails (ver [anexo](#anexo-config)). |
 | `db/` | `migrate/` (migraciones), `schema.rb` (el esquema resultante, generado), `seeds.rb` y `seeds/*.csv` (datos iniciales). |
-| `docs/` | Decisiones de arquitectura (`decisions/`), la guía desde cero, el flujo de la aplicación y este documento. |
+| `docs/` | Toda la documentación: uso, desarrollo, arquitectura y ADR (`decisions/`), backlog y fichas, diseño, metodología e informes. El índice está en el `README.md`. |
 | `test/` | Tests transversales (layout, sidebar, barra superior, inicio, helpers, componentes) y `test_helper.rb`. Los tests de cada dominio están en `packs/*/test/`. |
 | `lib/` | Código que no es de la app en sí; `lib/tasks/` para tareas de Rake propias (las de cada pack van en `packs/*/lib/tasks/`, como `minna:import`). Vacía por ahora. |
 | `sorbet/` | Configuración de Sorbet y RBI generados (ver [arriba](#sorbet)). |

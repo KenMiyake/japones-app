@@ -44,4 +44,4 @@ modo gradual cuesta poco y atrapa llamadas a métodos que no existen).
 - Tapioca obliga a usar `prism` 1.x (no 2.x) por ahora.
 - Spoom no encuentra `srb` cuando lo lanza por su cuenta; `bin/sorbet-bump` le pasa la
   ruta del binario.
-- Detalle del día a día: sección "Calidad y CI" del [README](../../README.md#calidad-y-ci).
+- Detalle del día a día: sección "Calidad y CI" de [Desarrollo](../desarrollo.md#calidad-y-ci).

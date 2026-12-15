@@ -11,13 +11,18 @@ unos 1,9 s aunque Rails la arme en 0,3 s. Para estudiar, usa el modo producción
 | Base de datos | `japones_app_development` | `japones_app_production` |
 | Código | Se recarga al guardar | Fijo: se actualiza reconstruyendo |
 
+Cómo se estudia con la app, pantalla por pantalla: [Qué hace la app](funcionalidades.md).
+
 ## Una sola vez
 
-Crea `.env` en la raíz con la clave de `config/master.key` (git lo ignora):
+1. Abre Docker Desktop y espera a *Engine running*.
+2. Crea `.env` en la raíz con la clave de `config/master.key` (git lo ignora):
 
-```sh
-echo "RAILS_MASTER_KEY=$(cat config/master.key)" > .env
-```
+   ```sh
+   echo "RAILS_MASTER_KEY=$(cat config/master.key)" > .env
+   ```
+
+3. Arranca la app con `docker compose up -d app` y abre <http://localhost:3100>.
 
 ## Día a día
 
