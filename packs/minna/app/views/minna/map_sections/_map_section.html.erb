@@ -8,15 +8,15 @@
 <% points = map_section.points.to_a %>
 <div class="max-w-prose space-y-8">
   <% if map_section.summary.present? %>
-    <p class="text-base leading-relaxed text-sumi/90"><%= map_section.summary %></p>
+    <p class="<%= ["text-base leading-relaxed text-sumi/90", furigana_class(map_section.summary)].compact.join(" ") %>"><%= grammar_inline(map_section.summary) %></p>
   <% end %>
 
   <% if map_section.goals.any? %>
     <div>
       <h3 class="mb-2 text-lg font-medium">Al terminar deberías poder</h3>
-      <ul class="list-disc space-y-1 pl-5 text-sumi/90" lang="ja">
+      <ul class="list-disc space-y-1 pl-5 text-sumi/90">
         <% map_section.goals.each do |goal| %>
-          <li><%= goal %></li>
+          <li class="<%= furigana_class(goal) %>"><%= grammar_inline(goal) %></li>
         <% end %>
       </ul>
     </div>
@@ -43,11 +43,11 @@
                   aria-hidden="true"></span>
             <div class="min-w-0 flex-1">
               <p class="flex flex-wrap items-baseline gap-x-2">
-                <span lang="ja"><%= point.point %></span>
+                <span><%= grammar_inline(point.point) %></span>
                 <% if point.level %><span class="text-xs text-nezumi"><%= point.level %></span><% end %>
                 <span class="sr-only"><%= status ? status[:label] : "Sin estado" %></span>
               </p>
-              <% if point.note %><p class="text-sm text-nezumi" lang="ja"><%= point.note %></p><% end %>
+              <% if point.note.present? %><p class="text-sm text-nezumi"><%= grammar_inline(point.note) %></p><% end %>
             </div>
           </li>
         <% end %>

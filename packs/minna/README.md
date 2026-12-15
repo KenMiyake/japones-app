@@ -45,7 +45,7 @@ docker compose run --rm web bin/rails minna:import
 ```
 
 Lee `lecciones/L*.md` de la guía, montada en el contenedor en `/material-japones` (ver
-`docker-compose.yml`; por defecto `../material japones repo/Material-Japones`, o la ruta de
+`docker-compose.yml`; por defecto `../../repo-estudio-japones/Material-Japones`, o la ruta de
 `MINNA_GUIDE_DIR`). También acepta una ruta: `bin/rails "minna:import[/otra/ruta]"`.
 
 - [`GuideParser`](app/services/minna/guide_parser.rb) lee §1 (el mapa: qué cubre, objetivos y el mapeo JLPT con su estado), §2 (la gramática, tal cual), §4 (kanji curados; salta las
