@@ -1,10 +1,6 @@
 <%# Mapa de la lección (§1): qué cubre, qué deberías poder hacer al terminar y el mapeo JLPT
-    con el estado de cada punto. El color va con su texto (sr-only), no solo el punto. %>
-<% statuses = {
-     "green" => { label: "Dominado", dot: "bg-matcha" },
-     "yellow" => { label: "En progreso", dot: "bg-kincha" },
-     "red" => { label: "Pendiente", dot: "bg-shu" }
-   } %>
+    con el estado de cada punto, que se cambia con un clic (Minna::MapPointsController). El
+    color va con su texto (sr-only), no solo el punto. %>
 <% points = map_section.points.to_a %>
 <div class="max-w-prose space-y-8">
   <% if map_section.summary.present? %>
@@ -26,31 +22,10 @@
     <div>
       <div class="mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <h3 class="text-lg font-medium">Mapeo JLPT</h3>
-        <p class="flex items-center gap-3 text-sm text-nezumi">
-          <% map_section.status_counts.each do |status, count| %>
-            <span class="inline-flex items-center gap-1.5">
-              <span class="size-2 rounded-full <%= statuses[status][:dot] %>" aria-hidden="true"></span>
-              <%= count %> <span class="sr-only"><%= statuses[status][:label].downcase %></span>
-            </span>
-          <% end %>
-        </p>
+        <%= render "minna/map_sections/counts", map_section: %>
       </div>
       <ul class="divide-y divide-sumi/10 border-y border-sumi/10">
-        <% points.each do |point| %>
-          <% status = statuses[point.status] %>
-          <li id="<%= dom_id(point) %>" class="flex items-start gap-3 py-2.5">
-            <span class="mt-2 size-2 shrink-0 rounded-full <%= status ? status[:dot] : "border border-sumi/30" %>"
-                  aria-hidden="true"></span>
-            <div class="min-w-0 flex-1">
-              <p class="flex flex-wrap items-baseline gap-x-2">
-                <span><%= grammar_inline(point.point) %></span>
-                <% if point.level %><span class="text-xs text-nezumi"><%= point.level %></span><% end %>
-                <span class="sr-only"><%= status ? status[:label] : "Sin estado" %></span>
-              </p>
-              <% if point.note.present? %><p class="text-sm text-nezumi"><%= grammar_inline(point.note) %></p><% end %>
-            </div>
-          </li>
-        <% end %>
+        <%= render partial: "minna/map_points/map_point", collection: points, as: :point %>
       </ul>
     </div>
   <% end %>

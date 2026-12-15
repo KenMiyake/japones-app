@@ -1,0 +1,3 @@
+<%# Tras cambiar el estado: el punto y el recuento del mapa. %>
+<%= turbo_stream.replace dom_id(@point), partial: "minna/map_points/map_point", locals: { point: @point } %>
+<%= turbo_stream.replace dom_id(@section, :counts), partial: "minna/map_sections/counts", locals: { map_section: @section } %>

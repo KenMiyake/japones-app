@@ -11,6 +11,9 @@ scope module: :minna do
   # Marcar / desmarcar una casilla del checklist: PATCH /checklist_items/:id
   resources :checklist_items, only: :update
 
+  # Cambiar el estado de un punto del mapa de la lección: PATCH /map_points/:id (status)
+  resources :map_points, only: :update
+
   # Completar una entrada de vocabulario (lectura, significado, nota)
   resources :vocabulary_entries, only: %i[edit update]
 end

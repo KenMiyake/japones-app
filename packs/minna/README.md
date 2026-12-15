@@ -27,7 +27,7 @@ Lesson (core) ──< LessonSection ──▶ sectionable (delegated_type)
 | `VocabularyEntry` | Un término útil, de los grupos `verbs` (§5) o `high_frequency` (§6). Con lectura, se enlaza con su `KanjiStudy::Word`. |
 | `ChecklistItem` | Una casilla del checklist (§12), con su subtítulo y `checked_at`. |
 | `GrammarSection` | La gramática de la lección (§2), como texto: un párrafo por bloque y los títulos `###` como títulos. La importación solo la rellena si está vacía. |
-| `MapSection` / `MapPoint` | El mapa de la lección (§1): qué cubre, los objetivos y cada punto del mapeo JLPT con su nivel, su estado (🟢 `green`, 🟡 `yellow`, 🔴 `red`) y su nota. La importación crea los puntos que faltan y no pisa el estado de los que ya existen. |
+| `MapSection` / `MapPoint` | El mapa de la lección (§1): qué cubre, los objetivos y cada punto del mapeo JLPT con su nivel, su estado (🟢 `green`, 🟡 `yellow`, 🔴 `red`) y su nota. El estado se cambia con un clic en la pestaña Mapa; la importación crea los puntos que faltan y no pisa el estado de los que ya existen. |
 
 ## Rutas y pantallas
 
@@ -36,6 +36,7 @@ Lesson (core) ──< LessonSection ──▶ sectionable (delegated_type)
 | `GET /lessons` | Las lecciones importadas enlazan a su página; las demás, en una línea («L08–L12 · sin escribir»). |
 | `GET /lessons/L07` | La lección en pestañas: sus secciones y, después del vocabulario, sus tarjetas. El ancla elige la pestaña (`#kanji`, `#vocabulary`, `#tarjetas`, `#checklist`, `#grammar`, `#map`) y también `?tab=`; sin JavaScript se ven todas. |
 | `PATCH /checklist_items/:id` | Marcar o desmarcar una casilla (Turbo Stream: casilla y contador). |
+| `PATCH /map_points/:id` | Cambiar el estado de un punto del mapa (`status`: green, yellow o red; Turbo Stream: el punto y el recuento). |
 | `GET/PATCH /vocabulary_entries/:id/edit` | Completar la lectura de un término; al guardarla se crea su palabra. |
 
 ## Importar la guía

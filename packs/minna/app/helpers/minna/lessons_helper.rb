@@ -11,6 +11,13 @@ module Minna
     # Una pestaña de la lección: su ancla, su título y lo que se renderiza dentro.
     Tab = Struct.new(:key, :title, :content)
 
+    # Cómo se ve cada estado de un punto del mapa (Minna::MapPoint::STATUSES), en su orden.
+    MAP_STATUS_LOOKS = {
+      "green" => { label: "Dominado", dot: "bg-matcha", border: "border-matcha" },
+      "yellow" => { label: "En progreso", dot: "bg-kincha", border: "border-kincha" },
+      "red" => { label: "Pendiente", dot: "bg-shu", border: "border-shu" }
+    }.freeze
+
     # La pestaña Tarjetas va después del vocabulario.
     CARDS_AFTER = "vocabulary"
 

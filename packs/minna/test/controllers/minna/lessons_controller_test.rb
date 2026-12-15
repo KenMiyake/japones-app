@@ -36,7 +36,9 @@ module Minna
       assert_select "section#grammar h3", "い-adjetivos"
       assert_select "section#map", /Adjetivos y cómo describir cosas/
       assert_select "section#map li[id^=map_point_]", count: 3
-      assert_select "section#map li", text: /Pendiente/, count: 1
+      # Cada punto ofrece los tres estados; el suyo va marcado (uno de cada en la guía de prueba).
+      assert_select "section#map li[id^=map_point_] button[aria-pressed=true]", count: 3
+      assert_select "section#map button[aria-pressed=true]", text: "Pendiente", count: 1
     end
 
     test "las secciones son pestañas accesibles y, sin JavaScript, se ven todas" do

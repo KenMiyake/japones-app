@@ -1,0 +1,10 @@
+<%# Cuántos puntos del mapa hay en cada estado. %>
+<p id="<%= dom_id(map_section, :counts) %>" class="flex items-center gap-3 text-sm text-nezumi">
+  <% map_section.status_counts.each do |status, count| %>
+    <% look = Minna::LessonsHelper::MAP_STATUS_LOOKS.fetch(status) %>
+    <span class="inline-flex items-center gap-1.5">
+      <span class="size-2 rounded-full <%= look[:dot] %>" aria-hidden="true"></span>
+      <%= count %> <span class="sr-only"><%= look[:label].downcase %></span>
+    </span>
+  <% end %>
+</p>

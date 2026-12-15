@@ -1,0 +1,22 @@
+<%# Un punto del mapeo JLPT con su estado. Los tres botones cambian el estado con un clic
+    (como las casillas del checklist); el elegido va relleno y con aria-pressed. %>
+<li id="<%= dom_id(point) %>" class="flex items-start gap-3 py-2.5">
+  <div class="min-w-0 flex-1">
+    <p class="flex flex-wrap items-baseline gap-x-2">
+      <span><%= grammar_inline(point.point) %></span>
+      <% if point.level.present? %><span class="text-xs text-nezumi"><%= point.level %></span><% end %>
+    </p>
+    <% if point.note.present? %><p class="text-sm text-nezumi"><%= grammar_inline(point.note) %></p><% end %>
+  </div>
+  <div role="group" aria-label="Estado de «<%= point.point %>»" class="flex shrink-0 items-center gap-0.5">
+    <% Minna::LessonsHelper::MAP_STATUS_LOOKS.each do |status, look| %>
+      <% current = point.status == status %>
+      <%= button_to map_point_path(point), method: :patch, params: { status: }, form_class: "contents",
+            "aria-pressed": current, title: look[:label],
+            class: "grid size-7 place-items-center rounded-full transition-colors hover:bg-sumi/[0.05]" do %>
+        <span class="size-2.5 rounded-full border-2 <%= look[:border] %> <%= look[:dot] if current %>" aria-hidden="true"></span>
+        <span class="sr-only"><%= look[:label] %></span>
+      <% end %>
+    <% end %>
+  </div>
+</li>
