@@ -85,7 +85,7 @@ Una ruta de lectura, de cero a entender la app entera:
 | [PR, CI y directo a main](docs/metodologia/2026-12-06-pr-ci-y-directo-a-main.md) | Balance del flujo con PR y por qué ahora se trabaja directo en `main`. |
 | [Aprendizajes del desarrollo multiagente](docs/metodologia/2026-12-aprendizajes-desarrollo-multiagente.md) | Qué se probó con varios agentes en paralelo, cuánto costó y qué cambiar. |
 | [Estado del arte y metodología v2](docs/metodologia/2026-12-estado-del-arte-y-metodologia-v2.md) | Síntesis de la investigación que dio la forma de trabajo actual. |
-| Informes: [1 de diciembre](docs/informes/2026-12-01-desarrollo-con-agentes.md) · [3 de diciembre](docs/informes/2026-12-03-desarrollo-y-decisiones.md) | Qué se hizo en cada sesión y en qué estado quedó. |
+| Informes: [1 de diciembre](docs/informes/2026-12-01-desarrollo-con-agentes.md) · [3 de diciembre](docs/informes/2026-12-03-desarrollo-y-decisiones.md) · **[15 de diciembre: en qué quedamos](docs/informes/2026-12-15-checkpoint.md)** | Qué se hizo en cada sesión y en qué estado quedó. |
 
 ### Aprendizajes
 
